@@ -69,7 +69,7 @@ function play(i,tg){
 }
 function renderHand(){
   const hint=tuto&&STEPS[tuto.i].card;
-  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span><span class="d">${c.d}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
+  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${c.d}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
 }
 function buyCard(){
   if(!running)return;
@@ -164,6 +164,10 @@ const FAM={magie:'sorcier chaudron follet citrouille fantome',armes:'archer snip
   pierre:'givre gargouille orgue souffleur',salon:'griffe siamois',soutien:'banque chef epouvantail metronome vigie mentor gardien erudit'};
 const FAMN={magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
 const FAMOF={};for(const f in FAM)for(const k of FAM[f].split(' '))FAMOF[k]=f;
+// une couleur de carte par famille
+const FAMCOL={magie:'#b48cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#ff9ec4',soutien:'#ffd23f'};
+for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
+const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
 const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie']];
 const HATE=[['corbeaux','epouvantail','l\'épouvantail lui fait peur'],['follet','souffleur','le souffleur l\'éteint'],['siamois','mitrailleur','trop de bruit'],['vampire','citrouille','l\'odeur de citrouille'],['chef','mitrailleur','ça casse le rythme']];
@@ -418,8 +422,8 @@ function nextPick(){
   $('pickT').textContent=sp?'Amélioration spéciale !':'Récompense !';
   $('pickP').textContent=sp?`Vague ${S.wave} : toutes les 5 vagues, choisis 1 amélioration en plus.`:`Vague ${S.wave} repoussée. Garde 2 cartes pour ton deck, ou 1 amélioration (violette).`;
   $('pickL').innerHTML=opts.map((o,i)=>{
-    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span><span class="d">${c.d}</span></button>`}
-    const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':TOWERS[pk.t]?hex(TOWERS[pk.t].col):CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
+    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${c.d}</span></button>`}
+    const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
     return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   const valid=()=>chosen.length===2&&chosen.every(i=>opts[i].card)||chosen.length===1&&!opts[chosen[0]].card;

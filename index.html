@@ -57,6 +57,8 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .card{width:clamp(62px,17.5vw,112px);height:clamp(100px,26vw,152px);padding:0;border-radius:12px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;text-align:left;transition:transform .12s;position:relative;overflow:visible}
 .card .top{background:var(--c);border-bottom:3px solid var(--ink);border-radius:8px 8px 0 0;padding:6px 7px 5px;font-family:Bangers,Impact,sans-serif;font-size:clamp(12px,2.8vw,16px);line-height:1;letter-spacing:.03em}
 .card .d{padding:5px 6px;font-size:clamp(9px,2.2vw,12px);line-height:1.2}
+.card .fam{display:block;padding:2px 6px 0;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#15101f;opacity:.6}
+body.phone .card .fam{font-size:8px;padding:1px 4px 0}
 .card .k{margin-top:auto;padding:0 7px 5px;font-size:11px;opacity:.55}
 .card .cost{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:var(--cy);border:3px solid var(--ink);display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:17px}
 .card:hover,.card.sel{transform:translateY(-9px) rotate(-2deg)}
@@ -1342,7 +1344,7 @@ function play(i,tg){
 }
 function renderHand(){
   const hint=tuto&&STEPS[tuto.i].card;
-  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span><span class="d">${c.d}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
+  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${c.d}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
 }
 function buyCard(){
   if(!running)return;
@@ -1437,6 +1439,10 @@ const FAM={magie:'sorcier chaudron follet citrouille fantome',armes:'archer snip
   pierre:'givre gargouille orgue souffleur',salon:'griffe siamois',soutien:'banque chef epouvantail metronome vigie mentor gardien erudit'};
 const FAMN={magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
 const FAMOF={};for(const f in FAM)for(const k of FAM[f].split(' '))FAMOF[k]=f;
+// une couleur de carte par famille
+const FAMCOL={magie:'#b48cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#ff9ec4',soutien:'#ffd23f'};
+for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
+const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
 const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie']];
 const HATE=[['corbeaux','epouvantail','l\'épouvantail lui fait peur'],['follet','souffleur','le souffleur l\'éteint'],['siamois','mitrailleur','trop de bruit'],['vampire','citrouille','l\'odeur de citrouille'],['chef','mitrailleur','ça casse le rythme']];
@@ -1691,8 +1697,8 @@ function nextPick(){
   $('pickT').textContent=sp?'Amélioration spéciale !':'Récompense !';
   $('pickP').textContent=sp?`Vague ${S.wave} : toutes les 5 vagues, choisis 1 amélioration en plus.`:`Vague ${S.wave} repoussée. Garde 2 cartes pour ton deck, ou 1 amélioration (violette).`;
   $('pickL').innerHTML=opts.map((o,i)=>{
-    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span><span class="d">${c.d}</span></button>`}
-    const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':TOWERS[pk.t]?hex(TOWERS[pk.t].col):CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
+    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${c.d}</span></button>`}
+    const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
     return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   const valid=()=>chosen.length===2&&chosen.every(i=>opts[i].card)||chosen.length===1&&!opts[chosen[0]].card;
@@ -2071,13 +2077,13 @@ function wikiRender(){
   if(wikiTab==='e')h=KINDS.map(k=>{const E=ENEMIES[k],sp=Object.keys(SPEC).filter(s=>E[s]).map(s=>SPEC[s](E));
     return card(hex(E.shirt),KNAME[k].split(/[:(!]/)[0].replace(/^l[ea'] ?|^l’/,''),[`${E.hp} vie`,`vitesse ${E.speed}`,`${E.gold} or`],KNAME[k],sp.length?`<ul>${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}).join('');
   else if(wikiTab==='t')h=Object.keys(TOWERS).map(k=>{const T=TOWERS[k],c=CARDS[k],pk=Object.entries(PERKS).filter(([,p])=>p.t===k);
-    return card(hex(T.col),T.name+(AIR.has(k)?' (anti-avion)':''),[`${c.cost} énergie`,T.dmg?`${T.dmg} dégâts`:'pas de tir',`portée ${T.range}`,T.rate<50?`${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,'')+`<div><i>Famille : ${FAMN[FAMOF[k]]||'aucune'}</i>${DUO.filter(d=>d.includes(k)).map(d=>` · copain : ${TOWERS[d[0]===k?d[1]:d[0]].name}`).join('')}${HATE.filter(d=>d[0]===k).map(d=>` · déteste : ${TOWERS[d[1]].name}`).join('')}</div>`,
+    return card(c.col,T.name+(AIR.has(k)?' (anti-avion)':''),[`${c.cost} énergie`,T.dmg?`${T.dmg} dégâts`:'pas de tir',`portée ${T.range}`,T.rate<50?`${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,'')+`<div><i>Famille : ${FAMN[FAMOF[k]]||'aucune'}</i>${DUO.filter(d=>d.includes(k)).map(d=>` · copain : ${TOWERS[d[0]===k?d[1]:d[0]].name}`).join('')}${HATE.filter(d=>d[0]===k).map(d=>` · déteste : ${TOWERS[d[1]].name}`).join('')}</div>`,
       pk.length?`<ul>${pk.map(([,p])=>`<li><i>${p.name}</i> : ${p.d}</li>`).join('')}</ul>`:'')}).join('')+card('#ffd23f','Niveaux',['E pour améliorer','R pour vendre'],'Pas de niveau maximum. Jusqu\'au niveau 3 : +60 % de dégâts par niveau, ensuite +30 %. Le prix monte à chaque niveau. Les socles violets BONUS donnent +40 % de dégâts, +2 de portée et un tir plus rapide. Expérience : chaque chauve achevé fait monter le rang de la tour (+4 % de dégâts par rang). Au rang 10, mutation au choix : feu, glace, poison, zone, dégâts ou cadence.');
   else if(wikiTab==='a')h=card('#ffd23f','Comment ça marche',[`à moins de ${AFF_R} m`],'Chaque chat regarde ses voisins. Même famille : +10 % de dégâts chacun. Copains : +25 %. Famille rivale : −15 %. Chat détesté : −30 %. Total entre −50 % et +60 %. Les chats de soutien ne se battent pas : ils renforcent les tours dans leur portée, et le vieux mentor les rend 50 % plus forts.')+
-    Object.keys(FAM).map(f=>card(f==='soutien'?'#c08cff':'#3ad7ff',FAMN[f],[RIVAL[f]?`rivale : ${FAMN[RIVAL[f]]}`:'pas de rivale'],FAM[f].split(' ').map(k=>TOWERS[k].name).join(', '))).join('')+
+    Object.keys(FAM).map(f=>card(FAMCOL[f],FAMN[f],[RIVAL[f]?`rivale : ${FAMN[RIVAL[f]]}`:'pas de rivale'],FAM[f].split(' ').map(k=>TOWERS[k].name).join(', '))).join('')+
     card('#4fd6a8','Copains',[`+25 %`],DUO.map(d=>`${TOWERS[d[0]].name} + ${TOWERS[d[1]].name}`).join('<br>'))+card('#ff4f8b','Ils ne se supportent pas',[`−30 %`],HATE.map(d=>`${TOWERS[d[0]].name} déteste ${TOWERS[d[1]].name} : ${d[2]}`).join('<br>'));
   else if(wikiTab==='c')h=Object.keys(CARDS).filter(k=>!TOWERS[k]).map(k=>{const c=CARDS[k];return card(c.col,c.name,[`${c.cost} énergie`,TRAPS[k]?'Piège':'Sort'],c.d)}).join('');
-  else h=Object.entries(PERKS).map(([k,p])=>card(p.t==='*'?'#c08cff':TOWERS[p.t]?hex(TOWERS[p.t].col):CARDS[p.t].col,p.name+(has(k)?' ✓':''),[p.t==='*'?'Tout le château':TOWERS[p.t]?TOWERS[p.t].name:CARDS[p.t].name],p.d)).join('')+card('#ffd23f','Comment les obtenir',['Deck à construire'],'Toutes les 3 vagues, tu choisis 2 cartes ou 1 amélioration. Elle reste pour toute la partie.');
+  else h=Object.entries(PERKS).map(([k,p])=>card(p.t==='*'?'#c08cff':CARDS[p.t].col,p.name+(has(k)?' ✓':''),[p.t==='*'?'Tout le château':TOWERS[p.t]?TOWERS[p.t].name:CARDS[p.t].name],p.d)).join('')+card('#ffd23f','Comment les obtenir',['Deck à construire'],'Toutes les 3 vagues, tu choisis 2 cartes ou 1 amélioration. Elle reste pour toute la partie.');
   $('wikiL').innerHTML=h;for(const b of $('wikiTabs').querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===wikiTab);
 }
 function wikiOpen(){wikiTS=TS||1;if(NET.mode==='solo'&&!duel())TS=0;wikiRender();$('wiki').style.display='grid'}
@@ -2237,7 +2243,7 @@ function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0
 function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('cqp-music',MUS.on?'1':'0')}catch{}if(MUS.on)musStart();else musVol()}
 $('musBtn').addEventListener('click',musToggle);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&running)musToggle()});
-window.__cqp={affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
+window.__cqp={renderHand,affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script></body>
