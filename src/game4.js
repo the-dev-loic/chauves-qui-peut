@@ -43,7 +43,7 @@ function aimTarget(){
 function arm(i){
   const k=hand[i];if(!k)return;sel=i;
   if(!TOWERS[k]&&!TRAPS[k]){unaim();play(i);return}
-  if(aim===i){play(i);return}// même touche deux fois : on pose devant le chat, comme avant
+  if(aim===i){if(!TOUCH)play(i);return}// au téléphone il faut appuyer sur Valider// même touche deux fois : on pose devant le chat, comme avant
   if(energy<CARDS[k].cost){toast(waveActive?'Pas assez d\'énergie : elle se recharge pendant la vague.':'Pas assez d\'énergie : elle ne se recharge que pendant les vagues.');return}
   aim=i;renderer.domElement.style.cursor='crosshair';renderHand();
   if(TOUCH){// sur téléphone : aperçu devant le chat, on le déplace au doigt, puis Valider
@@ -287,7 +287,7 @@ $('placeOk').addEventListener('click',()=>aimClick());$('placeNo').addEventListe
 // le relâchement des touches et du bouton, et le chat avance ou tourne tout seul ensuite.
 addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2)picked=null;if(aim!==null&&e.button===2){unaim();return}drag={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,b:e.button};try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}});
-addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.3,Math.min(1.25,pitch+(e.clientY-drag.y)*.005));drag.y=e.clientY}});
+addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}const sens=e.pointerType==='touch'?1.6:1;yaw-=(e.clientX-drag.x)*.008*sens;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.9,Math.min(1.25,pitch+(e.clientY-drag.y)*.005*sens));drag.y=e.clientY}});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){const click=e.type==='pointerup'&&drag.b===0&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7;drag=null;
   if(TOUCH&&aim!==null&&e.type==='pointerup'){aimFinger(e);return}
   if(click&&running){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(aim!==null)aimClick();else pickTower()}}};

@@ -94,8 +94,8 @@ body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
 #moreBtn,#placeBar{display:none}
 body.aiming #placeBar{display:flex;gap:10px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px);pointer-events:auto}
 #placeBar .btn{font-size:20px;min-height:48px;padding:6px 20px}#placeNo{background:#fff}#placeOk.no{background:#cfc8d8}
-body.aiming #wave,body.aiming #buyBtn{display:none}
-@media (orientation:landscape){body.phone.aiming #placeBar{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 120px)}}
+body.aiming #wave,body.aiming #buyBtn,body.phone.aiming #prompt{display:none!important}
+@media (orientation:landscape){body.phone.aiming #placeBar{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;bottom:max(6px,env(safe-area-inset-bottom));flex-direction:column;gap:8px}body.phone.aiming #placeBar .btn{min-width:130px}}
 body.phone #hud{padding:max(6px,env(safe-area-inset-top)) 8px 8px}
 body.phone #stats{display:flex;width:max-content;gap:2px 8px;padding:4px 9px;font-size:12px;align-items:baseline;transform:none;max-width:calc(100vw - 110px);flex-wrap:wrap}
 body.phone #stats b{font-size:17px;margin-right:2px}

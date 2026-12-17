@@ -211,8 +211,8 @@ function loop(now){
   }
   const hx=hero.position.x,hz=hero.position.z;
   // pitch > 0 : la caméra descend près du sol et lève les yeux vers le ciel étoilé
-  const up=Math.max(0,pitch),camY=Math.max(1.1,(4.6+camDist*.32)*(1-up*.62)-Math.min(0,pitch)*-6);
-  const cd=camDist*(1-up*.45);
+  const up=Math.max(0,pitch),dn=Math.max(0,-pitch),camY=Math.max(1.1,(4.6+camDist*.32)*(1-up*.62)+dn*camDist*1.6);
+  const cd=camDist*(1-up*.45)*(1-dn*.35);// pitch < 0 : vue de haut pour voir loin
   camera.position.lerp(tmp.set(hx+Math.sin(yaw)*cd,camY,hz+Math.cos(yaw)*cd),running?Math.min(1,(paused?.016:dt)*8):1);
   sky.position.set(camera.position.x,0,camera.position.z);
   sky.userData.stars.forEach((s,i)=>s.material.opacity=.75+Math.sin(now*.0017*(i+1)+i*2)*.25);
@@ -230,7 +230,7 @@ function begin(){
   if(!hand.length){draw=shuffle((OPT.deck?START_DECK:DECK).slice());for(let i=0;i<HAND;i++)drawCard();
     // première main : toujours au moins une tour
     if(!hand.some(k=>TOWERS[k])){const j=draw.findIndex(k=>TOWERS[k]);if(j>=0){draw.push(hand[0]);hand[0]=draw.splice(j,1)[0]}}}
-  yaw=Math.PI;renderHand();shownE=-1;
+  yaw=0;renderHand();shownE=-1;// on commence face au pont-levis
   if(duel())return;
   let seen=false;try{seen=localStorage.getItem('cqp-tuto')==='1'}catch{}
   if(NET.mode==='solo'&&!seen&&!tuto)setTimeout(()=>{if(!tuto&&running)tutoStart()},400);

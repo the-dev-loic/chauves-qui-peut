@@ -94,8 +94,8 @@ body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
 #moreBtn,#placeBar{display:none}
 body.aiming #placeBar{display:flex;gap:10px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px);pointer-events:auto}
 #placeBar .btn{font-size:20px;min-height:48px;padding:6px 20px}#placeNo{background:#fff}#placeOk.no{background:#cfc8d8}
-body.aiming #wave,body.aiming #buyBtn{display:none}
-@media (orientation:landscape){body.phone.aiming #placeBar{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 120px)}}
+body.aiming #wave,body.aiming #buyBtn,body.phone.aiming #prompt{display:none!important}
+@media (orientation:landscape){body.phone.aiming #placeBar{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;bottom:max(6px,env(safe-area-inset-bottom));flex-direction:column;gap:8px}body.phone.aiming #placeBar .btn{min-width:130px}}
 body.phone #hud{padding:max(6px,env(safe-area-inset-top)) 8px 8px}
 body.phone #stats{display:flex;width:max-content;gap:2px 8px;padding:4px 9px;font-size:12px;align-items:baseline;transform:none;max-width:calc(100vw - 110px);flex-wrap:wrap}
 body.phone #stats b{font-size:17px;margin-right:2px}
@@ -1287,7 +1287,7 @@ function aimTarget(){
 function arm(i){
   const k=hand[i];if(!k)return;sel=i;
   if(!TOWERS[k]&&!TRAPS[k]){unaim();play(i);return}
-  if(aim===i){play(i);return}// même touche deux fois : on pose devant le chat, comme avant
+  if(aim===i){if(!TOUCH)play(i);return}// au téléphone il faut appuyer sur Valider// même touche deux fois : on pose devant le chat, comme avant
   if(energy<CARDS[k].cost){toast(waveActive?'Pas assez d\'énergie : elle se recharge pendant la vague.':'Pas assez d\'énergie : elle ne se recharge que pendant les vagues.');return}
   aim=i;renderer.domElement.style.cursor='crosshair';renderHand();
   if(TOUCH){// sur téléphone : aperçu devant le chat, on le déplace au doigt, puis Valider
@@ -1531,7 +1531,7 @@ $('placeOk').addEventListener('click',()=>aimClick());$('placeNo').addEventListe
 // le relâchement des touches et du bouton, et le chat avance ou tourne tout seul ensuite.
 addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2)picked=null;if(aim!==null&&e.button===2){unaim();return}drag={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,b:e.button};try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}});
-addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.3,Math.min(1.25,pitch+(e.clientY-drag.y)*.005));drag.y=e.clientY}});
+addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}const sens=e.pointerType==='touch'?1.6:1;yaw-=(e.clientX-drag.x)*.008*sens;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.9,Math.min(1.25,pitch+(e.clientY-drag.y)*.005*sens));drag.y=e.clientY}});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){const click=e.type==='pointerup'&&drag.b===0&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7;drag=null;
   if(TOUCH&&aim!==null&&e.type==='pointerup'){aimFinger(e);return}
   if(click&&running){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(aim!==null)aimClick();else pickTower()}}};
@@ -1860,8 +1860,8 @@ function loop(now){
   }
   const hx=hero.position.x,hz=hero.position.z;
   // pitch > 0 : la caméra descend près du sol et lève les yeux vers le ciel étoilé
-  const up=Math.max(0,pitch),camY=Math.max(1.1,(4.6+camDist*.32)*(1-up*.62)-Math.min(0,pitch)*-6);
-  const cd=camDist*(1-up*.45);
+  const up=Math.max(0,pitch),dn=Math.max(0,-pitch),camY=Math.max(1.1,(4.6+camDist*.32)*(1-up*.62)+dn*camDist*1.6);
+  const cd=camDist*(1-up*.45)*(1-dn*.35);// pitch < 0 : vue de haut pour voir loin
   camera.position.lerp(tmp.set(hx+Math.sin(yaw)*cd,camY,hz+Math.cos(yaw)*cd),running?Math.min(1,(paused?.016:dt)*8):1);
   sky.position.set(camera.position.x,0,camera.position.z);
   sky.userData.stars.forEach((s,i)=>s.material.opacity=.75+Math.sin(now*.0017*(i+1)+i*2)*.25);
@@ -1879,7 +1879,7 @@ function begin(){
   if(!hand.length){draw=shuffle((OPT.deck?START_DECK:DECK).slice());for(let i=0;i<HAND;i++)drawCard();
     // première main : toujours au moins une tour
     if(!hand.some(k=>TOWERS[k])){const j=draw.findIndex(k=>TOWERS[k]);if(j>=0){draw.push(hand[0]);hand[0]=draw.splice(j,1)[0]}}}
-  yaw=Math.PI;renderHand();shownE=-1;
+  yaw=0;renderHand();shownE=-1;// on commence face au pont-levis
   if(duel())return;
   let seen=false;try{seen=localStorage.getItem('cqp-tuto')==='1'}catch{}
   if(NET.mode==='solo'&&!seen&&!tuto)setTimeout(()=>{if(!tuto&&running)tutoStart()},400);
