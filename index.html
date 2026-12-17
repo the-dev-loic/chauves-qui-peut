@@ -91,7 +91,11 @@ body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
 #joy i{position:absolute;left:33px;top:33px;width:54px;height:54px;border-radius:50%;background:var(--yl);border:3px solid var(--ink)}
 
 /* ---------- Téléphone ---------- */
-#moreBtn{display:none}
+#moreBtn,#placeBar{display:none}
+body.aiming #placeBar{display:flex;gap:10px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px);pointer-events:auto}
+#placeBar .btn{font-size:20px;min-height:48px;padding:6px 20px}#placeNo{background:#fff}#placeOk.no{background:#cfc8d8}
+body.aiming #wave,body.aiming #buyBtn{display:none}
+@media (orientation:landscape){body.phone.aiming #placeBar{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 120px)}}
 body.phone #hud{padding:max(6px,env(safe-area-inset-top)) 8px 8px}
 body.phone #stats{display:flex;width:max-content;gap:2px 8px;padding:4px 9px;font-size:12px;align-items:baseline;transform:none;max-width:calc(100vw - 110px);flex-wrap:wrap}
 body.phone #stats b{font-size:17px;margin-right:2px}
@@ -100,12 +104,12 @@ body.phone.net #stats span:nth-of-type(4),body.phone.net #sNet{display:inline}
 body.phone #mini{width:64px;height:102px;top:max(6px,env(safe-area-inset-top));right:8px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
 body.phone #tutoBtn,body.phone #menuBtn,body.phone #wikiBtn,body.phone #musBtn{display:none;right:8px;font-size:15px;min-height:38px;padding:4px 12px;width:118px}
 body.phone.more #tutoBtn,body.phone.more #menuBtn,body.phone.more #wikiBtn,body.phone.more #musBtn{display:block}
-body.phone #moreBtn{display:block;position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 110px);pointer-events:auto;width:44px;min-height:40px;padding:0;font-size:22px;background:#fff}
+body.phone #moreBtn{display:block;position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 110px);pointer-events:auto;width:auto;min-height:40px;padding:0 10px;font-size:15px;background:#fff}
 body.phone.more #moreBtn{background:var(--yl)}
 body.phone.more #hud{z-index:5}
-body.phone #pauseBtn,body.phone #speedBtn{right:auto;left:auto;font-size:14px;min-height:40px;width:44px;padding:0;overflow:hidden;white-space:nowrap}
-body.phone #pauseBtn{right:58px;top:calc(max(6px,env(safe-area-inset-top)) + 110px)}
-body.phone #speedBtn{right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 158px);width:44px;font-size:15px}
+body.phone #pauseBtn,body.phone #speedBtn{right:auto;left:auto;font-size:15px;min-height:40px;width:auto;padding:0 10px;white-space:nowrap}
+body.phone #pauseBtn{right:100px;top:calc(max(6px,env(safe-area-inset-top)) + 110px)}
+body.phone #speedBtn{right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 158px)}
 body.phone.more #speedBtn{display:none}
 body.phone #tutoBtn{top:calc(max(6px,env(safe-area-inset-top)) + 158px)}
 body.phone #menuBtn{top:calc(max(6px,env(safe-area-inset-top)) + 204px)}
@@ -168,10 +172,10 @@ body.phone #pauseOv{font-size:54px}
   <button id="tutoBtn" class="btn">Tuto</button>
   <button id="menuBtn" class="btn">Menu</button>
   <button id="wikiBtn" class="btn">Wiki</button>
-  <button id="musBtn" class="btn">♪ Musique</button>
-  <button id="pauseBtn" class="btn">⏸ Pause</button>
-  <button id="moreBtn" class="btn" aria-label="Plus d'options">☰</button>
-  <button id="speedBtn" class="btn" title="Vitesse du jeu (V)">▶ ×1</button>
+  <button id="musBtn" class="btn">Musique</button>
+  <button id="pauseBtn" class="btn">Pause</button>
+  <button id="moreBtn" class="btn" aria-label="Plus d'options">Options</button>
+  <button id="speedBtn" class="btn" title="Vitesse du jeu (V)">×1</button>
   <div id="toast" class="panel"></div>
   <div id="prompt" class="panel"><span id="promptTxt"></span><button id="upbtn" class="btn">Améliorer</button><button id="sellbtn" class="btn">Vendre</button></div>
   <div id="joy"><i></i></div>
@@ -180,7 +184,8 @@ body.phone #pauseOv{font-size:54px}
     <div id="energy"><i id="enBar"></i><span id="enTxt">Énergie 0 / 10</span></div>
     <div id="hand"></div>
   </div>
-  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">🎴 Carte · 100 or</button>
+  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">Carte · 100 or</button>
+  <div id="placeBar"><button id="placeOk" class="btn">Valider</button><button id="placeNo" class="btn">Annuler</button></div>
   <button id="wave" class="btn">Lancer la vague ▸</button>
 </div>
 
@@ -533,7 +538,7 @@ function tryPad(x,z,bonus=false){
     // socle runique : un cristal qui flotte et un halo, pour qu'on le repère de loin
     const halo=new THREE.Mesh(G(THREE.RingGeometry,1.25,1.7,32),new THREE.MeshBasicMaterial({color:0xc08cff,transparent:true,opacity:.6,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.06;g.add(halo);
     const cr=toon(G(THREE.OctahedronGeometry,.45),0xd7b8ff,.04);cr.scale.y=1.6;at(cr,0,2.2,0);g.add(cr);
-    const st=label('★ BONUS',1.8,.5,'bold 34px Bangers, Impact','#ffd23f');at(st,0,1.2,0);g.add(st);
+    const st=label('BONUS',1.8,.5,'bold 34px Bangers, Impact','#ffd23f');at(st,0,1.2,0);g.add(st);
     bonusFx.push({cr,halo,st});
   }
   at(g,x,0,z);scene.add(g);
@@ -727,10 +732,10 @@ const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (ra
   mineur:'le chauve mineur : il creuse un tunnel et ressort bien plus loin sur le chemin',
   furtif:'le chauve furtif : presque invisible, les tours ne le voient que de tout près',
   gorgone:'la gorgone chauve : son regard change les chats en pierre quelques secondes',
-  avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours marquées ✈ l\'atteignent'};
+  avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours anti-avion l\'atteignent'};
 const CARDS={
-  griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. ✈'},
-  siamois:{name:'Tour siamoise',cost:5,col:'#3ad7ff',d:'Socle : longue portée, gros dégâts. ✈'},
+  griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. Anti-avion.'},
+  siamois:{name:'Tour siamoise',cost:5,col:'#3ad7ff',d:'Socle : longue portée, gros dégâts. Anti-avion.'},
   catapulte:{name:'Catapulte',cost:6,col:'#ff8a3d',d:'Socle : pelotes qui écrasent un groupe.'},
   gargouille:{name:'Chat gargouille',cost:4,col:'#b9b0dc',d:'Socle : cri de pierre sur tout ce qui l\'entoure.'},
   fantome:{name:'Chat fantôme',cost:4,col:'#9fe8ff',d:'Socle : glace et ralentit les chauves proches.'},
@@ -765,7 +770,7 @@ const TOWERS2={
   mitrailleur:{name:'Chat mitrailleur',range:7,dmg:4,rate:.16,col:0x9a9aa8,fx:'gatling',p:'gatling',air:1,cost:5,d:'Une pluie de boules de poils.'},
   follet:{name:'Feu follet',range:5,dmg:0,rate:1,col:0x6dffb0,fx:'wisp',p:'wisps',cost:4,d:'Brûle tous les chauves autour.'}
 };
-for(const[k,T]of Object.entries(TOWERS2)){TOWERS[k]={top:3.6,...T};CARDS[k]={name:T.name,cost:T.cost,col:'#'+T.col.toString(16).padStart(6,'0'),d:'Socle : '+T.d+(T.air?' ✈':'')};if(T.air)AIR.add(k);DECK.push(k)}
+for(const[k,T]of Object.entries(TOWERS2)){TOWERS[k]={top:3.6,...T};CARDS[k]={name:T.name,cost:T.cost,col:'#'+T.col.toString(16).padStart(6,'0'),d:'Socle : '+T.d+(T.air?' Anti-avion.':'')};if(T.air)AIR.add(k);DECK.push(k)}
 /* ---------- Rareté des cartes : commune, rare, épique, légendaire ---------- */
 const RAR={c:{name:'Commune',col:'#c9c3d6',w:60},r:{name:'Rare',col:'#3ad7ff',w:27},e:{name:'Épique',col:'#b26bff',w:10},l:{name:'Légendaire',col:'#ffb000',w:3}};
 const RARITY={rare:'siamois catapulte potion pontlevis ninja givre vampire corbeaux follet squelette chef',
@@ -1272,21 +1277,26 @@ function act(a,k,p){if(host())doAct(a,k,p);else send({t:'act',to:'host',a,k,p})}
 let aim=null;const mouse=new THREE.Vector2(),ray=new THREE.Raycaster(),groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_mp=new THREE.Vector3();
 function cursorGround(){ray.setFromCamera(mouse,camera);return ray.ray.intersectPlane(groundPl,_mp)?_mp:null}
 // cible sous le curseur pour la carte visée : socle bonus, place libre, ou point du chemin pour un piège
+const aimG={x:0,z:0};
 function aimTarget(){
-  if(aim===null||!hand[aim])return null;const k=hand[aim],m=cursorGround();if(!m)return null;
+  if(aim===null||!hand[aim])return null;const k=hand[aim],m=TOUCH?aimG:cursorGround();if(!m)return null;
   if(TOWERS[k]){const b=nearestFreePad(m.x,m.z,2.2);if(b)return{pad:b,x:b.x,z:b.z,ok:true};return{pad:canBuild(m.x,m.z)?freePad(m.x,m.z):null,x:m.x,z:m.z,ok:canBuild(m.x,m.z)}}
   if(TRAPS[k]){const q=nearestPathPt(m.x,m.z);return{q,x:q.d<=2.5?q.x:m.x,z:q.d<=2.5?q.z:m.z,ok:q.d<=2.5}}
   return null;
 }
 function arm(i){
   const k=hand[i];if(!k)return;sel=i;
-  if(!TOWERS[k]&&!TRAPS[k]){aim=null;play(i);return}
+  if(!TOWERS[k]&&!TRAPS[k]){unaim();play(i);return}
   if(aim===i){play(i);return}// même touche deux fois : on pose devant le chat, comme avant
   if(energy<CARDS[k].cost){toast(waveActive?'Pas assez d\'énergie : elle se recharge pendant la vague.':'Pas assez d\'énergie : elle ne se recharge que pendant les vagues.');return}
   aim=i;renderer.domElement.style.cursor='crosshair';renderHand();
-  toast(`${CARDS[k].name} : clique où la poser. Clic droit ou Échap pour annuler.`);
+  if(TOUCH){// sur téléphone : aperçu devant le chat, on le déplace au doigt, puis Valider
+    const f=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);aimG.x=hero.position.x+f.x*3;aimG.z=hero.position.z+f.z*3;
+    if(TRAPS[k]){const q=nearestPathPt(aimG.x,aimG.z);aimG.x=q.x;aimG.z=q.z}
+    document.body.classList.add('aiming');toast(`${CARDS[k].name} : touche ou glisse sur le terrain pour placer, puis Valider.`)}
+  else toast(`${CARDS[k].name} : clique où la poser. Clic droit ou Échap pour annuler.`);
 }
-function unaim(){if(aim===null)return;aim=null;renderer.domElement.style.cursor='';renderHand()}
+function unaim(){document.body.classList.remove('aiming');if(aim===null)return;aim=null;renderer.domElement.style.cursor='';renderHand()}
 function aimClick(){const t=aimTarget();if(!t)return;
   if(!t.ok){toast(TOWERS[hand[aim]]?'Pas ici : pas sur un chemin, ni dans un mur, ni dans une autre tour.':'Un piège se pose sur un chemin.');return}
   const i=aim;unaim();play(i,t)}
@@ -1297,7 +1307,7 @@ function play(i,tg){
   if(TOWERS[k]){const pad=tg?tg.pad:buildSpot();if(!pad){toast('Pas de place ici : pas sur un chemin, ni dans un mur, ni dans une autre tour.');return}act('tower',k,padRef(pad));tutoEvt('tower')}
   else if(TRAPS[k]){const q=tg?tg.q:nearestPathPt(hero.position.x,hero.position.z);if(q.d>4){toast('Approche-toi d\'un chemin pour poser un piège.');return}act('trap',k,[+q.x.toFixed(2),+q.z.toFixed(2)]);tutoEvt('trap')}
   else{if((k==='pelote'||k==='lotion')&&!enemies.length){toast('Aucun chauve à viser.');return}act(k)}
-  if(aim!==null){aim=null;renderer.domElement.style.cursor=''}
+  if(aim!==null){aim=null;renderer.domElement.style.cursor='';document.body.classList.remove('aiming')}
   energy-=c.cost;discard.push(hand.splice(i,1)[0]);sel=Math.max(0,Math.min(sel,hand.length-1));
   renderHand();save();
 }
@@ -1462,7 +1472,7 @@ const giveCard=(k,en)=>()=>{if(!hand.includes(k)){if(hand[0])discard.push(hand[0
 const STEPS=[
   {txt:()=>`Bienvenue au château des chats ! Des chauves veulent voler les perruques du donjon. Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
   {txt:()=>`Bien. Pour tourner la caméra, ${K.cam}. Derrière toi : le pont-levis. Les chauves le traversent, puis prennent un des trois chemins.`,done:d=>d.turned>1.2},
-  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose juste devant toi. Les socles violets ★ BONUS la rendent plus forte.',done:()=>!!buildSpot()},
+  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose juste devant toi. Les socles violets BONUS la rendent plus forte.',done:()=>!!buildSpot()},
   {txt:()=>`Le cercle blanc au sol montre jusqu'où la tour tirera. Joue la carte « Arbre à chat » : ${K.card}.`,card:'griffe',prep:giveCard('griffe',3),done:d=>d.tower},
   {txt:()=>'Parfait ! Pose une deuxième tour ailleurs. Attention : l\'énergie ne se recharge que pendant les vagues, garde-en un peu.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
   {txt:()=>`Les pièges se posent sur les chemins. Approche-toi d'un chemin et joue la « Toile d'araignée » : les chauves y restent collés.`,card:'toile',prep:giveCard('toile',2),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.trap},
@@ -1513,12 +1523,17 @@ addEventListener('blur',()=>releaseAll());document.addEventListener('visibilityc
 $('upbtn').addEventListener('click',()=>near&&upgrade(near));
 $('sellbtn').addEventListener('click',()=>near&&sell(near));
 let drag=null;
+// téléphone, carte visée : le doigt déplace l'aperçu au lieu de tourner la caméra
+function aimFinger(e){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const m=cursorGround();if(m){aimG.x=m.x;aimG.z=m.z}}
+addEventListener('pointermove',e=>{if(TOUCH&&aim!==null&&drag&&e.pointerId===drag.id){aimFinger(e);e.stopImmediatePropagation()}});
+$('placeOk').addEventListener('click',()=>aimClick());$('placeNo').addEventListener('click',()=>unaim());
 // clic gauche ou droit : on tourne la caméra. Le menu du clic droit est bloqué, sinon il avale
 // le relâchement des touches et du bouton, et le chat avance ou tourne tout seul ensuite.
 addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2)picked=null;if(aim!==null&&e.button===2){unaim();return}drag={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,b:e.button};try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}});
 addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.3,Math.min(1.25,pitch+(e.clientY-drag.y)*.005));drag.y=e.clientY}});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){const click=e.type==='pointerup'&&drag.b===0&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7;drag=null;
+  if(TOUCH&&aim!==null&&e.type==='pointerup'){aimFinger(e);return}
   if(click&&running){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(aim!==null)aimClick();else pickTower()}}};
 // clic sur une tour : on la sélectionne (améliorer E / vendre R, ou les boutons) ; clic ailleurs : on la lâche
 let picked=null;
@@ -1601,7 +1616,7 @@ function mutPick(id){
   pickOpen=true;let ch=-1;const opts=shuffle(Object.keys(MUTS)).slice(0,3),T=TOWERS[t.type];
   $('pickT').textContent='Mutation !';
   $('pickP').textContent=`${T.name} (niveau ${t.lv}) a atteint le rang ${MUT_RANK} en éliminant des chauves. Choisis sa mutation :`;
-  $('pickL').innerHTML=opts.map((k,i)=>{const M=MUTS[k];return`<button class="card perk" style="--c:${hex(M.col)}" data-i="${i}"><span class="cost">✦</span><span class="top">${M.name}</span><span class="d">${M.d}</span><span class="k">${T.name}</span></button>`}).join('');
+  $('pickL').innerHTML=opts.map((k,i)=>{const M=MUTS[k];return`<button class="card perk" style="--c:${hex(M.col)}" data-i="${i}"><span class="cost">M</span><span class="top">${M.name}</span><span class="d">${M.d}</span><span class="k">${T.name}</span></button>`}).join('');
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   $('pickL').onclick=e=>{const b=e.target.closest('.card');if(!b)return;ch=+b.dataset.i;for(const c of $('pickL').children)c.classList.toggle('sel',+c.dataset.i===ch);ok.disabled=false;ok.textContent=`Muter : ${MUTS[opts[ch]].name}`};
   ok.onclick=()=>{if(ch<0)return;const t2=towers.find(x=>x.id===id);if(t2)applyMut(t2,opts[ch]);nextPick()};
@@ -1618,7 +1633,7 @@ function nextPick(){
   $('pickL').innerHTML=opts.map((o,i)=>{
     if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span><span class="d">${c.d}</span></button>`}
     const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':TOWERS[pk.t]?hex(TOWERS[pk.t].col):CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
-    return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">★</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
+    return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   const valid=()=>chosen.length===2&&chosen.every(i=>opts[i].card)||chosen.length===1&&!opts[chosen[0]].card;
   $('pickL').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const i=+b.dataset.i;
@@ -1872,11 +1887,11 @@ function begin(){
 }
 /* ---------- Histoire (on peut la passer) ---------- */
 const STORY=[
-  {pic:'🏰',t:'Le Château des Chats',x:'Il était une fois, au sommet d\'une colline brumeuse, le Château des Chats. Dans son donjon dort un trésor unique au monde : la plus grande collection de perruques jamais tricotée par des pattes de chat.'},
-  {pic:'👨‍🦲',t:'Le peuple des Chauves',x:'De l\'autre côté des douves vit le peuple des Chauves : moines, papys, culturistes, ninjas, bébés… et même un PDG. Ils n\'ont qu\'un rêve : remettre des cheveux sur leurs crânes tout lisses.'},
-  {pic:'✈️',t:'Le Grand Crâne Lisse',x:'Leur chef, le Grand Crâne Lisse, a juré de piquer toutes nos perruques. Chaque nuit, ses troupes traversent le pont-levis et se faufilent par trois chemins. On raconte même qu\'ils ont construit des avions…'},
-  {pic:'🐈‍⬛',t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours sur les socles (les violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
-  {pic:'😼',t:'À toi de jouer',x:'Je suis Madame Ronronne, gardienne du château. Ce soir, c\'est toi qui commandes la défense. Bonne chance… et garde tes poils !'}
+  {t:'Le Château des Chats',x:'Il était une fois, au sommet d\'une colline brumeuse, le Château des Chats. Dans son donjon dort un trésor unique au monde : la plus grande collection de perruques jamais tricotée par des pattes de chat.'},
+  {t:'Le peuple des Chauves',x:'De l\'autre côté des douves vit le peuple des Chauves : moines, papys, culturistes, ninjas, bébés… et même un PDG. Ils n\'ont qu\'un rêve : remettre des cheveux sur leurs crânes tout lisses.'},
+  {t:'Le Grand Crâne Lisse',x:'Leur chef, le Grand Crâne Lisse, a juré de piquer toutes nos perruques. Chaque nuit, ses troupes traversent le pont-levis et se faufilent par trois chemins. On raconte même qu\'ils ont construit des avions…'},
+  {t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours sur les socles (les violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
+  {t:'À toi de jouer',x:'Je suis Madame Ronronne, gardienne du château. Ce soir, c\'est toi qui commandes la défense. Bonne chance… et garde tes poils !'}
 ];
 // La « vidéo » : une cinématique jouée en direct dans le château, plan par plan.
 let storyI=0,storyThen=null,cine=null;
@@ -1939,16 +1954,16 @@ $('menuBtn').addEventListener('click',askQuit);
 function setPause(on,local=true){
   if(!running)return;
   if(local&&NET.mode==='coop'&&NET.online&&!host()){toast('Seul l\'hôte peut mettre la partie en pause.');return}
-  paused=on;$('pauseOv').style.display=on?'grid':'none';$('pauseBtn').textContent=PHONE?(on?'▶':'⏸'):on?'▶ Reprendre':'⏸ Pause';
+  paused=on;$('pauseOv').style.display=on?'grid':'none';$('pauseBtn').textContent=on?'Reprendre':'Pause';
   if(local&&NET.online&&(duel()||NET.mode==='coop'))send({t:'pause',on:on?1:0});
   if(on)for(const k in keys)keys[k]=false;
 }
-$('pauseBtn').addEventListener('click',()=>setPause(!paused));if(PHONE)$('pauseBtn').textContent='⏸';
+$('pauseBtn').addEventListener('click',()=>setPause(!paused));
 $('moreBtn').addEventListener('click',()=>document.body.classList.toggle('more'));
 for(const id of['tutoBtn','menuBtn','wikiBtn'])$(id).addEventListener('click',()=>document.body.classList.remove('more'));$('pauseOv').addEventListener('click',()=>setPause(false));
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&running)setPause(!paused)});
 /* ---------- Vitesse du jeu ×1 / ×2 / ×3 : solo et hôte en coop (pas en 1 contre 1) ---------- */
-function setSpeed(v){TS=v;$('speedBtn').textContent='▶ ×'+v;$('speedBtn').classList.toggle('fast',v>1)}
+function setSpeed(v){TS=v;$('speedBtn').textContent='×'+v;$('speedBtn').classList.toggle('fast',v>1)}
 function cycleSpeed(){
   if(!running||TS===0)return;
   if(duel()){toast('Pas d\'accélération en 1 contre 1.');return}
@@ -1959,18 +1974,18 @@ function cycleSpeed(){
 $('speedBtn').addEventListener('click',cycleSpeed);
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&running&&!e.repeat)cycleSpeed()});
 /* ---------- Wiki : tout est lu dans les données du jeu ---------- */
-const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours ✈ le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s'};
+const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s'};
 const FXD={chain:'Éclair en chaîne',poison:'Poison',arrow:'Flèche',multi:'3 cibles',vamp:'Gagne de l\'or',stun:'Fige',cannon:'Explosion',frost:'Glace',pumpkin:'Explosion + feu',bank:'Or en continu',buff:'Renforce les tours',knock:'Repousse',crow:'Anti-avion',rocket:'Fusée explosive',pierce:'Traverse une file',scare:'Ralentit (aura)',exec:'Achève',snipe:'Tir d\'élite',gatling:'Rafale',wisp:'Brûle (aura)'};
 let wikiTS=1,wikiTab='e';
 function wikiRender(){
   const card=(c,t,st,d,extra='')=>`<div class="wk" style="--c:${c}"><b>${t}</b><div class="st">${st.map(x=>`<span>${x}</span>`).join('')}</div>${d||''}${extra}</div>`;
   let h='';
   if(wikiTab==='e')h=KINDS.map(k=>{const E=ENEMIES[k],sp=Object.keys(SPEC).filter(s=>E[s]).map(s=>SPEC[s](E));
-    return card(hex(E.shirt),KNAME[k].split(/[:(!]/)[0].replace(/^l[ea'] ?|^l’/,''),[`❤ ${E.hp} vie`,`➜ vitesse ${E.speed}`,`🪙 ${E.gold} or`],KNAME[k],sp.length?`<ul>${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}).join('');
+    return card(hex(E.shirt),KNAME[k].split(/[:(!]/)[0].replace(/^l[ea'] ?|^l’/,''),[`${E.hp} vie`,`vitesse ${E.speed}`,`${E.gold} or`],KNAME[k],sp.length?`<ul>${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}).join('');
   else if(wikiTab==='t')h=Object.keys(TOWERS).map(k=>{const T=TOWERS[k],c=CARDS[k],pk=Object.entries(PERKS).filter(([,p])=>p.t===k);
-    return card(hex(T.col),T.name+(AIR.has(k)?' ✈':''),[`⚡ ${c.cost} énergie`,T.dmg?`💥 ${T.dmg} dégâts`:'pas de tir',`◎ portée ${T.range}`,T.rate<50?`⏱ ${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,''),
-      pk.length?`<ul>${pk.map(([,p])=>`<li><i>${p.name}</i> : ${p.d}</li>`).join('')}</ul>`:'')}).join('')+card('#ffd23f','Niveaux',['E pour améliorer','R pour vendre'],'Pas de niveau maximum. Jusqu\'au niveau 3 : +60 % de dégâts par niveau, ensuite +30 %. Le prix monte à chaque niveau. Les socles violets ★ BONUS donnent +40 % de dégâts, +2 de portée et un tir plus rapide. Expérience : chaque chauve achevé fait monter le rang de la tour (+4 % de dégâts par rang). Au rang 10, mutation au choix : feu, glace, poison, zone, dégâts ou cadence.');
-  else if(wikiTab==='c')h=Object.keys(CARDS).filter(k=>!TOWERS[k]).map(k=>{const c=CARDS[k];return card(c.col,c.name,[`⚡ ${c.cost} énergie`,TRAPS[k]?'Piège':'Sort'],c.d)}).join('');
+    return card(hex(T.col),T.name+(AIR.has(k)?' (anti-avion)':''),[`${c.cost} énergie`,T.dmg?`${T.dmg} dégâts`:'pas de tir',`portée ${T.range}`,T.rate<50?`${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,''),
+      pk.length?`<ul>${pk.map(([,p])=>`<li><i>${p.name}</i> : ${p.d}</li>`).join('')}</ul>`:'')}).join('')+card('#ffd23f','Niveaux',['E pour améliorer','R pour vendre'],'Pas de niveau maximum. Jusqu\'au niveau 3 : +60 % de dégâts par niveau, ensuite +30 %. Le prix monte à chaque niveau. Les socles violets BONUS donnent +40 % de dégâts, +2 de portée et un tir plus rapide. Expérience : chaque chauve achevé fait monter le rang de la tour (+4 % de dégâts par rang). Au rang 10, mutation au choix : feu, glace, poison, zone, dégâts ou cadence.');
+  else if(wikiTab==='c')h=Object.keys(CARDS).filter(k=>!TOWERS[k]).map(k=>{const c=CARDS[k];return card(c.col,c.name,[`${c.cost} énergie`,TRAPS[k]?'Piège':'Sort'],c.d)}).join('');
   else h=Object.entries(PERKS).map(([k,p])=>card(p.t==='*'?'#c08cff':TOWERS[p.t]?hex(TOWERS[p.t].col):CARDS[p.t].col,p.name+(has(k)?' ✓':''),[p.t==='*'?'Tout le château':TOWERS[p.t]?TOWERS[p.t].name:CARDS[p.t].name],p.d)).join('')+card('#ffd23f','Comment les obtenir',['Deck à construire'],'Toutes les 3 vagues, tu choisis 2 cartes ou 1 amélioration. Elle reste pour toute la partie.');
   $('wikiL').innerHTML=h;for(const b of $('wikiTabs').querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===wikiTab);
 }
@@ -2121,13 +2136,13 @@ function musPump(){
     musStep(MUS.next);MUS.next+=60/TRACKS[MUS.track].bpm/2;MUS.step++;
   }
 }
-function musNext(){MUS.track=(MUS.track+1)%TRACKS.length;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);if(MUS.on&&running)toast(`♪ ${TRACKS[MUS.track].name}`)}
+function musNext(){MUS.track=(MUS.track+1)%TRACKS.length;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);if(MUS.on&&running)toast(`Musique : ${TRACKS[MUS.track].name}`)}
 function musStart(){
   if(!musInit())return;const c=MUS.ctx;if(c.state==='suspended')c.resume();
-  if(!MUS.timer){if(MUS.track<0){MUS.track=Math.random()*3|0;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);toast(`♪ ${TRACKS[MUS.track].name}`)}MUS.next=c.currentTime+.2;MUS.timer=setInterval(musPump,60)}
+  if(!MUS.timer){if(MUS.track<0){MUS.track=Math.random()*3|0;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);toast(`Musique : ${TRACKS[MUS.track].name}`)}MUS.next=c.currentTime+.2;MUS.timer=setInterval(musPump,60)}
   musVol();
 }
-function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0,MUS.ctx.currentTime,.2);$('musBtn').textContent=MUS.on?'♪ Musique':'♪ Coupée';$('musBtn').classList.toggle('off',!MUS.on)}
+function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0,MUS.ctx.currentTime,.2);$('musBtn').textContent=MUS.on?'Musique':'Musique coupée';$('musBtn').classList.toggle('off',!MUS.on)}
 function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('cqp-music',MUS.on?'1':'0')}catch{}if(MUS.on)musStart();else musVol()}
 $('musBtn').addEventListener('click',musToggle);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&running)musToggle()});

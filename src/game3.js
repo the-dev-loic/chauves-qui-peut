@@ -45,10 +45,10 @@ const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (ra
   mineur:'le chauve mineur : il creuse un tunnel et ressort bien plus loin sur le chemin',
   furtif:'le chauve furtif : presque invisible, les tours ne le voient que de tout près',
   gorgone:'la gorgone chauve : son regard change les chats en pierre quelques secondes',
-  avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours marquées ✈ l\'atteignent'};
+  avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours anti-avion l\'atteignent'};
 const CARDS={
-  griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. ✈'},
-  siamois:{name:'Tour siamoise',cost:5,col:'#3ad7ff',d:'Socle : longue portée, gros dégâts. ✈'},
+  griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. Anti-avion.'},
+  siamois:{name:'Tour siamoise',cost:5,col:'#3ad7ff',d:'Socle : longue portée, gros dégâts. Anti-avion.'},
   catapulte:{name:'Catapulte',cost:6,col:'#ff8a3d',d:'Socle : pelotes qui écrasent un groupe.'},
   gargouille:{name:'Chat gargouille',cost:4,col:'#b9b0dc',d:'Socle : cri de pierre sur tout ce qui l\'entoure.'},
   fantome:{name:'Chat fantôme',cost:4,col:'#9fe8ff',d:'Socle : glace et ralentit les chauves proches.'},
@@ -83,7 +83,7 @@ const TOWERS2={
   mitrailleur:{name:'Chat mitrailleur',range:7,dmg:4,rate:.16,col:0x9a9aa8,fx:'gatling',p:'gatling',air:1,cost:5,d:'Une pluie de boules de poils.'},
   follet:{name:'Feu follet',range:5,dmg:0,rate:1,col:0x6dffb0,fx:'wisp',p:'wisps',cost:4,d:'Brûle tous les chauves autour.'}
 };
-for(const[k,T]of Object.entries(TOWERS2)){TOWERS[k]={top:3.6,...T};CARDS[k]={name:T.name,cost:T.cost,col:'#'+T.col.toString(16).padStart(6,'0'),d:'Socle : '+T.d+(T.air?' ✈':'')};if(T.air)AIR.add(k);DECK.push(k)}
+for(const[k,T]of Object.entries(TOWERS2)){TOWERS[k]={top:3.6,...T};CARDS[k]={name:T.name,cost:T.cost,col:'#'+T.col.toString(16).padStart(6,'0'),d:'Socle : '+T.d+(T.air?' Anti-avion.':'')};if(T.air)AIR.add(k);DECK.push(k)}
 /* ---------- Rareté des cartes : commune, rare, épique, légendaire ---------- */
 const RAR={c:{name:'Commune',col:'#c9c3d6',w:60},r:{name:'Rare',col:'#3ad7ff',w:27},e:{name:'Épique',col:'#b26bff',w:10},l:{name:'Légendaire',col:'#ffb000',w:3}};
 const RARITY={rare:'siamois catapulte potion pontlevis ninja givre vampire corbeaux follet squelette chef',

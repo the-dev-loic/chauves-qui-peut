@@ -33,21 +33,26 @@ function act(a,k,p){if(host())doAct(a,k,p);else send({t:'act',to:'host',a,k,p})}
 let aim=null;const mouse=new THREE.Vector2(),ray=new THREE.Raycaster(),groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_mp=new THREE.Vector3();
 function cursorGround(){ray.setFromCamera(mouse,camera);return ray.ray.intersectPlane(groundPl,_mp)?_mp:null}
 // cible sous le curseur pour la carte visée : socle bonus, place libre, ou point du chemin pour un piège
+const aimG={x:0,z:0};
 function aimTarget(){
-  if(aim===null||!hand[aim])return null;const k=hand[aim],m=cursorGround();if(!m)return null;
+  if(aim===null||!hand[aim])return null;const k=hand[aim],m=TOUCH?aimG:cursorGround();if(!m)return null;
   if(TOWERS[k]){const b=nearestFreePad(m.x,m.z,2.2);if(b)return{pad:b,x:b.x,z:b.z,ok:true};return{pad:canBuild(m.x,m.z)?freePad(m.x,m.z):null,x:m.x,z:m.z,ok:canBuild(m.x,m.z)}}
   if(TRAPS[k]){const q=nearestPathPt(m.x,m.z);return{q,x:q.d<=2.5?q.x:m.x,z:q.d<=2.5?q.z:m.z,ok:q.d<=2.5}}
   return null;
 }
 function arm(i){
   const k=hand[i];if(!k)return;sel=i;
-  if(!TOWERS[k]&&!TRAPS[k]){aim=null;play(i);return}
+  if(!TOWERS[k]&&!TRAPS[k]){unaim();play(i);return}
   if(aim===i){play(i);return}// même touche deux fois : on pose devant le chat, comme avant
   if(energy<CARDS[k].cost){toast(waveActive?'Pas assez d\'énergie : elle se recharge pendant la vague.':'Pas assez d\'énergie : elle ne se recharge que pendant les vagues.');return}
   aim=i;renderer.domElement.style.cursor='crosshair';renderHand();
-  toast(`${CARDS[k].name} : clique où la poser. Clic droit ou Échap pour annuler.`);
+  if(TOUCH){// sur téléphone : aperçu devant le chat, on le déplace au doigt, puis Valider
+    const f=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);aimG.x=hero.position.x+f.x*3;aimG.z=hero.position.z+f.z*3;
+    if(TRAPS[k]){const q=nearestPathPt(aimG.x,aimG.z);aimG.x=q.x;aimG.z=q.z}
+    document.body.classList.add('aiming');toast(`${CARDS[k].name} : touche ou glisse sur le terrain pour placer, puis Valider.`)}
+  else toast(`${CARDS[k].name} : clique où la poser. Clic droit ou Échap pour annuler.`);
 }
-function unaim(){if(aim===null)return;aim=null;renderer.domElement.style.cursor='';renderHand()}
+function unaim(){document.body.classList.remove('aiming');if(aim===null)return;aim=null;renderer.domElement.style.cursor='';renderHand()}
 function aimClick(){const t=aimTarget();if(!t)return;
   if(!t.ok){toast(TOWERS[hand[aim]]?'Pas ici : pas sur un chemin, ni dans un mur, ni dans une autre tour.':'Un piège se pose sur un chemin.');return}
   const i=aim;unaim();play(i,t)}
@@ -58,7 +63,7 @@ function play(i,tg){
   if(TOWERS[k]){const pad=tg?tg.pad:buildSpot();if(!pad){toast('Pas de place ici : pas sur un chemin, ni dans un mur, ni dans une autre tour.');return}act('tower',k,padRef(pad));tutoEvt('tower')}
   else if(TRAPS[k]){const q=tg?tg.q:nearestPathPt(hero.position.x,hero.position.z);if(q.d>4){toast('Approche-toi d\'un chemin pour poser un piège.');return}act('trap',k,[+q.x.toFixed(2),+q.z.toFixed(2)]);tutoEvt('trap')}
   else{if((k==='pelote'||k==='lotion')&&!enemies.length){toast('Aucun chauve à viser.');return}act(k)}
-  if(aim!==null){aim=null;renderer.domElement.style.cursor=''}
+  if(aim!==null){aim=null;renderer.domElement.style.cursor='';document.body.classList.remove('aiming')}
   energy-=c.cost;discard.push(hand.splice(i,1)[0]);sel=Math.max(0,Math.min(sel,hand.length-1));
   renderHand();save();
 }
@@ -223,7 +228,7 @@ const giveCard=(k,en)=>()=>{if(!hand.includes(k)){if(hand[0])discard.push(hand[0
 const STEPS=[
   {txt:()=>`Bienvenue au château des chats ! Des chauves veulent voler les perruques du donjon. Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
   {txt:()=>`Bien. Pour tourner la caméra, ${K.cam}. Derrière toi : le pont-levis. Les chauves le traversent, puis prennent un des trois chemins.`,done:d=>d.turned>1.2},
-  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose juste devant toi. Les socles violets ★ BONUS la rendent plus forte.',done:()=>!!buildSpot()},
+  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose juste devant toi. Les socles violets BONUS la rendent plus forte.',done:()=>!!buildSpot()},
   {txt:()=>`Le cercle blanc au sol montre jusqu'où la tour tirera. Joue la carte « Arbre à chat » : ${K.card}.`,card:'griffe',prep:giveCard('griffe',3),done:d=>d.tower},
   {txt:()=>'Parfait ! Pose une deuxième tour ailleurs. Attention : l\'énergie ne se recharge que pendant les vagues, garde-en un peu.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
   {txt:()=>`Les pièges se posent sur les chemins. Approche-toi d'un chemin et joue la « Toile d'araignée » : les chauves y restent collés.`,card:'toile',prep:giveCard('toile',2),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.trap},
@@ -274,12 +279,17 @@ addEventListener('blur',()=>releaseAll());document.addEventListener('visibilityc
 $('upbtn').addEventListener('click',()=>near&&upgrade(near));
 $('sellbtn').addEventListener('click',()=>near&&sell(near));
 let drag=null;
+// téléphone, carte visée : le doigt déplace l'aperçu au lieu de tourner la caméra
+function aimFinger(e){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const m=cursorGround();if(m){aimG.x=m.x;aimG.z=m.z}}
+addEventListener('pointermove',e=>{if(TOUCH&&aim!==null&&drag&&e.pointerId===drag.id){aimFinger(e);e.stopImmediatePropagation()}});
+$('placeOk').addEventListener('click',()=>aimClick());$('placeNo').addEventListener('click',()=>unaim());
 // clic gauche ou droit : on tourne la caméra. Le menu du clic droit est bloqué, sinon il avale
 // le relâchement des touches et du bouton, et le chat avance ou tourne tout seul ensuite.
 addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2)picked=null;if(aim!==null&&e.button===2){unaim();return}drag={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,b:e.button};try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}});
 addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.3,Math.min(1.25,pitch+(e.clientY-drag.y)*.005));drag.y=e.clientY}});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){const click=e.type==='pointerup'&&drag.b===0&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7;drag=null;
+  if(TOUCH&&aim!==null&&e.type==='pointerup'){aimFinger(e);return}
   if(click&&running){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(aim!==null)aimClick();else pickTower()}}};
 // clic sur une tour : on la sélectionne (améliorer E / vendre R, ou les boutons) ; clic ailleurs : on la lâche
 let picked=null;
@@ -362,7 +372,7 @@ function mutPick(id){
   pickOpen=true;let ch=-1;const opts=shuffle(Object.keys(MUTS)).slice(0,3),T=TOWERS[t.type];
   $('pickT').textContent='Mutation !';
   $('pickP').textContent=`${T.name} (niveau ${t.lv}) a atteint le rang ${MUT_RANK} en éliminant des chauves. Choisis sa mutation :`;
-  $('pickL').innerHTML=opts.map((k,i)=>{const M=MUTS[k];return`<button class="card perk" style="--c:${hex(M.col)}" data-i="${i}"><span class="cost">✦</span><span class="top">${M.name}</span><span class="d">${M.d}</span><span class="k">${T.name}</span></button>`}).join('');
+  $('pickL').innerHTML=opts.map((k,i)=>{const M=MUTS[k];return`<button class="card perk" style="--c:${hex(M.col)}" data-i="${i}"><span class="cost">M</span><span class="top">${M.name}</span><span class="d">${M.d}</span><span class="k">${T.name}</span></button>`}).join('');
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   $('pickL').onclick=e=>{const b=e.target.closest('.card');if(!b)return;ch=+b.dataset.i;for(const c of $('pickL').children)c.classList.toggle('sel',+c.dataset.i===ch);ok.disabled=false;ok.textContent=`Muter : ${MUTS[opts[ch]].name}`};
   ok.onclick=()=>{if(ch<0)return;const t2=towers.find(x=>x.id===id);if(t2)applyMut(t2,opts[ch]);nextPick()};
@@ -379,7 +389,7 @@ function nextPick(){
   $('pickL').innerHTML=opts.map((o,i)=>{
     if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span><span class="d">${c.d}</span></button>`}
     const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':TOWERS[pk.t]?hex(TOWERS[pk.t].col):CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
-    return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">★</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
+    return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   const valid=()=>chosen.length===2&&chosen.every(i=>opts[i].card)||chosen.length===1&&!opts[chosen[0]].card;
   $('pickL').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const i=+b.dataset.i;

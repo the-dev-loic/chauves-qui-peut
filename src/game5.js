@@ -238,11 +238,11 @@ function begin(){
 }
 /* ---------- Histoire (on peut la passer) ---------- */
 const STORY=[
-  {pic:'🏰',t:'Le Château des Chats',x:'Il était une fois, au sommet d\'une colline brumeuse, le Château des Chats. Dans son donjon dort un trésor unique au monde : la plus grande collection de perruques jamais tricotée par des pattes de chat.'},
-  {pic:'👨‍🦲',t:'Le peuple des Chauves',x:'De l\'autre côté des douves vit le peuple des Chauves : moines, papys, culturistes, ninjas, bébés… et même un PDG. Ils n\'ont qu\'un rêve : remettre des cheveux sur leurs crânes tout lisses.'},
-  {pic:'✈️',t:'Le Grand Crâne Lisse',x:'Leur chef, le Grand Crâne Lisse, a juré de piquer toutes nos perruques. Chaque nuit, ses troupes traversent le pont-levis et se faufilent par trois chemins. On raconte même qu\'ils ont construit des avions…'},
-  {pic:'🐈‍⬛',t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours sur les socles (les violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
-  {pic:'😼',t:'À toi de jouer',x:'Je suis Madame Ronronne, gardienne du château. Ce soir, c\'est toi qui commandes la défense. Bonne chance… et garde tes poils !'}
+  {t:'Le Château des Chats',x:'Il était une fois, au sommet d\'une colline brumeuse, le Château des Chats. Dans son donjon dort un trésor unique au monde : la plus grande collection de perruques jamais tricotée par des pattes de chat.'},
+  {t:'Le peuple des Chauves',x:'De l\'autre côté des douves vit le peuple des Chauves : moines, papys, culturistes, ninjas, bébés… et même un PDG. Ils n\'ont qu\'un rêve : remettre des cheveux sur leurs crânes tout lisses.'},
+  {t:'Le Grand Crâne Lisse',x:'Leur chef, le Grand Crâne Lisse, a juré de piquer toutes nos perruques. Chaque nuit, ses troupes traversent le pont-levis et se faufilent par trois chemins. On raconte même qu\'ils ont construit des avions…'},
+  {t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours sur les socles (les violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
+  {t:'À toi de jouer',x:'Je suis Madame Ronronne, gardienne du château. Ce soir, c\'est toi qui commandes la défense. Bonne chance… et garde tes poils !'}
 ];
 // La « vidéo » : une cinématique jouée en direct dans le château, plan par plan.
 let storyI=0,storyThen=null,cine=null;
@@ -305,16 +305,16 @@ $('menuBtn').addEventListener('click',askQuit);
 function setPause(on,local=true){
   if(!running)return;
   if(local&&NET.mode==='coop'&&NET.online&&!host()){toast('Seul l\'hôte peut mettre la partie en pause.');return}
-  paused=on;$('pauseOv').style.display=on?'grid':'none';$('pauseBtn').textContent=PHONE?(on?'▶':'⏸'):on?'▶ Reprendre':'⏸ Pause';
+  paused=on;$('pauseOv').style.display=on?'grid':'none';$('pauseBtn').textContent=on?'Reprendre':'Pause';
   if(local&&NET.online&&(duel()||NET.mode==='coop'))send({t:'pause',on:on?1:0});
   if(on)for(const k in keys)keys[k]=false;
 }
-$('pauseBtn').addEventListener('click',()=>setPause(!paused));if(PHONE)$('pauseBtn').textContent='⏸';
+$('pauseBtn').addEventListener('click',()=>setPause(!paused));
 $('moreBtn').addEventListener('click',()=>document.body.classList.toggle('more'));
 for(const id of['tutoBtn','menuBtn','wikiBtn'])$(id).addEventListener('click',()=>document.body.classList.remove('more'));$('pauseOv').addEventListener('click',()=>setPause(false));
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&running)setPause(!paused)});
 /* ---------- Vitesse du jeu ×1 / ×2 / ×3 : solo et hôte en coop (pas en 1 contre 1) ---------- */
-function setSpeed(v){TS=v;$('speedBtn').textContent='▶ ×'+v;$('speedBtn').classList.toggle('fast',v>1)}
+function setSpeed(v){TS=v;$('speedBtn').textContent='×'+v;$('speedBtn').classList.toggle('fast',v>1)}
 function cycleSpeed(){
   if(!running||TS===0)return;
   if(duel()){toast('Pas d\'accélération en 1 contre 1.');return}
@@ -325,18 +325,18 @@ function cycleSpeed(){
 $('speedBtn').addEventListener('click',cycleSpeed);
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&running&&!e.repeat)cycleSpeed()});
 /* ---------- Wiki : tout est lu dans les données du jeu ---------- */
-const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours ✈ le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s'};
+const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s'};
 const FXD={chain:'Éclair en chaîne',poison:'Poison',arrow:'Flèche',multi:'3 cibles',vamp:'Gagne de l\'or',stun:'Fige',cannon:'Explosion',frost:'Glace',pumpkin:'Explosion + feu',bank:'Or en continu',buff:'Renforce les tours',knock:'Repousse',crow:'Anti-avion',rocket:'Fusée explosive',pierce:'Traverse une file',scare:'Ralentit (aura)',exec:'Achève',snipe:'Tir d\'élite',gatling:'Rafale',wisp:'Brûle (aura)'};
 let wikiTS=1,wikiTab='e';
 function wikiRender(){
   const card=(c,t,st,d,extra='')=>`<div class="wk" style="--c:${c}"><b>${t}</b><div class="st">${st.map(x=>`<span>${x}</span>`).join('')}</div>${d||''}${extra}</div>`;
   let h='';
   if(wikiTab==='e')h=KINDS.map(k=>{const E=ENEMIES[k],sp=Object.keys(SPEC).filter(s=>E[s]).map(s=>SPEC[s](E));
-    return card(hex(E.shirt),KNAME[k].split(/[:(!]/)[0].replace(/^l[ea'] ?|^l’/,''),[`❤ ${E.hp} vie`,`➜ vitesse ${E.speed}`,`🪙 ${E.gold} or`],KNAME[k],sp.length?`<ul>${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}).join('');
+    return card(hex(E.shirt),KNAME[k].split(/[:(!]/)[0].replace(/^l[ea'] ?|^l’/,''),[`${E.hp} vie`,`vitesse ${E.speed}`,`${E.gold} or`],KNAME[k],sp.length?`<ul>${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}).join('');
   else if(wikiTab==='t')h=Object.keys(TOWERS).map(k=>{const T=TOWERS[k],c=CARDS[k],pk=Object.entries(PERKS).filter(([,p])=>p.t===k);
-    return card(hex(T.col),T.name+(AIR.has(k)?' ✈':''),[`⚡ ${c.cost} énergie`,T.dmg?`💥 ${T.dmg} dégâts`:'pas de tir',`◎ portée ${T.range}`,T.rate<50?`⏱ ${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,''),
-      pk.length?`<ul>${pk.map(([,p])=>`<li><i>${p.name}</i> : ${p.d}</li>`).join('')}</ul>`:'')}).join('')+card('#ffd23f','Niveaux',['E pour améliorer','R pour vendre'],'Pas de niveau maximum. Jusqu\'au niveau 3 : +60 % de dégâts par niveau, ensuite +30 %. Le prix monte à chaque niveau. Les socles violets ★ BONUS donnent +40 % de dégâts, +2 de portée et un tir plus rapide. Expérience : chaque chauve achevé fait monter le rang de la tour (+4 % de dégâts par rang). Au rang 10, mutation au choix : feu, glace, poison, zone, dégâts ou cadence.');
-  else if(wikiTab==='c')h=Object.keys(CARDS).filter(k=>!TOWERS[k]).map(k=>{const c=CARDS[k];return card(c.col,c.name,[`⚡ ${c.cost} énergie`,TRAPS[k]?'Piège':'Sort'],c.d)}).join('');
+    return card(hex(T.col),T.name+(AIR.has(k)?' (anti-avion)':''),[`${c.cost} énergie`,T.dmg?`${T.dmg} dégâts`:'pas de tir',`portée ${T.range}`,T.rate<50?`${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,''),
+      pk.length?`<ul>${pk.map(([,p])=>`<li><i>${p.name}</i> : ${p.d}</li>`).join('')}</ul>`:'')}).join('')+card('#ffd23f','Niveaux',['E pour améliorer','R pour vendre'],'Pas de niveau maximum. Jusqu\'au niveau 3 : +60 % de dégâts par niveau, ensuite +30 %. Le prix monte à chaque niveau. Les socles violets BONUS donnent +40 % de dégâts, +2 de portée et un tir plus rapide. Expérience : chaque chauve achevé fait monter le rang de la tour (+4 % de dégâts par rang). Au rang 10, mutation au choix : feu, glace, poison, zone, dégâts ou cadence.');
+  else if(wikiTab==='c')h=Object.keys(CARDS).filter(k=>!TOWERS[k]).map(k=>{const c=CARDS[k];return card(c.col,c.name,[`${c.cost} énergie`,TRAPS[k]?'Piège':'Sort'],c.d)}).join('');
   else h=Object.entries(PERKS).map(([k,p])=>card(p.t==='*'?'#c08cff':TOWERS[p.t]?hex(TOWERS[p.t].col):CARDS[p.t].col,p.name+(has(k)?' ✓':''),[p.t==='*'?'Tout le château':TOWERS[p.t]?TOWERS[p.t].name:CARDS[p.t].name],p.d)).join('')+card('#ffd23f','Comment les obtenir',['Deck à construire'],'Toutes les 3 vagues, tu choisis 2 cartes ou 1 amélioration. Elle reste pour toute la partie.');
   $('wikiL').innerHTML=h;for(const b of $('wikiTabs').querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===wikiTab);
 }
@@ -487,13 +487,13 @@ function musPump(){
     musStep(MUS.next);MUS.next+=60/TRACKS[MUS.track].bpm/2;MUS.step++;
   }
 }
-function musNext(){MUS.track=(MUS.track+1)%TRACKS.length;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);if(MUS.on&&running)toast(`♪ ${TRACKS[MUS.track].name}`)}
+function musNext(){MUS.track=(MUS.track+1)%TRACKS.length;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);if(MUS.on&&running)toast(`Musique : ${TRACKS[MUS.track].name}`)}
 function musStart(){
   if(!musInit())return;const c=MUS.ctx;if(c.state==='suspended')c.resume();
-  if(!MUS.timer){if(MUS.track<0){MUS.track=Math.random()*3|0;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);toast(`♪ ${TRACKS[MUS.track].name}`)}MUS.next=c.currentTime+.2;MUS.timer=setInterval(musPump,60)}
+  if(!MUS.timer){if(MUS.track<0){MUS.track=Math.random()*3|0;MUS.step=0;MUS.seq=musPlan(TRACKS[MUS.track]);toast(`Musique : ${TRACKS[MUS.track].name}`)}MUS.next=c.currentTime+.2;MUS.timer=setInterval(musPump,60)}
   musVol();
 }
-function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0,MUS.ctx.currentTime,.2);$('musBtn').textContent=MUS.on?'♪ Musique':'♪ Coupée';$('musBtn').classList.toggle('off',!MUS.on)}
+function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0,MUS.ctx.currentTime,.2);$('musBtn').textContent=MUS.on?'Musique':'Musique coupée';$('musBtn').classList.toggle('off',!MUS.on)}
 function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('cqp-music',MUS.on?'1':'0')}catch{}if(MUS.on)musStart();else musVol()}
 $('musBtn').addEventListener('click',musToggle);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&running)musToggle()});

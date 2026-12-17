@@ -91,7 +91,11 @@ body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
 #joy i{position:absolute;left:33px;top:33px;width:54px;height:54px;border-radius:50%;background:var(--yl);border:3px solid var(--ink)}
 
 /* ---------- Téléphone ---------- */
-#moreBtn{display:none}
+#moreBtn,#placeBar{display:none}
+body.aiming #placeBar{display:flex;gap:10px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px);pointer-events:auto}
+#placeBar .btn{font-size:20px;min-height:48px;padding:6px 20px}#placeNo{background:#fff}#placeOk.no{background:#cfc8d8}
+body.aiming #wave,body.aiming #buyBtn{display:none}
+@media (orientation:landscape){body.phone.aiming #placeBar{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 120px)}}
 body.phone #hud{padding:max(6px,env(safe-area-inset-top)) 8px 8px}
 body.phone #stats{display:flex;width:max-content;gap:2px 8px;padding:4px 9px;font-size:12px;align-items:baseline;transform:none;max-width:calc(100vw - 110px);flex-wrap:wrap}
 body.phone #stats b{font-size:17px;margin-right:2px}
@@ -100,12 +104,12 @@ body.phone.net #stats span:nth-of-type(4),body.phone.net #sNet{display:inline}
 body.phone #mini{width:64px;height:102px;top:max(6px,env(safe-area-inset-top));right:8px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
 body.phone #tutoBtn,body.phone #menuBtn,body.phone #wikiBtn,body.phone #musBtn{display:none;right:8px;font-size:15px;min-height:38px;padding:4px 12px;width:118px}
 body.phone.more #tutoBtn,body.phone.more #menuBtn,body.phone.more #wikiBtn,body.phone.more #musBtn{display:block}
-body.phone #moreBtn{display:block;position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 110px);pointer-events:auto;width:44px;min-height:40px;padding:0;font-size:22px;background:#fff}
+body.phone #moreBtn{display:block;position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 110px);pointer-events:auto;width:auto;min-height:40px;padding:0 10px;font-size:15px;background:#fff}
 body.phone.more #moreBtn{background:var(--yl)}
 body.phone.more #hud{z-index:5}
-body.phone #pauseBtn,body.phone #speedBtn{right:auto;left:auto;font-size:14px;min-height:40px;width:44px;padding:0;overflow:hidden;white-space:nowrap}
-body.phone #pauseBtn{right:58px;top:calc(max(6px,env(safe-area-inset-top)) + 110px)}
-body.phone #speedBtn{right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 158px);width:44px;font-size:15px}
+body.phone #pauseBtn,body.phone #speedBtn{right:auto;left:auto;font-size:15px;min-height:40px;width:auto;padding:0 10px;white-space:nowrap}
+body.phone #pauseBtn{right:100px;top:calc(max(6px,env(safe-area-inset-top)) + 110px)}
+body.phone #speedBtn{right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 158px)}
 body.phone.more #speedBtn{display:none}
 body.phone #tutoBtn{top:calc(max(6px,env(safe-area-inset-top)) + 158px)}
 body.phone #menuBtn{top:calc(max(6px,env(safe-area-inset-top)) + 204px)}
@@ -168,10 +172,10 @@ body.phone #pauseOv{font-size:54px}
   <button id="tutoBtn" class="btn">Tuto</button>
   <button id="menuBtn" class="btn">Menu</button>
   <button id="wikiBtn" class="btn">Wiki</button>
-  <button id="musBtn" class="btn">♪ Musique</button>
-  <button id="pauseBtn" class="btn">⏸ Pause</button>
-  <button id="moreBtn" class="btn" aria-label="Plus d'options">☰</button>
-  <button id="speedBtn" class="btn" title="Vitesse du jeu (V)">▶ ×1</button>
+  <button id="musBtn" class="btn">Musique</button>
+  <button id="pauseBtn" class="btn">Pause</button>
+  <button id="moreBtn" class="btn" aria-label="Plus d'options">Options</button>
+  <button id="speedBtn" class="btn" title="Vitesse du jeu (V)">×1</button>
   <div id="toast" class="panel"></div>
   <div id="prompt" class="panel"><span id="promptTxt"></span><button id="upbtn" class="btn">Améliorer</button><button id="sellbtn" class="btn">Vendre</button></div>
   <div id="joy"><i></i></div>
@@ -180,7 +184,8 @@ body.phone #pauseOv{font-size:54px}
     <div id="energy"><i id="enBar"></i><span id="enTxt">Énergie 0 / 10</span></div>
     <div id="hand"></div>
   </div>
-  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">🎴 Carte · 100 or</button>
+  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">Carte · 100 or</button>
+  <div id="placeBar"><button id="placeOk" class="btn">Valider</button><button id="placeNo" class="btn">Annuler</button></div>
   <button id="wave" class="btn">Lancer la vague ▸</button>
 </div>
 

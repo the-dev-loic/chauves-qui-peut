@@ -17,7 +17,7 @@ function tryPad(x,z,bonus=false){
     // socle runique : un cristal qui flotte et un halo, pour qu'on le repère de loin
     const halo=new THREE.Mesh(G(THREE.RingGeometry,1.25,1.7,32),new THREE.MeshBasicMaterial({color:0xc08cff,transparent:true,opacity:.6,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.06;g.add(halo);
     const cr=toon(G(THREE.OctahedronGeometry,.45),0xd7b8ff,.04);cr.scale.y=1.6;at(cr,0,2.2,0);g.add(cr);
-    const st=label('★ BONUS',1.8,.5,'bold 34px Bangers, Impact','#ffd23f');at(st,0,1.2,0);g.add(st);
+    const st=label('BONUS',1.8,.5,'bold 34px Bangers, Impact','#ffd23f');at(st,0,1.2,0);g.add(st);
     bonusFx.push({cr,halo,st});
   }
   at(g,x,0,z);scene.add(g);
