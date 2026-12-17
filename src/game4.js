@@ -99,6 +99,9 @@ function startWave(){
   const planes=OPT.hard?(S.wave>=2&&S.wave%2===0?1+Math.floor(S.wave/4):0):(S.wave>=6&&S.wave%3===0?1+Math.floor(S.wave/9):0);
   for(let i=0;i<planes;i++)spawnQueue.splice(Math.floor(spawnQueue.length*(i+1)/(planes+1)),0,{k:'avion',b:0});
   if(S.wave%(OPT.hard?3:OPT.deck?4:5)===0){spawnQueue.push({k:'boss',b:pickBranch()});announce(`Vague ${S.wave} : le Grand Crâne Lisse arrive !`)}
+  // mini-boss : une vague impaire sur deux à partir de la 5 (deux à partir de la 15)
+  else if(S.wave>=5&&S.wave%2===1){const MB=['proviseur','demolisseur','astronome'],ks=[];for(let i=0;i<(S.wave>=15?2:1);i++){const k=MB[Math.random()*3|0];ks.push(k);spawnQueue.splice(Math.floor(spawnQueue.length*(.4+i*.3)),0,{k,b:pickBranch()})}
+    announce(`Vague ${S.wave} : mini-boss ! ${ks.map(k=>KNAME[k].split(' (')[0]).join(' et ')} arrive${ks.length>1?'nt':''}.`)}
   else if(one>=0)announce(`Vague ${S.wave} : ${n} chauves, tous par ${BRANCHES[one].name} !`);
   else announce(`Vague ${S.wave} : ${n} chauves en approche. On baisse le pont-levis !`);
   spawnT=1.6;$('wave').disabled=true;
@@ -135,7 +138,7 @@ function hit(e,d){
 }
 function gainXp(t,e){
   if(PASSIVE.has(t.fx))return;
-  t.xp+=Math.max(1,Math.round(ENEMIES[e.kind].gold/5));
+  t.xp+=Math.max(1,Math.round(ENEMIES[e.kind].gold/5*(1+aura(t).xp)));
   while(t.xp>=xpNeed(t.rank)){t.xp-=xpNeed(t.rank);t.rank++;t.dmg*=1.04;burst(t.x,3.4,t.z,C.cy,6);
     if(t.rank===MUT_RANK&&!t.mut){t.mutReady=1;announce(`${TOWERS[t.type].name} atteint le rang ${MUT_RANK} : mutation au choix à la fin de la vague !`)}}
 }
@@ -155,7 +158,35 @@ function restoreXp(t,rk,xp,mut){if(!t)return;rk=rk|0;for(let i=1;i<rk;i++)t.dmg*
 // les chauves à portée, du plus avancé au moins avancé
 const inRange=t=>enemies.filter(e=>canHit(t,e)&&Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z)<=t.range).sort((a,b)=>a.rem-b.rem);
 const ballGeo=sph(.2,10,8),yarnGeo=sph(.32,10,8);
-const PASSIVE=new Set(['bank','buff','scare']);
+const PASSIVE=new Set(['bank','buff','scare','tempo','scope','mentor','guard','study']);
+/* ---------- Affinités : chaque chat aime sa famille et ses copains, déteste ses rivaux ---------- */
+const FAM={magie:'sorcier chaudron follet citrouille fantome',armes:'archer sniper mitrailleur canon fusee catapulte',ombre:'ninja vampire bourreau squelette corbeaux',
+  pierre:'givre gargouille orgue souffleur',salon:'griffe siamois',soutien:'banque chef epouvantail metronome vigie mentor gardien erudit'};
+const FAMN={magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
+const FAMOF={};for(const f in FAM)for(const k of FAM[f].split(' '))FAMOF[k]=f;
+const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
+const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie']];
+const HATE=[['corbeaux','epouvantail','l\'épouvantail lui fait peur'],['follet','souffleur','le souffleur l\'éteint'],['siamois','mitrailleur','trop de bruit'],['vampire','citrouille','l\'odeur de citrouille'],['chef','mitrailleur','ça casse le rythme']];
+const AFF_R=5;
+const isDuo=(a,b)=>DUO.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+const isHate=(a,b)=>HATE.some(([x,y])=>x===a&&y===b);
+// bonus/malus de dégâts selon les voisins (tour posée ou emplacement visé)
+function affinity(type,x,z,self){
+  let m=0,am=0,ri=0;const f=FAMOF[type];
+  for(const o of towers){if(o===self||Math.hypot(o.x-x,o.z-z)>AFF_R)continue;const g=FAMOF[o.type];
+    if(isDuo(type,o.type)){m+=.25;am++}else if(f&&f!=='soutien'&&g===f){m+=.1;am++}
+    if(isHate(type,o.type)){m-=.3;ri++}else if(RIVAL[f]&&RIVAL[f]===g){m-=.15;ri++}}
+  return{m:Math.max(-.5,Math.min(.6,m)),am,ri};
+}
+const affTxt=F=>F.am||F.ri?`${F.m>=0?'+':'−'}${Math.round(Math.abs(F.m)*100)} % (${F.am} ami${F.am>1?'s':''}, ${F.ri} rival${F.ri>1?'s':''})`:'';
+// soutien : chaque tour passive renforce ses voisines (le mentor renforce les tours de soutien)
+const power=o=>1+.5*towers.filter(m=>m.fx==='mentor'&&m!==o&&!(m.frozen>0)&&Math.hypot(m.x-o.x,m.z-o.z)<=m.range).length;
+function aura(t){const A={dmg:0,rate:0,range:0,xp:0};
+  for(const o of towers){if(o===t||!PASSIVE.has(o.fx)||o.frozen>0||Math.hypot(o.x-t.x,o.z-t.z)>o.range)continue;const pw=power(o);
+    if(o.fx==='buff')A.dmg=Math.max(A.dmg,(has('symphonie')?.5:.3)*pw);else if(o.fx==='tempo')A.rate=Math.max(A.rate,.25*pw);
+    else if(o.fx==='scope')A.range=Math.max(A.range,.25*pw);else if(o.fx==='study')A.xp=Math.max(A.xp,.6*pw)}
+  return A}
+const guarded=t=>towers.some(o=>o.fx==='guard'&&Math.hypot(o.x-t.x,o.z-t.z)<=o.range*power(o));
 const UPV=new THREE.Vector3(0,1,0);
 function shotHit(s){
   const e=s.e,p=s.m.position;
@@ -181,14 +212,14 @@ function towerFire2(t,best,l){
   else if(fx==='cannon'||fx==='pumpkin'){const m=toon(fx==='cannon'?yarnGeo:sph(.36,12,8),fx==='cannon'?0x6b4a2a:0xff7a1a,.04);m.position.copy(from);scene.add(m);
     shots.push({src:curT,m,lob:1,from:from.clone(),to:new THREE.Vector3(bp.x,.4,bp.z),k:0,T:.8,dmg:t.dmg,r:T.splash+(t.lv-1)*.4+(fx==='cannon'&&has('rebond')?1.8:0),fire:fx==='pumpkin',col:T.col})}
   else if(fx==='frost')shoot(t,best,G(THREE.OctahedronGeometry,.2),0xdff6ff,{frost:1});
-  else if(fx==='knock'){ringFx(t.x,t.z,t.range,T.col);for(const e of l)if(!e.fly){hit(e,t.dmg);if(e.kind!=='boss')e.d=Math.max(0,e.d-(2.6+t.lv*.4)*(has('tornade')?2:1));poof(e.g.position.x,e.g.position.z)}}
+  else if(fx==='knock'){ringFx(t.x,t.z,t.range,T.col);for(const e of l)if(!e.fly){hit(e,t.dmg);if(!BIG.has(e.kind))e.d=Math.max(0,e.d-(2.6+t.lv*.4)*(has('tornade')?2:1));poof(e.g.position.x,e.g.position.z)}}
   else if(fx==='crow'){const air=l.find(e=>e.fly)||best;shoot(t,air,sph(.14,8,6),0x1d1d28,{airMul:3})}
   else if(fx==='rocket'){const air=l.find(e=>e.fly)||best;shoot(t,air,G(THREE.ConeGeometry,.12,.45,8),0xe84a4a,{splash:T.splash+(t.lv-1)*.3})}
   else if(fx==='pierce'){const dx=bp.x-t.x,dz=bp.z-t.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,R=t.range+3;
     beam(from,new THREE.Vector3(t.x+ux*R,1.2,t.z+uz*R));
     for(const e of enemies){if(e.fly)continue;const ex=e.g.position.x-t.x,ez=e.g.position.z-t.z,along=ex*ux+ez*uz;if(along<0||along>R)continue;if(Math.abs(ex*uz-ez*ux)<1.1)hit(e,t.dmg)}}
   else if(fx==='exec'){const v=l.filter(e=>!e.fly).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]||best,to=v.head.getWorldPosition(new THREE.Vector3());beam(from,to);
-    if(v.hp<v.max*(has('guillotine')?.4:.25)&&v.kind!=='boss'){v.lastT=t;if(host())v.hp=0;burst(to.x,to.y,to.z,C.red,12)}else hit(v,t.dmg)}
+    if(v.hp<v.max*(has('guillotine')?.4:.25)&&!BIG.has(v.kind)){v.lastT=t;if(host())v.hp=0;burst(to.x,to.y,to.z,C.red,12)}else hit(v,t.dmg)}
   else if(fx==='snipe'){const to=best.head.getWorldPosition(new THREE.Vector3());beam(from,to);hit(best,t.dmg);if(has('perforant'))enemies.filter(o=>o!==best&&!o.fly&&Math.hypot(o.g.position.x-bp.x,o.g.position.z-bp.z)<3.5).slice(0,2).forEach(o=>hit(o,t.dmg*.6));burst(to.x,to.y,to.z,C.yl,8)}
   else if(fx==='gatling')shoot(t,best,ballGeo,0xb08a6a);
   else if(fx==='wisp'){ringFx(t.x,t.z,t.range,T.col);for(const e of l)if(!e.fly){e.lastT=t;e.burn=Math.max(e.burn||0,(1.6+t.lv*.4)*(has('bleues')?2:1))}}

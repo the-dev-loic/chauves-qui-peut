@@ -91,10 +91,22 @@ body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
 #joy i{position:absolute;left:33px;top:33px;width:54px;height:54px;border-radius:50%;background:var(--yl);border:3px solid var(--ink)}
 
 /* ---------- Téléphone ---------- */
-#moreBtn,#placeBar{display:none}
+#moreBtn,#placeBar{display:none}#moreBtn{display:none!important}
+#gmenu{position:fixed;inset:0;display:none;place-items:center;z-index:7;background:rgba(21,16,31,.55);pointer-events:auto}
+#gmenu .box{width:min(320px,88vw);padding:14px 16px 16px;text-align:center}
+#gmenu h2{margin:0 0 10px;font-size:40px;color:var(--yl);-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink)}
+#gmenuL{display:flex;flex-direction:column;gap:10px}
+#gmenuL .btn{position:static!important;display:block!important;width:100%!important;margin:0;font-size:20px;min-height:46px}
+#gmQuit{background:#ffd0e0}
+#menuBtn{top:calc(max(10px,env(safe-area-inset-top)) + 202px)!important}
+#pauseBtn,#speedBtn{top:calc(max(10px,env(safe-area-inset-top)) + 252px)!important}
+body.phone #menuBtn,body.phone #pauseBtn{top:calc(max(6px,env(safe-area-inset-top)) + 110px)!important}
+body.phone #speedBtn{top:calc(max(6px,env(safe-area-inset-top)) + 158px)!important}
+body.phone #menuBtn{display:block!important;right:8px;width:auto!important;padding:0 12px}
 body.aiming #placeBar{display:flex;gap:10px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px);pointer-events:auto}
 #placeBar .btn{font-size:20px;min-height:48px;padding:6px 20px}#placeNo{background:#fff}#placeOk.no{background:#cfc8d8}
-body.aiming #wave,body.aiming #buyBtn,body.phone.aiming #prompt{display:none!important}
+body.aiming #wave,body.aiming #buyBtn{display:none!important}
+body.phone.aiming #prompt{top:calc(max(6px,env(safe-area-inset-top)) + 96px);bottom:auto;left:8px;right:auto;transform:none;max-width:calc(100vw - 200px);font-size:12.5px}
 @media (orientation:landscape){body.phone.aiming #placeBar{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;bottom:max(6px,env(safe-area-inset-bottom));flex-direction:column;gap:8px}body.phone.aiming #placeBar .btn{min-width:130px}}
 body.phone #hud{padding:max(6px,env(safe-area-inset-top)) 8px 8px}
 body.phone #stats{display:flex;width:max-content;gap:2px 8px;padding:4px 9px;font-size:12px;align-items:baseline;transform:none;max-width:calc(100vw - 110px);flex-wrap:wrap}
@@ -185,6 +197,7 @@ body.phone #pauseOv{font-size:54px}
     <div id="hand"></div>
   </div>
   <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">Carte · 100 or</button>
+  <div id="gmenu"><div class="box panel"><h2>Menu</h2><div id="gmenuL"><button id="gmResume" class="btn">Reprendre</button></div></div></div>
   <div id="placeBar"><button id="placeOk" class="btn">Valider</button><button id="placeNo" class="btn">Annuler</button></div>
   <button id="wave" class="btn">Lancer la vague ▸</button>
 </div>
@@ -282,7 +295,7 @@ body.phone #pauseOv{font-size:54px}
   <div class="go"><button class="btn" id="setupBack" style="background:#fff">Retour</button><button class="btn" id="setupGo">Lancer la partie ▸</button></div>
 </div></div>
 <div id="pauseOv">PAUSE<span style="display:block;font:16px system-ui;-webkit-text-stroke:0;text-shadow:none;color:#fff;text-align:center">P ou clic pour reprendre</span></div>
-<div id="wiki"><div class="box panel"><h2>Wiki du château</h2><div id="wikiTabs"><button class="btn on" data-t="e">Chauves</button><button class="btn" data-t="t">Tours chats</button><button class="btn" data-t="c">Pièges et sorts</button><button class="btn" data-t="p">Améliorations</button><button class="btn" id="wikiX" style="margin-left:auto">Fermer ✕</button></div><div id="wikiL"></div></div></div>
+<div id="wiki"><div class="box panel"><h2>Wiki du château</h2><div id="wikiTabs"><button class="btn on" data-t="e">Chauves</button><button class="btn" data-t="t">Tours chats</button><button class="btn" data-t="c">Pièges et sorts</button><button class="btn" data-t="p">Améliorations</button><button class="btn" data-t="a">Affinités</button><button class="btn" id="wikiX" style="margin-left:auto">Fermer ✕</button></div><div id="wikiL"></div></div></div>
 <div id="pick"><div class="box panel"><h2 id="pickT"></h2><p id="pickP"></p><div id="pickL"></div><div class="go"><button class="btn" id="pickOk">Valider</button></div></div></div>
 <div id="story"><div class="sub panel"><div class="bar"><i id="sBar"></i></div><h2 id="sTitle"></h2><p id="sTxt"></p>
   <div class="row"><span class="who">Madame Ronronne raconte… <span class="dots" id="sDots"></span></span><span><button class="btn" id="sSkip" style="background:#fff">Passer ▸▸</button> <button class="btn" id="sNext">Suivant ▸</button></span></div></div></div>

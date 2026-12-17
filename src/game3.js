@@ -19,7 +19,8 @@ const TRAPS={
   toile:{name:'Toile d\'araignée',r:1.7,charges:6,life:60},
   potion:{name:'Mare de potion',r:2.1,slow:.4,life:40}
 };
-const KINDS=['classique','lunettes','moine','boss','motard','bebe','papy','culturiste','pdg','ninja','avion','mineur','furtif','gorgone'];
+const KINDS=['classique','lunettes','moine','boss','motard','bebe','papy','culturiste','pdg','ninja','avion','mineur','furtif','gorgone','proviseur','demolisseur','astronome'];
+const BIG=new Set(['boss','proviseur','demolisseur','astronome']);
 const AIR=new Set(['griffe','siamois']);// seules ces tours touchent ce qui vole
 // furtif : visible seulement de près ; mineur : intouchable sous terre
 const canHit=(t,e)=>!e.under&&(!ENEMIES[e.kind].fly||AIR.has(t.type))&&(!ENEMIES[e.kind].stealth||Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z)<=4.5);
@@ -37,7 +38,10 @@ const ENEMIES={
   avion:{hp:170,speed:3.4,gold:30,shirt:0xd94f4f,size:1,fly:1},
   mineur:{hp:85,speed:2.6,gold:11,shirt:0x8a6a3a,size:1,dig:1},
   furtif:{hp:70,speed:3.2,gold:12,shirt:0x2a2438,size:.95,stealth:1},
-  gorgone:{hp:140,speed:2.3,gold:16,shirt:0x2f6b5a,size:1.05,freeze:1}
+  gorgone:{hp:140,speed:2.3,gold:16,shirt:0x2f6b5a,size:1.05,freeze:1},
+  proviseur:{hp:900,speed:1.7,gold:45,shirt:0x6b2d2d,size:1.6,boss2:'down'},
+  demolisseur:{hp:1200,speed:1.5,gold:55,shirt:0xe0a020,size:1.75,boss2:'wreck'},
+  astronome:{hp:800,speed:1.9,gold:45,shirt:0x2d3a7a,size:1.55,boss2:'meteor'}
 };
 const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (rapide)',moine:'le moine (costaud)',boss:'le Grand Crâne Lisse',motard:'le motard (rapide et costaud)',
   bebe:'le bébé chauve : minuscule et très rapide',papy:'papy chauve : lent, mais il se soigne tout seul',culturiste:'le culturiste : ses muscles encaissent 40 % des coups',
@@ -45,6 +49,9 @@ const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (ra
   mineur:'le chauve mineur : il creuse un tunnel et ressort bien plus loin sur le chemin',
   furtif:'le chauve furtif : presque invisible, les tours ne le voient que de tout près',
   gorgone:'la gorgone chauve : son regard change les chats en pierre quelques secondes',
+  proviseur:'le Proviseur chauve (mini-boss) : il fait redescendre d\'un niveau les chats autour de lui',
+  demolisseur:'le Démolisseur chauve (mini-boss) : il rase une tour proche, d\'un grand coup de masse',
+  astronome:'l\'Astronome chauve (mini-boss) : il fait tomber des météorites qui assomment les tours',
   avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours anti-avion l\'atteignent'};
 const CARDS={
   griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. Anti-avion.'},
@@ -81,13 +88,18 @@ const TOWERS2={
   bourreau:{name:'Chat bourreau',range:5.5,dmg:30,rate:1.8,col:0x2b1d2e,fx:'exec',p:'axe',cost:6,d:'Achève d\'un coup un chauve sous 25 % de vie.'},
   sniper:{name:'Chat tireur d\'élite',range:20,dmg:95,rate:3.2,col:0x5a7a4a,fx:'snipe',p:'rifle',air:1,cost:6,d:'Portée immense, un tir très puissant.'},
   mitrailleur:{name:'Chat mitrailleur',range:7,dmg:4,rate:.16,col:0x9a9aa8,fx:'gatling',p:'gatling',air:1,cost:5,d:'Une pluie de boules de poils.'},
-  follet:{name:'Feu follet',range:5,dmg:0,rate:1,col:0x6dffb0,fx:'wisp',p:'wisps',cost:4,d:'Brûle tous les chauves autour.'}
+  follet:{name:'Feu follet',range:5,dmg:0,rate:1,col:0x6dffb0,fx:'wisp',p:'wisps',cost:4,d:'Brûle tous les chauves autour.'},
+  metronome:{name:'Chat métronome',range:6,dmg:0,rate:99,col:0xd9a441,fx:'tempo',p:'organ',cost:4,d:'Ne tire pas : les tours proches tirent 25 % plus vite.'},
+  vigie:{name:'Chat vigie',range:6,dmg:0,rate:99,col:0x6ac1b8,fx:'scope',p:'rifle',cost:4,d:'Ne tire pas : les tours proches voient 25 % plus loin.'},
+  mentor:{name:'Vieux chat mentor',range:6,dmg:0,rate:99,col:0xb98cff,fx:'mentor',p:'staff',cost:5,d:'Ne tire pas : les tours de soutien proches sont 50 % plus efficaces.'},
+  gardien:{name:'Chat gardien',range:6,dmg:0,rate:99,col:0xe6e6f0,fx:'guard',p:'crystal',cost:5,d:'Ne tire pas : protège les tours proches des pouvoirs des mini-boss.'},
+  erudit:{name:'Chat érudit',range:6,dmg:0,rate:99,col:0x8a6a3a,fx:'study',p:'baton',cost:4,d:'Ne tire pas : les tours proches gagnent 60 % d\'XP en plus.'}
 };
 for(const[k,T]of Object.entries(TOWERS2)){TOWERS[k]={top:3.6,...T};CARDS[k]={name:T.name,cost:T.cost,col:'#'+T.col.toString(16).padStart(6,'0'),d:'Socle : '+T.d+(T.air?' Anti-avion.':'')};if(T.air)AIR.add(k);DECK.push(k)}
 /* ---------- Rareté des cartes : commune, rare, épique, légendaire ---------- */
 const RAR={c:{name:'Commune',col:'#c9c3d6',w:60},r:{name:'Rare',col:'#3ad7ff',w:27},e:{name:'Épique',col:'#b26bff',w:10},l:{name:'Légendaire',col:'#ffb000',w:3}};
-const RARITY={rare:'siamois catapulte potion pontlevis ninja givre vampire corbeaux follet squelette chef',
-  epic:'lotion sorcier orgue citrouille fusee bourreau mitrailleur banque',legend:'canon sniper'};
+const RARITY={rare:'siamois catapulte potion pontlevis ninja givre vampire corbeaux follet squelette chef metronome vigie erudit',
+  epic:'lotion sorcier orgue citrouille fusee bourreau mitrailleur banque mentor gardien',legend:'canon sniper'};
 for(const k in CARDS)CARDS[k].r='c';
 for(const[r,ks]of[['r',RARITY.rare],['e',RARITY.epic],['l',RARITY.legend]])for(const k of ks.split(' '))CARDS[k].r=r;
 // carte au hasard, pondérée par la rareté
@@ -273,7 +285,7 @@ function announce(s){toast(s);if(host()&&!duel())send({t:'toast',s})}
 function sendTowers(){if(host()&&!duel())send({t:'towers',l:towers.map(t=>[t.id,t.type,padRef(t.pad),t.lv,t.mut||0,t.rank]),tr:traps.map(t=>[t.id,t.kind,+t.x.toFixed(2),+t.z.toFixed(2)]),pk:S.perks})}
 function syncTowers(l,tr){
   const ids=new Set(l.map(t=>t[0]));for(const t of[...towers])if(!ids.has(t.id)){poof(t.x,t.z);removeTower(t)}
-  for(const[id,type,pi,lv,mut,rk]of l){let t=towers.find(t=>t.id===id);if(!t){const pd=padFrom(pi);if(pd&&!pd.used){t=placeTower(type,pd,lv,id);burst(pd.x,1,pd.z,C.yl,10)}}else while(t.lv<lv)upgrade(t,true);if(t){if(rk)t.rank=rk;if(mut&&!t.mut)applyMut(t,mut,true)}}
+  for(const[id,type,pi,lv,mut,rk]of l){let t=towers.find(t=>t.id===id);if(!t){const pd=padFrom(pi);if(pd&&!pd.used){t=placeTower(type,pd,lv,id);burst(pd.x,1,pd.z,C.yl,10)}}else if(t.lv>lv)t=relevel(t,lv);else while(t.lv<lv)upgrade(t,true);if(t){if(rk)t.rank=rk;if(mut&&!t.mut)applyMut(t,mut,true)}}
   const keep=new Set(tr.map(t=>t[0]));
   for(let i=traps.length-1;i>=0;i--)if(!keep.has(traps[i].id))removeTrap(i);
   for(const[id,k,x,z]of tr)if(!traps.some(t=>t.id===id))placeTrap(k,x,z,id);
@@ -431,6 +443,7 @@ function sell(t,remote){
   if(!host()){send({t:'act',to:'host',a:'sell',id:t.id});return}
   const v=sellValue(t);S.gold+=v;removeTower(t);poof(t.x,t.z);announce(`${TOWERS[t.type].name} vendu : +${v} or.`);sendTowers();save();
 }
+function relevel(t,lv){const{id,type,pad,rank,xp,mut}=t;removeTower(t);const n=placeTower(type,pad,Math.max(1,lv),id);restoreXp(n,rank,xp,mut);return n}
 function removeTower(t){const i=towers.indexOf(t);if(i<0)return;towers.splice(i,1);scene.remove(t.g);t.pad.used=false;t.pad.g.visible=true;if(near===t)near=null}
 function upgrade(t,free){
   if(!free){
@@ -535,6 +548,9 @@ function makeBaldie(kind,o){
   if(kind==='mineur'){const hm=toon(sph(.48,14,8,0,6.3,0,1.5),0xffd23f,.03);hm.position.y=.06;head.add(hm);head.add(at(flat(sph(.1,8,6),0xfff6b0),0,.32,.36));
     const pk=new THREE.Group();pk.add(toon(cyl(.035,.035,1.1,6),0x5a3218,.02));const bl=toon(G(THREE.ConeGeometry,.06,.7,6),0x9a9aa8,.02);bl.rotation.z=Math.PI/2;at(bl,0,.5,0);pk.add(bl);at(pk,.55,.9,.15);pk.rotation.z=-.5;g.add(pk)}
   if(kind==='furtif'){const hb=toon(G(THREE.TorusGeometry,.44,.06,8,20),0x6b5aa8,.02);hb.rotation.x=Math.PI/2;hb.position.y=.12;head.add(hb);const mk=flat(box(.7,.2,.1),0x15101f);at(mk,0,-.2,.37);head.add(mk)}
+  if(kind==='proviseur'){head.add(at(toon(box(.95,.08,.95),0x15101f,.02),0,.42,0));head.add(at(toon(cyl(.28,.28,.18,8),0x15101f,.02),0,.33,0));head.add(at(flat(sph(.06,6,4),C.yl),.4,.36,.4))}
+  if(kind==='demolisseur'){head.add(at(toon(G(THREE.SphereGeometry,.47,14,8,0,6.3,0,1.5),0xffc21a,.03),0,.08,0));const hm=new THREE.Group();hm.add(toon(cyl(.05,.05,1.3,6),0x5a3218,.02));hm.add(at(toon(box(.42,.3,.3),0x6a6a78,.03),0,.65,0));at(hm,.6,.9,.1);g.add(hm)}
+  if(kind==='astronome'){const ht=toon(G(THREE.ConeGeometry,.36,1,10),0x2d3a7a,.03);at(ht,0,.75,0);head.add(ht);for(let i=0;i<3;i++)head.add(at(flat(sph(.05,6,4),C.yl),Math.sin(i*2.1)*.22,.55+i*.15,Math.cos(i*2.1)*.22))}
   if(kind==='gorgone'){for(let i=0;i<8;i++){const a=i/8*Math.PI*2,sn=toon(cap(.05,.3),0x3d8a5a,.02);at(sn,Math.sin(a)*.34,.3,Math.cos(a)*.34);sn.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);head.add(sn)}
     for(const s of[-1,1])head.add(at(flat(sph(.07,8,6),0x7dffb0),s*.15,.04,.42))}
   if(kind==='motard'){const gl=flat(box(.55,.12,.06),C.ink);at(gl,0,.05,.43);head.add(gl);const bd=toon(G(THREE.ConeGeometry,.14,.3,8),0x3a2a1a,.02);bd.rotation.x=Math.PI;at(bd,0,-.36,.34);head.add(bd)}

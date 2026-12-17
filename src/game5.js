@@ -10,6 +10,23 @@ function dropParas(e){
     const ch=new THREE.Mesh(G(THREE.SphereGeometry,1.1,12,8,0,6.3,0,1.3),toonMat([C.pk,C.yl,C.cy,C.wh][j]));ch.position.y=3.4;n.g.add(ch);n.chute=ch});
   e.dropped=true;announce('Parachutistes ! L\'avion largue des chauves sur '+BRANCHES[best.b].name+'.');
 }
+function bossPower(e,kind,p){
+  const nm=KNAME[e.kind].split(' (')[0].replace(/^./,c=>c.toUpperCase());
+  if(kind==='down'){e.bT=6;const l=towers.filter(t=>t.lv>1&&!guarded(t)&&Math.hypot(t.x-p.x,t.z-p.z)<7).sort((a,b)=>b.lv-a.lv).slice(0,2);
+    if(!l.length)return;ringFx(p.x,p.z,7,C.pk);for(const t of l){const n=relevel(t,t.lv-1);burst(n.x,3,n.z,C.pk,10);floatTxt(`niv. ${n.lv}`,n.x,n.z)}
+    announce(`${nm} rétrograde ${l.length>1?'2 tours':TOWERS[l[0].type].name} !`);sendTowers();save();return}
+  if(kind==='wreck'){
+    if(!e.wT){let b=null,bd=6;for(const t of towers){const d=Math.hypot(t.x-p.x,t.z-p.z);if(d<bd&&!guarded(t)){bd=d;b=t}}
+      if(!b){e.bT=1;return}e.wT=b;e.bT=1.6;ringFx(b.x,b.z,1.8,C.red);ringFx(b.x,b.z,1.2,C.red);toast(`${nm} lève sa masse sur ${TOWERS[b.type].name} !`);return}
+    const t=e.wT;e.wT=null;e.bT=10;if(!towers.includes(t)||guarded(t)||Math.hypot(t.x-p.x,t.z-p.z)>8)return;
+    removeTower(t);poof(t.x,t.z);burst(t.x,1.5,t.z,0x8a8aa0,16);announce(`${nm} a rasé ${TOWERS[t.type].name} !`);sendTowers();save();return}
+  if(kind==='meteor'){
+    if(!e.mz){const l=towers.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<15);if(!l.length){e.bT=2;return}const t=l[Math.random()*l.length|0];
+      e.mz={x:t.x,z:t.z};e.bT=1.4;ringFx(t.x,t.z,3.5,0xff7a1a);const m=toon(G(THREE.DodecahedronGeometry,.9),0x6a3a2a,.05);at(m,t.x,24,t.z);scene.add(m);fx.push({m,v:new THREE.Vector3(0,-11,0),life:1.4,max:1.4,keep:1});return}
+    const z=e.mz;e.mz=null;e.bT=7;burst(z.x,1,z.z,0xff7a1a,18);ringFx(z.x,z.z,3.5,0xff4f1a);let n=0;
+    for(const t of towers)if(Math.hypot(t.x-z.x,t.z-z.z)<=3.5&&!guarded(t)){petrify(t,4);n++}
+    if(n)toast(`Météorite ! ${n} tour${n>1?'s':''} assommée${n>1?'s':''} 4 s.`)}
+}
 function petrify(t,s){
   if(!(t.frozen>0)){if(!t.stone){t.stone=new THREE.Mesh(G(THREE.CylinderGeometry,1.25,1.4,TOWERS[t.type].top+1.6,10),new THREE.MeshToonMaterial({color:0x9a96a8,gradientMap,transparent:true,opacity:.62}));t.stone.position.y=(TOWERS[t.type].top+1.6)/2}t.g.add(t.stone)}
   t.frozen=Math.max(t.frozen||0,s);
@@ -46,6 +63,8 @@ function moveEnemy(e,dt){
   // mineur : il plonge sous terre, file 22 m sous le chemin et ressort plus loin
   if(E.dig&&!e.dug&&nd>=e.digAt){e.under=true;e.dug=true;e.digEnd=nd+22;e.g.visible=false;poof(p.x,p.z);burst(p.x,.5,p.z,0x6b4226,12)}
   if(e.under){nd=e.d+e.speed*2.4*dt;if(Math.random()<dt*8)burst(p.x,.2,p.z,0x6b4226,1);if(nd>=e.digEnd){e.under=false;e.g.visible=true;burst(p.x,.6,p.z,0x6b4226,16);poof(p.x,p.z)}}
+  // mini-boss : pouvoirs (hôte seulement)
+  if(E.boss2&&host()&&e.d>BRIDGE_D-4){e.bT=(e.bT??3)-dt;if(e.bT<=0)bossPower(e,E.boss2,p)}
   // gorgone : son regard change les tours proches en pierre
   if(E.freeze&&host()&&e.d>BRIDGE_D-4){e.freezeT-=dt;if(e.freezeT<=0){e.freezeT=5;let n=0;for(const t of towers)if(Math.hypot(t.x-p.x,t.z-p.z)<6.5){petrify(t,2.5);n++}if(n){ringFx(p.x,p.z,6.5,0x7dffb0);burst(p.x,2,p.z,0x7dffb0,10)}}}
   e.d=nd;e.rem=P.len-e.d;
@@ -126,7 +145,7 @@ function loop(now){
           removeEnemy(i);continue}
         moveEnemy(e,dt);
         if(e.rem<=0){
-          S.lives-=e.kind==='boss'||e.kind==='avion'?5:1;burst(e.g.position.x,2,e.g.position.z,C.red,10);removeEnemy(i);
+          S.lives-=BIG.has(e.kind)||e.kind==='avion'?5:1;burst(e.g.position.x,2,e.g.position.z,C.red,10);removeEnemy(i);
           if(S.lives<=0){
             if(duel()){S.lives=0;if(!D.over){send({t:'dlost'});endDuel(false,'Les chauves ont pris toutes tes perruques.')}}
             else if(OPT.hard){S.lives=0;clearSave();const msg=`Les chauves ont pris toutes les perruques. Vous avez tenu ${S.wave-1} vague${S.wave>2?'s':''} en mode difficile.`;send({t:'gameover',s:msg});endDuel(false,msg)}
@@ -157,9 +176,9 @@ function loop(now){
     if(picked&&!towers.includes(picked))picked=null;
     near=null;let nd=2.8;
     for(const t of towers){
-      if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;S.gold+=t.bankG;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${t.bankG} or`,t.x,t.z)}}
+      if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;const bg=Math.round(t.bankG*power(t));S.gold+=bg;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${bg} or`,t.x,t.z)}}
       if(t.frozen>0){t.frozen-=dt;if(t.frozen<=0){t.g.remove(t.stone);poof(t.x,t.z)}}
-      else{t.cd-=dt;if(t.cd<=0){const b0=t.dmg;if(towers.some(o=>o.fx==='buff'&&o!==t&&Math.hypot(o.x-t.x,o.z-t.z)<=o.range))t.dmg*=has('symphonie')?1.5:1.3;curT=t;const fired=towerFire(t);curT=null;if(fired)t.cd=t.rate;t.dmg=b0}}
+      else{t.cd-=dt;if(t.cd<=0){const b0=t.dmg,r0=t.range,A=aura(t),F=affinity(t.type,t.x,t.z,t);t.dmg*=(1+A.dmg)*(1+F.m);t.range*=1+A.range;curT=t;const fired=towerFire(t);curT=null;if(fired)t.cd=t.rate/(1+A.rate);t.dmg=b0;t.range=r0}}
       if(t.prop&&t.fx==='wisp')t.prop.children.forEach((w,i)=>{w.position.y=.6+i*.25+Math.sin(now*.004+i*2)*.2});
       if(t.prop&&(t.fx==='buff'||t.fx==='knock'||t.fx==='stun')&&t.anim>0)t.prop.rotation.z=Math.sin(t.anim*30)*.25;
       t.cat.userData.tail.rotation.z=Math.sin(now*.003+t.x)*.5;
@@ -190,8 +209,9 @@ function loop(now){
   if(running){
     const hasT=hand.some(k=>TOWERS[k]),fp=hasT&&ghost.visible,selTrap=TRAPS[hand[sel]];let html='';
     const sv=near?` · ${TOUCH?'':'<kbd>R</kbd> '}vendre ${sellValue(near)} or`:'';
-    if(aim!==null)html=`${TOUCH?'Touche':'Clique'} le terrain pour poser « ${CARDS[hand[aim]].name} »${TOUCH?'':' · <kbd>clic droit</kbd> annule · même touche = devant le chat'}`;
-    else if(near)html=`${TOUCH?'':'<kbd>E</kbd> '}Améliorer ${TOWERS[near.type].name} → niv. ${near.lv+1} (${upCost(near)} or)${near.fx==='bank'?` · produit ${near.bankG} or / ${near.bankI} s`:PASSIVE.has(near.fx)?'':` · rang ${near.rank}${near.mut?' · '+MUTS[near.mut].name:` (${near.xp}/${xpNeed(near.rank)} xp)`}`}${sv}`;
+    if(aim!==null){const ak=hand[aim],ag=TOWERS[ak]&&aimTarget(),af=ag?affTxt(affinity(ak,ag.x,ag.z,null)):'';
+      html=`${TOUCH?'Touche':'Clique'} le terrain pour poser « ${CARDS[ak].name} »${ag?` · ici : ${af||'aucun ami ni rival'}`:''}${TOUCH?'':' · <kbd>clic droit</kbd> annule · même touche = devant le chat'}`}
+    else if(near)html=`${TOUCH?'':'<kbd>E</kbd> '}Améliorer ${TOWERS[near.type].name} → niv. ${near.lv+1} (${upCost(near)} or)${near.fx==='bank'?` · produit ${near.bankG} or / ${near.bankI} s`:PASSIVE.has(near.fx)?'':` · rang ${near.rank}${near.mut?' · '+MUTS[near.mut].name:` (${near.xp}/${xpNeed(near.rank)} xp)`}`}${(()=>{const a=affTxt(affinity(near.type,near.x,near.z,near));return a?' · affinités '+a:''})()}${sv}`;
     else if(selTrap)html=`Piège : choisis « ${selTrap.name} », puis clique sur un chemin`;
     else if(fp)html=TOUCH?'Touche une carte, puis l\'endroit où la poser':'Choisis une carte (1 à 5), puis clique où la poser';
     else if(hasT&&!waveActive)html=TOUCH?'Touche une carte, puis l\'endroit où la poser':'Choisis une carte (1 à 5), puis clique où la poser';
@@ -202,7 +222,7 @@ function loop(now){
   netTick(dt);
   for(let i=fx.length-1;i>=0;i--){
     const f=fx[i];f.life-=dt;
-    if(f.v){f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);f.m.scale.setScalar(Math.max(.01,f.life/.7));f.m.rotation.y+=dt*10}
+    if(f.v){f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);if(!f.keep)f.m.scale.setScalar(Math.max(.01,f.life/.7));f.m.rotation.y+=dt*10}
     if(f.grow){const k=f.life/f.max;f.m.scale.setScalar(.4+(1-k)*1.3);f.m.position.y+=dt*1.5}
     if(f.ring){const k=1-f.life/f.max;f.m.scale.setScalar(.5+k*f.ring)}
     if(f.float){f.m.position.y+=dt*1.6;f.m.quaternion.copy(camera.quaternion);f.m.material.opacity=Math.min(1,f.life/f.max*2)}
@@ -300,7 +320,15 @@ const firstStory=f=>{let seen=false;try{seen=localStorage.getItem('cqp-story')==
 
 /* ---------- Retour au menu ---------- */
 function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
-$('menuBtn').addEventListener('click',askQuit);
+/* ---------- Menu de partie : reprendre, wiki, tuto, musique, quitter ---------- */
+let menuPaused=false;
+for(const id of['wikiBtn','tutoBtn','musBtn'])$('gmenuL').appendChild($(id));
+{const q=document.createElement('button');q.id='gmQuit';q.className='btn';q.textContent='Quitter la partie';$('gmenuL').appendChild(q);q.addEventListener('click',()=>{menuClose();askQuit()})}
+function menuOpen(){if(!running)return;$('gmenu').style.display='grid';menuPaused=!paused&&(NET.mode==='solo'||host())&&!duel();if(menuPaused)setPause(true);$('pauseOv').style.display='none'}
+function menuClose(){$('gmenu').style.display='none';if(menuPaused){menuPaused=false;setPause(false)}}
+$('menuBtn').addEventListener('click',menuOpen);$('gmResume').addEventListener('click',menuClose);
+$('gmenu').addEventListener('click',e=>{if(e.target.id==='gmenu')menuClose()});
+for(const id of['wikiBtn','tutoBtn'])$(id).addEventListener('click',()=>menuClose(),true);
 /* ---------- Pause : solo, hôte en coop, et l'un ou l'autre en 1 contre 1 (pour les deux) ---------- */
 function setPause(on,local=true){
   if(!running)return;
@@ -325,8 +353,8 @@ function cycleSpeed(){
 $('speedBtn').addEventListener('click',cycleSpeed);
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&running&&!e.repeat)cycleSpeed()});
 /* ---------- Wiki : tout est lu dans les données du jeu ---------- */
-const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s'};
-const FXD={chain:'Éclair en chaîne',poison:'Poison',arrow:'Flèche',multi:'3 cibles',vamp:'Gagne de l\'or',stun:'Fige',cannon:'Explosion',frost:'Glace',pumpkin:'Explosion + feu',bank:'Or en continu',buff:'Renforce les tours',knock:'Repousse',crow:'Anti-avion',rocket:'Fusée explosive',pierce:'Traverse une file',scare:'Ralentit (aura)',exec:'Achève',snipe:'Tir d\'élite',gatling:'Rafale',wisp:'Brûle (aura)'};
+const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s',boss2:e=>({down:'Mini-boss : toutes les 6 s, fait perdre 1 niveau à 2 tours proches',wreck:'Mini-boss : toutes les 10 s, détruit la tour la plus proche',meteor:'Mini-boss : toutes les 7 s, une météorite assomme les tours d\'une zone 4 s'})[e.boss2]+'. Le chat gardien protège de ce pouvoir.'};
+const FXD={chain:'Éclair en chaîne',poison:'Poison',arrow:'Flèche',multi:'3 cibles',vamp:'Gagne de l\'or',stun:'Fige',cannon:'Explosion',frost:'Glace',pumpkin:'Explosion + feu',bank:'Or en continu',buff:'Renforce les tours',knock:'Repousse',crow:'Anti-avion',rocket:'Fusée explosive',pierce:'Traverse une file',scare:'Ralentit (aura)',exec:'Achève',snipe:'Tir d\'élite',gatling:'Rafale',wisp:'Brûle (aura)',tempo:'Soutien : cadence',scope:'Soutien : portée',mentor:'Soutien des soutiens',guard:'Protège des mini-boss',study:'Soutien : XP'};
 let wikiTS=1,wikiTab='e';
 function wikiRender(){
   const card=(c,t,st,d,extra='')=>`<div class="wk" style="--c:${c}"><b>${t}</b><div class="st">${st.map(x=>`<span>${x}</span>`).join('')}</div>${d||''}${extra}</div>`;
@@ -334,8 +362,11 @@ function wikiRender(){
   if(wikiTab==='e')h=KINDS.map(k=>{const E=ENEMIES[k],sp=Object.keys(SPEC).filter(s=>E[s]).map(s=>SPEC[s](E));
     return card(hex(E.shirt),KNAME[k].split(/[:(!]/)[0].replace(/^l[ea'] ?|^l’/,''),[`${E.hp} vie`,`vitesse ${E.speed}`,`${E.gold} or`],KNAME[k],sp.length?`<ul>${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}).join('');
   else if(wikiTab==='t')h=Object.keys(TOWERS).map(k=>{const T=TOWERS[k],c=CARDS[k],pk=Object.entries(PERKS).filter(([,p])=>p.t===k);
-    return card(hex(T.col),T.name+(AIR.has(k)?' (anti-avion)':''),[`${c.cost} énergie`,T.dmg?`${T.dmg} dégâts`:'pas de tir',`portée ${T.range}`,T.rate<50?`${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,''),
+    return card(hex(T.col),T.name+(AIR.has(k)?' (anti-avion)':''),[`${c.cost} énergie`,T.dmg?`${T.dmg} dégâts`:'pas de tir',`portée ${T.range}`,T.rate<50?`${T.rate} s`:'',T.fx?FXD[T.fx]:''].filter(Boolean),c.d.replace(/^Socle : /,'')+`<div><i>Famille : ${FAMN[FAMOF[k]]||'aucune'}</i>${DUO.filter(d=>d.includes(k)).map(d=>` · copain : ${TOWERS[d[0]===k?d[1]:d[0]].name}`).join('')}${HATE.filter(d=>d[0]===k).map(d=>` · déteste : ${TOWERS[d[1]].name}`).join('')}</div>`,
       pk.length?`<ul>${pk.map(([,p])=>`<li><i>${p.name}</i> : ${p.d}</li>`).join('')}</ul>`:'')}).join('')+card('#ffd23f','Niveaux',['E pour améliorer','R pour vendre'],'Pas de niveau maximum. Jusqu\'au niveau 3 : +60 % de dégâts par niveau, ensuite +30 %. Le prix monte à chaque niveau. Les socles violets BONUS donnent +40 % de dégâts, +2 de portée et un tir plus rapide. Expérience : chaque chauve achevé fait monter le rang de la tour (+4 % de dégâts par rang). Au rang 10, mutation au choix : feu, glace, poison, zone, dégâts ou cadence.');
+  else if(wikiTab==='a')h=card('#ffd23f','Comment ça marche',[`à moins de ${AFF_R} m`],'Chaque chat regarde ses voisins. Même famille : +10 % de dégâts chacun. Copains : +25 %. Famille rivale : −15 %. Chat détesté : −30 %. Total entre −50 % et +60 %. Les chats de soutien ne se battent pas : ils renforcent les tours dans leur portée, et le vieux mentor les rend 50 % plus forts.')+
+    Object.keys(FAM).map(f=>card(f==='soutien'?'#c08cff':'#3ad7ff',FAMN[f],[RIVAL[f]?`rivale : ${FAMN[RIVAL[f]]}`:'pas de rivale'],FAM[f].split(' ').map(k=>TOWERS[k].name).join(', '))).join('')+
+    card('#4fd6a8','Copains',[`+25 %`],DUO.map(d=>`${TOWERS[d[0]].name} + ${TOWERS[d[1]].name}`).join('<br>'))+card('#ff4f8b','Ils ne se supportent pas',[`−30 %`],HATE.map(d=>`${TOWERS[d[0]].name} déteste ${TOWERS[d[1]].name} : ${d[2]}`).join('<br>'));
   else if(wikiTab==='c')h=Object.keys(CARDS).filter(k=>!TOWERS[k]).map(k=>{const c=CARDS[k];return card(c.col,c.name,[`${c.cost} énergie`,TRAPS[k]?'Piège':'Sort'],c.d)}).join('');
   else h=Object.entries(PERKS).map(([k,p])=>card(p.t==='*'?'#c08cff':TOWERS[p.t]?hex(TOWERS[p.t].col):CARDS[p.t].col,p.name+(has(k)?' ✓':''),[p.t==='*'?'Tout le château':TOWERS[p.t]?TOWERS[p.t].name:CARDS[p.t].name],p.d)).join('')+card('#ffd23f','Comment les obtenir',['Deck à construire'],'Toutes les 3 vagues, tu choisis 2 cartes ou 1 amélioration. Elle reste pour toute la partie.');
   $('wikiL').innerHTML=h;for(const b of $('wikiTabs').querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===wikiTab);
@@ -347,7 +378,7 @@ $('wikiTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');
 $('wiki').addEventListener('click',e=>{if(e.target.id==='wiki')wikiClose()});
 $('quitNo').addEventListener('click',()=>$('quit').style.display='none');
 $('quitYes').addEventListener('click',()=>location.reload());
-addEventListener('keydown',e=>{if(e.code==='Escape'&&cine){storyEnd();return}if(e.code==='Escape'&&$('wiki').style.display==='grid'){wikiClose();return}if(e.code==='Escape'&&aim!==null){unaim();return}if(e.code==='Escape'){if($('quit').style.display==='grid')$('quit').style.display='none';else if(running)askQuit()}});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&cine){storyEnd();return}if(e.code==='Escape'&&$('wiki').style.display==='grid'){wikiClose();return}if(e.code==='Escape'&&aim!==null){unaim();return}if(e.code==='Escape'){if($('quit').style.display==='grid')$('quit').style.display='none';else if($('gmenu').style.display==='grid')menuClose();else if(running)menuOpen()}});
 
 const MODE_TXT={solo:'Solo',coop:'Coop (le mode difficile et les améliorations de tours sont ceux de l\'hôte ; chacun construit son deck)',duel:'1 contre 1 (chacun ses options, pas de mode difficile)'};
 let pendingMode='solo';
@@ -497,7 +528,7 @@ function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0
 function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('cqp-music',MUS.on?'1':'0')}catch{}if(MUS.on)musStart();else musVol()}
 $('musBtn').addEventListener('click',musToggle);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&running)musToggle()});
-window.__cqp={get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
+window.__cqp={affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
 }
 </script>
 </body>

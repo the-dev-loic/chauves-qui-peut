@@ -1,5 +1,5 @@
 // Chauves qui peut : jeu en solo hors connexion
-const V='cqp-42dece47aa',CORE=['./','index.html','vendor/three.min.js','manifest.webmanifest','favicon.svg','icon-180.png','icon-192.png','icon-512.png'];
+const V='cqp-036fcc69ba',CORE=['./','index.html','vendor/three.min.js','manifest.webmanifest','favicon.svg','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='cqp-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
