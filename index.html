@@ -40,6 +40,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #stats b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:19px;line-height:1.1}
 #sLives{color:var(--pk)}#sGold{color:#c98a00}
 #invite{display:none;margin-top:8px;padding:4px 10px;font-size:12px;width:max-content;max-width:60vw;background:var(--cy)}
+#invite{pointer-events:auto!important}.ip{user-select:text;-webkit-user-select:text;cursor:text}.cpy{font-size:13px!important;padding:1px 8px!important;min-height:24px!important;margin-left:4px;box-shadow:2px 2px 0 var(--ink)!important;vertical-align:middle}
 #opp{display:none;margin-top:8px;padding:6px 10px;font-size:13px;width:max-content;max-width:62vw;background:#ffd0e0;transform:rotate(1deg)}
 #opp b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:17px}
 #mini{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:118px;height:190px;background:#2d4a3e;border-radius:12px}
@@ -2034,6 +2035,10 @@ $('goStory').addEventListener('click',()=>showStory(null));
 const firstStory=f=>{let seen=false;try{seen=localStorage.getItem('cqp-story')==='1'}catch{}seen?f():showStory(f)};
 
 /* ---------- Retour au menu ---------- */
+// copier le lien du réseau (presse-papiers, ou sélection à l'ancienne si le navigateur refuse)
+function copyTxt(s,b){const ok=()=>{const o=b.textContent;b.textContent='Copié !';setTimeout(()=>b.textContent=o,1500)};
+  const old=()=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch{}t.remove()};
+  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(s).then(ok,old);else old()}
 function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
 /* ---------- Menu de partie : reprendre, wiki, tuto, musique, quitter ---------- */
 let menuPaused=false;
@@ -2117,8 +2122,10 @@ if(!CAN_NET){$('goCoop').disabled=$('goDuel').disabled=true;$('modeInfo').textCo
 (CAN_NET?fetch('/info'):Promise.reject()).then(r=>r.json()).then(d=>{
   const ip=(d.ips||[])[0];if(!ip)return;
   lanUrl=`http://${ip}:${d.port}`;const url=esc(lanUrl);
-  $('lan').innerHTML=`Réseau : un ami sur le même Wi-Fi ouvre <b>${url}</b>`;
-  const inv=$('invite');inv.innerHTML=`Inviter : <b>${url}</b>`;inv.style.display='block';
+  const cp=`<b class="ip">${url}</b> <button class="btn cpy" type="button">Copier</button>`;
+  $('lan').innerHTML=`Réseau : un ami sur le même Wi-Fi ouvre ${cp}`;
+  const inv=$('invite');inv.innerHTML=`Inviter : ${cp}`;inv.style.display='block';
+  for(const b of document.querySelectorAll('.cpy'))b.addEventListener('click',e=>{e.stopPropagation();copyTxt(lanUrl,b)});
 }).catch(()=>{});
 
 function start(d){

@@ -319,6 +319,10 @@ $('goStory').addEventListener('click',()=>showStory(null));
 const firstStory=f=>{let seen=false;try{seen=localStorage.getItem('cqp-story')==='1'}catch{}seen?f():showStory(f)};
 
 /* ---------- Retour au menu ---------- */
+// copier le lien du réseau (presse-papiers, ou sélection à l'ancienne si le navigateur refuse)
+function copyTxt(s,b){const ok=()=>{const o=b.textContent;b.textContent='Copié !';setTimeout(()=>b.textContent=o,1500)};
+  const old=()=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch{}t.remove()};
+  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(s).then(ok,old);else old()}
 function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
 /* ---------- Menu de partie : reprendre, wiki, tuto, musique, quitter ---------- */
 let menuPaused=false;
@@ -402,8 +406,10 @@ if(!CAN_NET){$('goCoop').disabled=$('goDuel').disabled=true;$('modeInfo').textCo
 (CAN_NET?fetch('/info'):Promise.reject()).then(r=>r.json()).then(d=>{
   const ip=(d.ips||[])[0];if(!ip)return;
   lanUrl=`http://${ip}:${d.port}`;const url=esc(lanUrl);
-  $('lan').innerHTML=`Réseau : un ami sur le même Wi-Fi ouvre <b>${url}</b>`;
-  const inv=$('invite');inv.innerHTML=`Inviter : <b>${url}</b>`;inv.style.display='block';
+  const cp=`<b class="ip">${url}</b> <button class="btn cpy" type="button">Copier</button>`;
+  $('lan').innerHTML=`Réseau : un ami sur le même Wi-Fi ouvre ${cp}`;
+  const inv=$('invite');inv.innerHTML=`Inviter : ${cp}`;inv.style.display='block';
+  for(const b of document.querySelectorAll('.cpy'))b.addEventListener('click',e=>{e.stopPropagation();copyTxt(lanUrl,b)});
 }).catch(()=>{});
 
 function start(d){
