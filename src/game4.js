@@ -165,7 +165,13 @@ const FAM={magie:'sorcier chaudron follet citrouille fantome',armes:'archer snip
 const FAMN={magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
 const FAMOF={};for(const f in FAM)for(const k of FAM[f].split(' '))FAMOF[k]=f;
 // une couleur de carte par famille
-const FAMCOL={magie:'#b48cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#ff9ec4',soutien:'#ffd23f'};
+const FAMCOL={magie:'#8f8cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#c49be0',soutien:'#ffd23f'};
+// noms à jeux de mots
+const PUN={catapulte:'Chatapulte',gargouille:'Gargouchat',fantome:'Fantômiaou',sorcier:'Abracadachat',chaudron:'Chatudron empoisonné',archer:'Archat',ninja:'Ninjamiaou',
+  vampire:'Chatcula',orgue:'Orgue miaoulant',givre:'Chat-glaçon',citrouille:'Citrouminou',chef:'Chef d\'orchatstre',souffleur:'Souffle-matou',corbeaux:'Nid de corbeaux du Minou',
+  fusee:'Chatpollo',squelette:'Squelechat',epouvantail:'Épouvanchat',bourreau:'Bourreminou',sniper:'Tireur de félite',mitrailleur:'Miaoutrailleuse',follet:'Feu félin',
+  metronome:'Métrominou',vigie:'Vigiminet',mentor:'Vieux matou mentor',gardien:'Gardichat',erudit:'Érudichat',banque:'Banque à croquettes',canon:'Canon à croquettes'};
+for(const k in PUN){if(TOWERS[k])TOWERS[k].name=PUN[k];if(CARDS[k])CARDS[k].name=PUN[k]}
 for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
 const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};

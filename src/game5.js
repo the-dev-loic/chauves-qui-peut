@@ -182,7 +182,7 @@ function loop(now){
       if(t.prop&&t.fx==='wisp')t.prop.children.forEach((w,i)=>{w.position.y=.6+i*.25+Math.sin(now*.004+i*2)*.2});
       if(t.prop&&(t.fx==='buff'||t.fx==='knock'||t.fx==='stun')&&t.anim>0)t.prop.rotation.z=Math.sin(t.anim*30)*.25;
       t.cat.userData.tail.rotation.z=Math.sin(now*.003+t.x)*.5;
-      if(t.mutG){t.mutG.rotation.y+=dt*1.5}
+      if(t.mutG){t.mutG.rotation.y+=dt*1.5}if(t.crown){t.crown.rotation.y+=dt*1.2;t.crown.position.y=TOWERS[t.type].top+1.6+Math.sin(now*.003)*.15}
       if(t.vis)for(const g of t.vis)if(g.userData.spin){g.rotation.y+=dt*1.2;g.position.y=Math.sin(now*.003+t.z)*.12}
       if(t.type==='fantome')t.cat.position.y=t.catY+.25+Math.sin(now*.003+t.x)*.25;
       if(t.anim>0){t.anim-=dt;if(t.arm)t.arm.rotation.x=-Math.sin(Math.max(0,t.anim)/.5*Math.PI)*1.6;if(t.type==='gargouille')t.cat.scale.setScalar(.72*(1+Math.max(0,t.anim)*.6))}

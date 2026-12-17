@@ -712,7 +712,7 @@ let yaw=0,camDist=11,pitch=0;
 
 /* ---------- Données ---------- */
 const TOWERS={
-  griffe:{name:'Arbre à chat',range:7,dmg:12,rate:.65,col:0xff6f91,top:3.6},
+  griffe:{name:'Arbre à chat',range:7,dmg:12,rate:.65,col:0x8a5cc9,top:3.6},
   siamois:{name:'Tour siamoise',range:12,dmg:38,rate:1.6,col:0x3ad7ff,top:3.6},
   catapulte:{name:'Catapulte à pelotes',range:11,dmg:30,rate:2.2,col:0xff8a3d,top:2.6,splash:2.8},
   gargouille:{name:'Chat gargouille',range:4.8,dmg:15,rate:1.3,col:0xa49cc8,top:3.4},
@@ -835,9 +835,9 @@ const PERKS={
   percant:{t:'siamois',name:'Laser perçant',d:'Le laser siamois touche aussi le chauve suivant.'},
   lynx:{t:'siamois',name:'Œil de lynx',d:'Tours siamoises : +5 de portée.'},
   feu:{t:'catapulte',name:'Pelotes en feu',d:'Les pelotes enflamment les chauves : 8 dégâts par seconde pendant 3 s.'},
-  ressort:{t:'catapulte',name:'Ressort tendu',d:'Les catapultes tirent 40 % plus vite.'},
-  petrif:{t:'gargouille',name:'Cri pétrifiant',d:'Le cri des gargouilles fige les chauves 0,7 s.'},
-  ailes:{t:'gargouille',name:'Ailes de pierre',d:'Gargouilles : +2 de portée et +50 % de dégâts.'},
+  ressort:{t:'catapulte',name:'Ressort tendu',d:'Les chatapultes tirent 40 % plus vite.'},
+  petrif:{t:'gargouille',name:'Cri pétrifiant',d:'Le cri des gargouchats fige les chauves 0,7 s.'},
+  ailes:{t:'gargouille',name:'Ailes de pierre',d:'Gargouchats : +2 de portée et +50 % de dégâts.'},
   glace:{t:'fantome',name:'Froid glacial',d:'Les chats fantômes ralentissent beaucoup plus.'},
   hantise:{t:'fantome',name:'Hantise',d:'Un chauve dans l\'aura d\'un fantôme prend +30 % de dégâts de toutes les tours.'},
   toiles:{t:'toile',name:'Toiles géantes',d:'Les nouvelles toiles sont plus grandes et collent 12 chauves.'},
@@ -1146,6 +1146,24 @@ function sell(t,remote){
   if(!host()){send({t:'act',to:'host',a:'sell',id:t.id});return}
   const v=sellValue(t);S.gold+=v;removeTower(t);poof(t.x,t.z);announce(`${TOWERS[t.type].name} vendu : +${v} or.`);sendTowers();save();
 }
+// apparence par palier : niveaux 4, 7 et 10 (renforcée, fortifiée, légendaire)
+const TIERN=['','Renforcé','Fortifié','Légendaire'];
+function tierVis(t){
+  const tier=t.lv>=10?3:t.lv>=7?2:t.lv>=4?1:0;if((t.tier||0)===tier)return 0;const up=tier>(t.tier||0);t.tier=tier;
+  if(t.tierG){t.g.remove(t.tierG);t.tierG=null;t.crown=null}if(!tier)return 0;
+  const T=TOWERS[t.type],G2=new THREE.Group(),c=T.col,top=T.top+.2;t.tierG=G2;t.g.add(G2);
+  // palier 1 : grand socle de pierre et 4 fanions aux couleurs de la tour
+  G2.add(at(toon(cyl(1.55,1.7,.18,12),C.stoneD,.05),0,.09,0));
+  for(let i=0;i<4;i++){const a=i*1.571+.785,x=Math.sin(a)*1.35,z=Math.cos(a)*1.35;G2.add(at(toon(cyl(.04,.04,1.5,5),0x4a3426,.02),x,.9,z));
+    const f=flat(box(.05,.32,.45),c);at(f,x,1.45,z+.22*Math.cos(a));f.rotation.y=a;G2.add(f)}
+  // palier 2 : cerclage doré et braseros
+  if(tier>=2){const r=toon(G(THREE.TorusGeometry,1.62,.08,6,24),0xffc21a,.03);r.rotation.x=Math.PI/2;r.position.y=.2;G2.add(r);
+    for(let i=0;i<4;i++){const a=i*1.571,x=Math.sin(a)*1.45,z=Math.cos(a)*1.45;G2.add(at(toon(cyl(.16,.1,.5,6),0x3a3346,.03),x,.45,z));G2.add(at(flat(G(THREE.ConeGeometry,.13,.35,6),0xff8a1a),x,.85,z))}}
+  // palier 3 : couronne de cristal qui flotte et tourne, halo violet
+  if(tier>=3){const cr=new THREE.Group();for(let i=0;i<5;i++){const a=i/5*6.283,k=flat(G(THREE.OctahedronGeometry,.17),c);at(k,Math.sin(a)*.55,0,Math.cos(a)*.55);k.scale.y=1.8;cr.add(k)}
+    cr.add(at(flat(G(THREE.OctahedronGeometry,.26),0xffffff),0,.15,0));at(cr,0,top+1.4,0);G2.add(cr);t.crown=cr;
+    const h=new THREE.Mesh(G(THREE.RingGeometry,1.7,2.05,32),new THREE.MeshBasicMaterial({color:0xc08cff,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}));h.rotation.x=-Math.PI/2;h.position.y=.22;G2.add(h)}
+  return up?tier:0}
 function relevel(t,lv){const{id,type,pad,rank,xp,mut}=t;removeTower(t);const n=placeTower(type,pad,Math.max(1,lv),id);restoreXp(n,rank,xp,mut);return n}
 function removeTower(t){const i=towers.indexOf(t);if(i<0)return;towers.splice(i,1);scene.remove(t.g);t.pad.used=false;t.pad.g.visible=true;if(near===t)near=null}
 function upgrade(t,free){
@@ -1163,8 +1181,9 @@ function upgrade(t,free){
   const n=t.lv-1,top=TOWERS[t.type].top+.8,col=t.lv>=10?C.red:t.lv>=6?C.vi:t.lv>=3?C.yl:C.cy;
   t.lvl.clear();for(let i=0;i<n;i++){const st=toon(G(THREE.OctahedronGeometry,.2),col,.03);
     if(n<=2)at(st,(i-.5)*.55,top,0);else{const a=i/n*6.283,r=.45+Math.min(n,12)*.03;at(st,Math.sin(a)*r,top+(i>=12?.4:0),Math.cos(a)*r)}t.lvl.add(st)}
-  burst(t.x,2.5,t.z,C.yl,14);
-  if(!free){announce(`${TOWERS[t.type].name} niveau ${t.lv} !${t.fx==='bank'?` Amélioré : ${t.up} (+${t.bankG} or toutes les ${t.bankI} s).`:''}`);sendTowers();tutoEvt('up')}
+  burst(t.x,2.5,t.z,C.yl,14);const nt=tierVis(t);
+  if(!free&&nt)announce(`${TOWERS[t.type].name} passe au palier ${TIERN[nt]} !`);
+  else if(!free){announce(`${TOWERS[t.type].name} niveau ${t.lv} !${t.fx==='bank'?` Amélioré : ${t.up} (+${t.bankG} or toutes les ${t.bankI} s).`:''}`);sendTowers();tutoEvt('up')}
   save();
 }
 
@@ -1441,7 +1460,13 @@ const FAM={magie:'sorcier chaudron follet citrouille fantome',armes:'archer snip
 const FAMN={magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
 const FAMOF={};for(const f in FAM)for(const k of FAM[f].split(' '))FAMOF[k]=f;
 // une couleur de carte par famille
-const FAMCOL={magie:'#b48cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#ff9ec4',soutien:'#ffd23f'};
+const FAMCOL={magie:'#8f8cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#c49be0',soutien:'#ffd23f'};
+// noms à jeux de mots
+const PUN={catapulte:'Chatapulte',gargouille:'Gargouchat',fantome:'Fantômiaou',sorcier:'Abracadachat',chaudron:'Chatudron empoisonné',archer:'Archat',ninja:'Ninjamiaou',
+  vampire:'Chatcula',orgue:'Orgue miaoulant',givre:'Chat-glaçon',citrouille:'Citrouminou',chef:'Chef d\'orchatstre',souffleur:'Souffle-matou',corbeaux:'Nid de corbeaux du Minou',
+  fusee:'Chatpollo',squelette:'Squelechat',epouvantail:'Épouvanchat',bourreau:'Bourreminou',sniper:'Tireur de félite',mitrailleur:'Miaoutrailleuse',follet:'Feu félin',
+  metronome:'Métrominou',vigie:'Vigiminet',mentor:'Vieux matou mentor',gardien:'Gardichat',erudit:'Érudichat',banque:'Banque à croquettes',canon:'Canon à croquettes'};
+for(const k in PUN){if(TOWERS[k])TOWERS[k].name=PUN[k];if(CARDS[k])CARDS[k].name=PUN[k]}
 for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
 const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
@@ -1898,7 +1923,7 @@ function loop(now){
       if(t.prop&&t.fx==='wisp')t.prop.children.forEach((w,i)=>{w.position.y=.6+i*.25+Math.sin(now*.004+i*2)*.2});
       if(t.prop&&(t.fx==='buff'||t.fx==='knock'||t.fx==='stun')&&t.anim>0)t.prop.rotation.z=Math.sin(t.anim*30)*.25;
       t.cat.userData.tail.rotation.z=Math.sin(now*.003+t.x)*.5;
-      if(t.mutG){t.mutG.rotation.y+=dt*1.5}
+      if(t.mutG){t.mutG.rotation.y+=dt*1.5}if(t.crown){t.crown.rotation.y+=dt*1.2;t.crown.position.y=TOWERS[t.type].top+1.6+Math.sin(now*.003)*.15}
       if(t.vis)for(const g of t.vis)if(g.userData.spin){g.rotation.y+=dt*1.2;g.position.y=Math.sin(now*.003+t.z)*.12}
       if(t.type==='fantome')t.cat.position.y=t.catY+.25+Math.sin(now*.003+t.x)*.25;
       if(t.anim>0){t.anim-=dt;if(t.arm)t.arm.rotation.x=-Math.sin(Math.max(0,t.anim)/.5*Math.PI)*1.6;if(t.type==='gargouille')t.cat.scale.setScalar(.72*(1+Math.max(0,t.anim)*.6))}
