@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Chauves qui peut</title>
+<meta name="claude:search" content="Tower defense 3D dans le navigateur, style cartoon cel-shading gothique : un château pour chats, la nuit sous la lune, avec pont-levis, douves, chauves-souris et braseros. Des vagues d'hommes chauves traversent le pont-levis puis prennent trois chemins sinueux jusqu'au donjon. On pose cinq sortes de tours chats sur des socles et des pièges ralentisseurs sur les chemins. Modes solo, coop jusqu'à 4 et duel 1 contre 1 où l'on achète des chauves avec l'or pour les envoyer chez l'adversaire.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chauves">
+<meta name="theme-color" content="#1a1236">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15101f;--yl:#ffd23f;--pk:#ff4f8b;--cy:#3ad7ff;--vi:#6b4cff;--gr:#4fd6a8;--wh:#fffaf0;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1a1236;color:var(--ink);font:700 15px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.ttl,h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.panel{background:var(--wh);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.btn{background:var(--yl);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 18px;min-height:44px;font-family:Bangers,Impact,sans-serif;font-size:20px;letter-spacing:.04em;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{background:#cfc8d8;cursor:default}
+#stage,#stage canvas{position:fixed;inset:0;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 12px 12px}
+#hud>*{pointer-events:none}
+#stats{display:inline-grid;grid-template-columns:auto auto;gap:1px 12px;padding:7px 12px;font-size:15px;transform:rotate(-1.5deg)}
+#stats b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:19px;line-height:1.1}
+#sLives{color:var(--pk)}#sGold{color:#c98a00}
+#invite{display:none;margin-top:8px;padding:4px 10px;font-size:12px;width:max-content;max-width:60vw;background:var(--cy)}
+#opp{display:none;margin-top:8px;padding:6px 10px;font-size:13px;width:max-content;max-width:62vw;background:#ffd0e0;transform:rotate(1deg)}
+#opp b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:17px}
+#mini{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:118px;height:190px;background:#2d4a3e;border-radius:12px}
+#toast{position:absolute;top:84px;left:50%;transform:translateX(-50%) rotate(-1deg);padding:8px 16px;font-size:16px;text-align:center;max-width:min(90vw,520px);opacity:0;transition:opacity .25s;background:var(--yl)}
+#toast.on{opacity:1}
+#prompt{position:absolute;left:50%;bottom:205px;transform:translateX(-50%);padding:6px 12px;display:none;pointer-events:auto;text-align:center;max-width:92vw;font-size:14px}
+#prompt kbd{display:inline-block;background:var(--yl);border:2px solid var(--ink);border-radius:6px;padding:0 6px;font:inherit}
+#upbtn,#sellbtn{display:none;margin-left:6px;padding:4px 10px;font-size:15px;min-height:36px}
+#sellbtn{background:#ffd0e0}
+#bottom{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+#energy{width:min(440px,80vw);height:18px;border-radius:9px;border:3px solid var(--ink);background:#fff;position:relative;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+#energy i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--cy) 0 calc(10% - 3px),var(--ink) calc(10% - 3px) 10%)}
+#energy span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:12px;font-weight:900;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff}
+#hand{display:flex;gap:8px;pointer-events:auto}
+.card{width:clamp(62px,17.5vw,112px);height:clamp(100px,26vw,152px);padding:0;border-radius:12px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;text-align:left;transition:transform .12s;position:relative;overflow:visible}
+.card .top{background:var(--c);border-bottom:3px solid var(--ink);border-radius:8px 8px 0 0;padding:6px 7px 5px;font-family:Bangers,Impact,sans-serif;font-size:clamp(12px,2.8vw,16px);line-height:1;letter-spacing:.03em}
+.card .d{padding:5px 6px;font-size:clamp(9px,2.2vw,12px);line-height:1.2}
+.card .k{margin-top:auto;padding:0 7px 5px;font-size:11px;opacity:.55}
+.card .cost{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:var(--cy);border:3px solid var(--ink);display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:17px}
+.card:hover,.card.sel{transform:translateY(-9px) rotate(-2deg)}
+.card.off{filter:grayscale(.85) brightness(.85)}
+#wave{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:auto}
+#wave.hint,.card.hint{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08) rotate(-2deg);background:var(--pk)}}
+#tutoBtn{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 202px);pointer-events:auto;font-size:16px;padding:6px 12px;min-height:40px;background:var(--wh)}
+#pauseBtn{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 396px);pointer-events:auto;font-size:14px;padding:6px 10px;min-height:36px;background:#fff}
+#speedBtn{position:absolute;right:130px;top:calc(max(10px,env(safe-area-inset-top)) + 396px);pointer-events:auto;font-size:14px;padding:6px 10px;min-height:36px;background:#ffd23f}#speedBtn.fast{background:#ff8a3d}
+#buyBtn{position:absolute;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);pointer-events:auto;font-size:15px;padding:6px 12px;min-height:38px;background:#ffd23f}
+body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
+.card .top{position:relative}.card[class*=" r-"]::after{content:"";position:absolute;left:-8px;top:-8px;width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;background:var(--rc)}
+.card.r-c{--rc:#c9c3d6}.card.r-r{--rc:#3ad7ff}.card.r-e{--rc:#b26bff;box-shadow:4px 4px 0 var(--ink),0 0 12px 2px #b26bff}.card.r-l{--rc:#ffb000;box-shadow:4px 4px 0 var(--ink),0 0 16px 4px #ffb000}
+#pauseOv{position:fixed;inset:0;display:none;place-items:center;z-index:6;background:rgba(21,16,31,.45);font:72px Bangers,Impact,sans-serif;color:var(--yl);-webkit-text-stroke:3px var(--ink);text-shadow:4px 4px 0 var(--ink);cursor:pointer}
+#musBtn{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 352px);pointer-events:auto;font-size:14px;padding:6px 10px;min-height:36px;background:#9fe8ff}#musBtn.off{background:#ccc;text-decoration:line-through}
+#wikiBtn{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 302px);pointer-events:auto;font-size:16px;padding:6px 12px;min-height:40px;background:#d7b8ff}
+#wiki{position:fixed;inset:0;display:none;z-index:8;place-items:safe center;overflow-y:auto;padding:16px;background:rgba(21,16,31,.7)}
+#wiki .box{width:min(920px,96vw);max-height:90vh;display:flex;flex-direction:column;padding:16px 18px;text-align:left}
+#wiki h2{margin:0 0 8px;font-size:clamp(30px,5vw,44px);color:var(--yl);-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink)}
+#wikiTabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}#wikiTabs .btn{font-size:16px;padding:6px 12px}#wikiTabs .btn.on{background:var(--yl)}
+#wikiL{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:4px}
+.wk{border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fffaf0;border-left:12px solid var(--c);font-size:13.5px;line-height:1.35}
+.wk b{font-family:Bangers,Impact,sans-serif;font-size:19px;letter-spacing:.5px;display:block}.wk .st{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.wk .st span{background:#ece4fb;border-radius:6px;padding:1px 6px;font-weight:700}
+.wk ul{margin:4px 0 0;padding-left:18px}
+#menuBtn{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 252px);pointer-events:auto;font-size:16px;padding:6px 12px;min-height:40px;background:#fff}
+#sends{position:absolute;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);display:none;flex-direction:column;gap:6px;pointer-events:auto;width:178px}
+#sends .h{font-family:Bangers,Impact,sans-serif;font-size:17px;color:#fff;text-shadow:2px 2px 0 var(--ink);text-align:right}
+#sends button{font-size:14px;padding:3px 8px;min-height:30px;display:flex;justify-content:space-between;gap:6px;background:#ffd0e0}
+#sends button span{color:#9a6a00}
+#joy{position:absolute;left:18px;bottom:190px;width:120px;height:120px;border-radius:50%;border:3px solid var(--ink);background:rgba(255,250,240,.35);pointer-events:auto;display:none}
+#joy i{position:absolute;left:33px;top:33px;width:54px;height:54px;border-radius:50%;background:var(--yl);border:3px solid var(--ink)}
+
+/* ---------- Téléphone ---------- */
+#moreBtn{display:none}
+body.phone #hud{padding:max(6px,env(safe-area-inset-top)) 8px 8px}
+body.phone #stats{display:flex;width:max-content;gap:2px 8px;padding:4px 9px;font-size:12px;align-items:baseline;transform:none;max-width:calc(100vw - 110px);flex-wrap:wrap}
+body.phone #stats b{font-size:17px;margin-right:2px}
+body.phone #stats span:nth-of-type(4),body.phone #sNet{display:none}
+body.phone.net #stats span:nth-of-type(4),body.phone.net #sNet{display:inline}
+body.phone #mini{width:64px;height:102px;top:max(6px,env(safe-area-inset-top));right:8px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+body.phone #tutoBtn,body.phone #menuBtn,body.phone #wikiBtn,body.phone #musBtn{display:none;right:8px;font-size:15px;min-height:38px;padding:4px 12px;width:118px}
+body.phone.more #tutoBtn,body.phone.more #menuBtn,body.phone.more #wikiBtn,body.phone.more #musBtn{display:block}
+body.phone #moreBtn{display:block;position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 110px);pointer-events:auto;width:44px;min-height:40px;padding:0;font-size:22px;background:#fff}
+body.phone.more #moreBtn{background:var(--yl)}
+body.phone.more #hud{z-index:5}
+body.phone #pauseBtn,body.phone #speedBtn{right:auto;left:auto;font-size:14px;min-height:40px;width:44px;padding:0;overflow:hidden;white-space:nowrap}
+body.phone #pauseBtn{right:58px;top:calc(max(6px,env(safe-area-inset-top)) + 110px)}
+body.phone #speedBtn{right:8px;top:calc(max(6px,env(safe-area-inset-top)) + 158px);width:44px;font-size:15px}
+body.phone.more #speedBtn{display:none}
+body.phone #tutoBtn{top:calc(max(6px,env(safe-area-inset-top)) + 158px)}
+body.phone #menuBtn{top:calc(max(6px,env(safe-area-inset-top)) + 204px)}
+body.phone #wikiBtn{top:calc(max(6px,env(safe-area-inset-top)) + 250px)}
+body.phone #musBtn{top:calc(max(6px,env(safe-area-inset-top)) + 296px)}
+body.phone #toast{top:calc(max(6px,env(safe-area-inset-top)) + 46px);font-size:13px;padding:5px 10px;max-width:calc(100vw - 150px);left:8px;transform:none}
+body.phone #bottom{left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));gap:5px}
+body.phone #energy{width:100%;height:16px}
+body.phone #energy span{font-size:10px;line-height:10px}
+body.phone #hand{width:100%;gap:5px;justify-content:center}
+body.phone .card{flex:1 1 0;max-width:86px;width:auto;height:92px;border-radius:10px;box-shadow:3px 3px 0 var(--ink)}
+body.phone .card .top{font-size:13px;padding:5px 5px 4px;border-radius:7px 7px 0 0;overflow-wrap:anywhere}
+body.phone .card .d{font-size:9.5px;padding:3px 4px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+body.phone .card .k{display:none}
+body.phone .card .cost{width:24px;height:24px;top:-9px;right:-7px;font-size:14px;border-width:2px}
+body.phone .card:hover{transform:none}body.phone .card.sel{transform:translateY(-8px)}
+body.phone #wave,body.phone #buyBtn{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px);font-size:16px;min-height:40px;padding:4px 12px}
+body.phone #wave{right:8px}
+body.phone #buyBtn{right:auto;left:calc(50% - 20px);transform:translateX(-50%);font-size:14px}
+body.phone #joy{left:12px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);width:104px;height:104px}
+body.phone #joy i{left:22px;top:22px;width:54px;height:54px}
+body.phone #prompt{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);left:auto;right:8px;transform:none;max-width:calc(100vw - 140px);font-size:13px;padding:5px 8px}
+body.phone #prompt.nb #upbtn,body.phone #prompt.nb #sellbtn{display:none}
+body.phone #prompt #upbtn,body.phone #prompt #sellbtn{font-size:14px;min-height:34px;padding:2px 8px;margin:4px 3px 0}
+body.phone #sends{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);width:140px;right:8px}
+body.phone #tuto{left:8px;right:auto;top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 290px);width:min(300px,calc(100vw - 80px));padding:8px 10px;transform:none}
+body.phone #tuto::before{display:none}
+body.phone #tuto p{font-size:13.5px;margin:2px 0 6px}
+body.phone #tuto .who{font-size:16px}
+body.phone #tuto .row button{font-size:14px;min-height:34px;padding:3px 10px}
+body.phone #pauseOv{font-size:54px}
+@media (orientation:landscape){
+ body.phone #joy{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 20px);left:max(12px,env(safe-area-inset-left))}
+ body.phone #bottom{left:130px;right:150px}
+ body.phone #wave{bottom:max(6px,env(safe-area-inset-bottom))}
+ body.phone #buyBtn{left:auto;right:8px;transform:none;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 50px)}
+ body.phone .card{height:82px}
+ body.phone #prompt{bottom:136px;right:auto;left:50%;transform:translateX(-50%)}
+ body.phone #tuto{bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 46px)}
+ body.phone #mini{height:80px;width:52px}
+ body.phone #moreBtn,body.phone #pauseBtn{top:calc(max(6px,env(safe-area-inset-top)) + 90px)}
+ body.phone #speedBtn,body.phone #tutoBtn{top:calc(max(6px,env(safe-area-inset-top)) + 136px)}
+ body.phone #menuBtn{top:calc(max(6px,env(safe-area-inset-top)) + 180px)}
+ body.phone #wikiBtn{top:calc(max(6px,env(safe-area-inset-top)) + 224px)}
+ body.phone #musBtn{top:calc(max(6px,env(safe-area-inset-top)) + 268px)}
+}
+@media (pointer:coarse){#joy{display:block}.kb{display:none}#upbtn,#sellbtn{display:inline-block}}
+@media (max-width:600px){#mini{width:80px;height:128px}#tutoBtn{top:calc(max(10px,env(safe-area-inset-top)) + 140px)}#menuBtn{top:calc(max(10px,env(safe-area-inset-top)) + 188px)}#wikiBtn{top:calc(max(10px,env(safe-area-inset-top)) + 236px)}#musBtn{top:calc(max(10px,env(safe-area-inset-top)) + 284px)}#pauseBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#speedBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#stats{font-size:13px}#prompt{bottom:190px}#sends{bottom:250px;width:150px}#sends button{font-size:13px}}
+</style>
+<div id="hud">
+  <div id="stats" class="panel">
+    <span>Vague</span><b id="sWave">0</b>
+    <span>Perruques</span><b id="sLives">20</b>
+    <span>Or</span><b id="sGold">40</b>
+    <span>Mode</span><b id="sNet">solo</b>
+  </div>
+  <div id="invite" class="panel"></div>
+  <div id="opp" class="panel"></div>
+  <canvas id="mini" class="panel" width="118" height="190"></canvas>
+  <button id="tutoBtn" class="btn">Tuto</button>
+  <button id="menuBtn" class="btn">Menu</button>
+  <button id="wikiBtn" class="btn">Wiki</button>
+  <button id="musBtn" class="btn">♪ Musique</button>
+  <button id="pauseBtn" class="btn">⏸ Pause</button>
+  <button id="moreBtn" class="btn" aria-label="Plus d'options">☰</button>
+  <button id="speedBtn" class="btn" title="Vitesse du jeu (V)">▶ ×1</button>
+  <div id="toast" class="panel"></div>
+  <div id="prompt" class="panel"><span id="promptTxt"></span><button id="upbtn" class="btn">Améliorer</button><button id="sellbtn" class="btn">Vendre</button></div>
+  <div id="joy"><i></i></div>
+  <div id="sends"></div>
+  <div id="bottom">
+    <div id="energy"><i id="enBar"></i><span id="enTxt">Énergie 0 / 10</span></div>
+    <div id="hand"></div>
+  </div>
+  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">🎴 Carte · 100 or</button>
+  <button id="wave" class="btn">Lancer la vague ▸</button>
+</div>
+
+<style>
+#tuto{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 150px);width:min(330px,calc(100vw - 24px));padding:12px 14px 12px;display:none;z-index:3;transform:rotate(-1deg)}
+#tuto::before{content:"";position:absolute;left:24px;top:-17px;border:14px solid transparent;border-bottom-color:var(--ink)}
+#tuto .who{font-family:Bangers,Impact,sans-serif;font-size:19px;color:var(--vi);letter-spacing:.04em}
+#tuto .step{float:right;font-size:12px;opacity:.6}
+#tuto p{margin:4px 0 10px;font-size:15px}
+#tuto .row{display:flex;gap:8px}
+#tuto .row button{font-size:16px;padding:5px 12px;min-height:38px}
+#tuto .row .q{background:#fff}
+@media (max-width:600px){#tuto{top:auto;bottom:310px}}
+</style>
+<div id="tuto" class="panel">
+  <span class="step" id="tStep"></span><div class="who">Madame Ronronne</div>
+  <p id="tTxt"></p>
+  <div class="row"><button class="btn" id="tNext">Passer</button><button class="btn q" id="tQuit">Quitter le tuto</button></div>
+</div>
+
+<style>
+#title,#end,#setup,#pick,#story,#quit{position:fixed;inset:0;display:grid;place-items:safe center;overflow-y:auto;padding:20px;z-index:5;background:radial-gradient(circle,rgba(255,250,240,.10) 1.5px,transparent 2px) 0 0/14px 14px,linear-gradient(165deg,#1d1440,#4a2470 50%,#a83c6e)}
+#end{display:none;background:rgba(21,16,31,.55)}
+#setup{display:none;z-index:6}
+#quit{display:none;z-index:7;background:rgba(21,16,31,.55)}
+#quit .box{max-width:440px;text-align:center;padding:20px;transform:rotate(-1deg)}
+#quit .go{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#story{display:none;z-index:7;background:none;place-items:end center;padding:0;pointer-events:none}
+#story::before,#story::after{content:"";position:fixed;left:0;right:0;height:11vh;background:#0b0816;z-index:-1}
+#story::before{top:0}#story::after{bottom:0}
+#story .sub{pointer-events:auto;margin:0 auto 12px;max-width:min(680px,94vw);padding:8px 14px 8px;transform:rotate(-.5deg)}
+#story h2{font-size:clamp(20px,4vw,26px);margin:0 0 2px;color:var(--pk);-webkit-text-stroke:1.5px var(--ink)}
+#story p{font-size:clamp(13px,2vw,15px);line-height:1.35;margin:0 0 6px}
+#story .who{font-family:Bangers,Impact,sans-serif;color:var(--vi);font-size:17px}
+#story .row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#story .row button{font-size:16px;padding:3px 12px;min-height:34px}
+#story .bar{height:6px;border-radius:3px;background:#e4dcf2;margin:0 0 8px;overflow:hidden}#story .bar i{display:block;height:100%;width:0;background:var(--pk)}
+#story .dots{font-size:13px;opacity:.6}
+#pick{display:none;z-index:4;background:rgba(21,16,31,.5)}
+#setup .box,#pick .box{max-width:640px;text-align:center;padding:20px 22px 18px;transform:rotate(-1deg)}
+#setup h1,#pick h2{font-size:clamp(34px,7vw,52px);line-height:1;margin:0 0 6px;color:var(--yl);-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink)}
+#setup .opt{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;text-align:left;padding:10px 12px;margin:8px 0;border:3px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;align-items:start}
+#setup .opt input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--pk);grid-row:span 2;cursor:pointer}
+#setup .opt b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:21px;letter-spacing:.03em}
+#setup .opt span{font-size:13px;line-height:1.3}
+#setup .opt.off{opacity:.5;cursor:default;background:#eee}
+#setup .go,#pick .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#pickL{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+#pickL .card{width:clamp(110px,26vw,150px);height:clamp(150px,34vw,200px)}
+#pick .box{max-width:880px}
+#pickL .card.perk{background:linear-gradient(160deg,#3a2560,#1e1430);color:#f5f0ff;border-style:dashed}
+#hand .card.aim{transform:translateY(-16px) rotate(-2deg);outline:4px dashed var(--yl);outline-offset:2px}
+#pickL .card.sel{transform:translateY(-10px) rotate(-2deg);outline:5px solid var(--pk);outline-offset:2px}
+#pickP{font-size:14px;margin:4px 0}
+#title .box,#end .box{max-width:600px;text-align:center;padding:22px 22px 18px;transform:rotate(-1deg)}
+#title .logo{width:96px;height:96px;margin:-62px auto 4px;display:block;transform:rotate(-6deg);filter:drop-shadow(4px 4px 0 #15101f)}
+#title h1,#end h1{font-size:clamp(46px,10vw,76px);line-height:.95;margin:0 0 8px;color:var(--pk);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+#title p,#end p{margin:8px 0}
+#title .ctl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;text-align:left;margin:12px auto;max-width:440px;font-size:14px}
+#title .ctl b{color:var(--vi)}
+#title .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#title .go .btn{font-size:22px;padding:8px 20px}
+#title .go #goTuto{background:var(--cy)}
+#title .go #goCoop{background:var(--gr)}
+#title .go #goDuel{background:var(--pk)}
+#modeInfo{font-size:14px;min-height:1.3em}
+#lan{font-size:13px;opacity:.75}
+</style>
+<div id="title"><div class="box panel">
+  %LOGO%
+  <h1>Chauves qui peut !</h1>
+  <p>La nuit tombe sur le château des chats. Les chauves passent le pont-levis pour piquer les perruques du donjon, puis se faufilent par trois chemins tortueux. Pose des tours chats sur les socles et des pièges sur les chemins.</p>
+  <div class="ctl">
+    <b>Bouger</b><span>ZQSD / WASD · joystick</span>
+    <b>Caméra</b><span>glisser la souris ou l'écran · ← →</span>
+    <b>Cartes</b><span>1 à 5 ou clic</span>
+    <b>Améliorer</b><span>E près d'une tour</span>
+    <b>Vendre</b><span>R près d'une tour</span>
+    <b>Vague</b><span>N · bouton</span>
+    <b>Sauter / courir</b><span>Espace / Maj</span>
+    <b>Musique / pause</b><span>M / P</span>
+  </div>
+  <p style="font-size:13px;opacity:.75"><b>Solo</b> et <b>Coop</b> (jusqu'à 4) : pas de game over, on recoud les perruques. <b>1 contre 1</b> : chacun son château, achète des chauves avec ton or pour les envoyer chez l'autre. Le premier sans perruques perd.</p>
+  <div class="go"><button class="btn" id="goStory" style="background:#fff">Histoire</button><button class="btn" id="goTuto">Tutoriel</button><button class="btn" id="goLoad" style="display:none;background:#7bd35a">Continuer</button><button class="btn" id="go">Solo</button><button class="btn" id="goCoop">Coop</button><button class="btn" id="goDuel">1 contre 1</button></div>
+  <p id="modeInfo"></p>
+  <p id="lan"></p>
+</div></div>
+<div id="setup"><div class="box panel">
+  <h1>Options de partie</h1><p id="setupMode" style="font-size:14px"></p>
+  <label class="opt"><input type="checkbox" id="oDeck"><b>Deck à construire</b><span>Tu commences avec seulement 3 cartes. Toutes les 3 vagues : 3 cartes et 2 améliorations sont proposées. Garde 2 cartes, ou 1 amélioration qui change un peu le jeu. Plus dur : chauves plus nombreux et plus solides à chaque vague, Grand Crâne toutes les 4 vagues.</span></label>
+  <label class="opt off"><input type="checkbox" disabled><b>Vagues automatiques</b><span>Bientôt</span></label>
+  <label class="opt" id="oHardL"><input type="checkbox" id="oHard"><b>Mode difficile</b><span>Les chauves gagnent 22 % de vie à chaque vague, arrivent 60 % plus nombreux et plus vite. Avions de chauves dès la vague 2, Grand Crâne toutes les 3 vagues. Seulement 10 perruques, et à zéro c'est perdu.</span></label>
+  <label class="opt off"><input type="checkbox" disabled><b>Chauves géants</b><span>Bientôt</span></label>
+  <div class="go"><button class="btn" id="setupBack" style="background:#fff">Retour</button><button class="btn" id="setupGo">Lancer la partie ▸</button></div>
+</div></div>
+<div id="pauseOv">PAUSE<span style="display:block;font:16px system-ui;-webkit-text-stroke:0;text-shadow:none;color:#fff;text-align:center">P ou clic pour reprendre</span></div>
+<div id="wiki"><div class="box panel"><h2>Wiki du château</h2><div id="wikiTabs"><button class="btn on" data-t="e">Chauves</button><button class="btn" data-t="t">Tours chats</button><button class="btn" data-t="c">Pièges et sorts</button><button class="btn" data-t="p">Améliorations</button><button class="btn" id="wikiX" style="margin-left:auto">Fermer ✕</button></div><div id="wikiL"></div></div></div>
+<div id="pick"><div class="box panel"><h2 id="pickT"></h2><p id="pickP"></p><div id="pickL"></div><div class="go"><button class="btn" id="pickOk">Valider</button></div></div></div>
+<div id="story"><div class="sub panel"><div class="bar"><i id="sBar"></i></div><h2 id="sTitle"></h2><p id="sTxt"></p>
+  <div class="row"><span class="who">Madame Ronronne raconte… <span class="dots" id="sDots"></span></span><span><button class="btn" id="sSkip" style="background:#fff">Passer ▸▸</button> <button class="btn" id="sNext">Suivant ▸</button></span></div></div></div>
+<div id="quit"><div class="box panel"><h2 class="ttl" style="font-size:34px;margin:0 0 6px">Retour au menu ?</h2><p id="quitP">La partie en cours sera perdue.</p>
+  <div class="go"><button class="btn" id="quitNo" style="background:#fff">Continuer</button><button class="btn" id="quitYes">Revenir au menu</button></div></div></div>
+<div id="end"><div class="box panel"><h1 id="endT"></h1><p id="endP"></p><button class="btn" id="endBtn">Retour au menu</button></div></div>
+
+<script src="vendor/three.min.js"></script>
