@@ -1,0 +1,20 @@
+Chauves qui peut - tower defense au chateau des chats
+=====================================================
+
+Lancer : JOUER.bat (Node.js requis : https://nodejs.org)
+Adresse sur ce PC : http://localhost:3006
+
+Modes (ecran d'accueil) :
+  - Solo : pas de game over, on recoud les perruques.
+  - Coop (jusqu'a 4, meme reseau) : or, tours, pieges et vagues communs ;
+    chacun a ses cartes et son energie. Le premier connecte est l'hote.
+  - 1 contre 1 (2 joueurs, meme reseau) : chacun son chateau. Pendant une
+    vague, achete des chauves avec ton or pour les envoyer chez l'autre
+    (chaque envoi augmente ton revenu par vague). Le premier a 0 perruque perd.
+  Les amis ouvrent l'adresse affichee ("Inviter : http://192.168.x.x:3006")
+  et choisissent le meme mode.
+
+L'energie ne se recharge que pendant les vagues.
+
+Si un ami n'arrive pas a se connecter : au premier lancement, Windows demande
+d'autoriser Node.js dans le pare-feu -> cocher "Reseaux prives" et accepter.

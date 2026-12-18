@@ -3,10 +3,5 @@
   "version": "0.3.0",
   "private": true,
   "description": "Tower defense au chateau des chats : solo, coop ou 1 contre 1 (Three.js)",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "playwright": "^1.66.0"
-  }
+  "scripts": { "start": "node server.js" }
 }
