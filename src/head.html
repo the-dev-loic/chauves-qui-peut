@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #toast.on{opacity:1}
 #prompt{position:absolute;left:50%;bottom:205px;transform:translateX(-50%);padding:6px 12px;display:none;pointer-events:auto;text-align:center;max-width:92vw;font-size:14px}
 #prompt kbd{display:inline-block;background:var(--yl);border:2px solid var(--ink);border-radius:6px;padding:0 6px;font:inherit}
-#upbtn,#sellbtn{display:none;margin-left:6px;padding:4px 10px;font-size:15px;min-height:36px}
+#upbtn,#sellbtn,#specbtn{display:none;margin-left:6px;padding:4px 10px;font-size:15px;min-height:36px}
 #sellbtn{background:#ffd0e0}
 #bottom{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 #energy{width:min(440px,80vw);height:18px;border-radius:9px;border:3px solid var(--ink);background:#fff;position:relative;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
@@ -147,8 +147,8 @@ body.phone #buyBtn{right:auto;left:calc(50% - 20px);transform:translateX(-50%);f
 body.phone #joy{left:12px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);width:104px;height:104px}
 body.phone #joy i{left:22px;top:22px;width:54px;height:54px}
 body.phone #prompt{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);left:auto;right:8px;transform:none;max-width:calc(100vw - 140px);font-size:13px;padding:5px 8px}
-body.phone #prompt.nb #upbtn,body.phone #prompt.nb #sellbtn{display:none}
-body.phone #prompt #upbtn,body.phone #prompt #sellbtn{font-size:14px;min-height:34px;padding:2px 8px;margin:4px 3px 0}
+body.phone #prompt.nb #upbtn,body.phone #prompt.nb #sellbtn,body.phone #prompt.nb #specbtn{display:none}
+body.phone #prompt #upbtn,body.phone #prompt #sellbtn,body.phone #prompt #specbtn{font-size:14px;min-height:34px;padding:2px 8px;margin:4px 3px 0}
 body.phone #sends{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);width:140px;right:8px}
 body.phone #tuto{left:8px;right:auto;top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 290px);width:min(300px,calc(100vw - 80px));padding:8px 10px;transform:none}
 body.phone #tuto::before{display:none}
@@ -171,7 +171,8 @@ body.phone #pauseOv{font-size:54px}
  body.phone #wikiBtn{top:calc(max(6px,env(safe-area-inset-top)) + 224px)}
  body.phone #musBtn{top:calc(max(6px,env(safe-area-inset-top)) + 268px)}
 }
-@media (pointer:coarse){#joy{display:block}.kb{display:none}#upbtn,#sellbtn{display:inline-block}}
+@media (pointer:coarse){#joy{display:block}.kb{display:none}#upbtn,#sellbtn,#specbtn{display:inline-block}}
+#specbtn{background:#c9f0ff}
 @media (max-width:600px){#mini{width:80px;height:128px}#tutoBtn{top:calc(max(10px,env(safe-area-inset-top)) + 140px)}#menuBtn{top:calc(max(10px,env(safe-area-inset-top)) + 188px)}#wikiBtn{top:calc(max(10px,env(safe-area-inset-top)) + 236px)}#musBtn{top:calc(max(10px,env(safe-area-inset-top)) + 284px)}#pauseBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#speedBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#stats{font-size:13px}#prompt{bottom:190px}#sends{bottom:250px;width:150px}#sends button{font-size:13px}}
 </style>
 <div id="hud">
@@ -192,7 +193,7 @@ body.phone #pauseOv{font-size:54px}
   <button id="moreBtn" class="btn" aria-label="Plus d'options">Options</button>
   <button id="speedBtn" class="btn" title="Vitesse du jeu (V)">×1</button>
   <div id="toast" class="panel"></div>
-  <div id="prompt" class="panel"><span id="promptTxt"></span><button id="upbtn" class="btn">Améliorer</button><button id="sellbtn" class="btn">Vendre</button></div>
+  <div id="prompt" class="panel"><span id="promptTxt"></span><button id="upbtn" class="btn">Améliorer</button><button id="sellbtn" class="btn">Vendre</button><button id="specbtn" class="btn">Ciel / Sol</button></div>
   <div id="joy"><i></i></div>
   <div id="sends"></div>
   <div id="bottom">

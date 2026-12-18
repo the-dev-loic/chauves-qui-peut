@@ -27,6 +27,7 @@ function doAct(a,k,p,id){
   else if(a==='up'){const t=towers.find(t=>t.id===id);if(t)upgrade(t)}
   else if(a==='perk'){if(PERKS[k]&&!has(k)){S.perks.push(k);if(k==='remparts')S.lives+=6;towers.forEach(perkTower);sendTowers();announce(`Amélioration : ${PERKS[k].name} !`)}}
   else if(a==='sell'){const t=towers.find(t=>t.id===id);if(t)sell(t,1)}
+  else if(a==='spec'){const t=towers.find(t=>t.id===id);if(t)specialize(t)}
 }
 function act(a,k,p){if(host())doAct(a,k,p);else send({t:'act',to:'host',a,k,p})}
 /* ---------- Visée à la souris : touche 1-6 (ou clic sur la carte) puis clic sur le terrain ---------- */
@@ -91,10 +92,10 @@ function startWave(){
   // une vague sur trois, tout le monde prend le même chemin
   const one=S.wave%3===0?(S.wave>=3&&Math.random()<.25?SIDE_B:Math.random()*3|0):-1;
   // chaque type rejoint les vagues à partir d'un certain numéro, avec un poids
-  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5]].filter(p=>S.wave>=p[1]);
+  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8]].filter(p=>S.wave>=p[1]);
   const tot=POOL.reduce((a,p)=>a+p[2],0);
   for(let i=0;i<n;i++){let r=Math.random()*tot,k='classique';for(const p of POOL){r-=p[2];if(r<=0){k=p[0];break}}
-    const b=one>=0?one:pickBranch();spawnQueue.push({k,b});if(k==='bebe')spawnQueue.push({k,b},{k,b})}
+    const b=one>=0?one:pickBranch();spawnQueue.push({k,b});if(k==='bebe'||k==='chauvesouris')spawnQueue.push({k,b},{k,b})}
   // avions : vague 6 puis toutes les 3 vagues ; en mode difficile dès la vague 2, une vague sur deux, de plus en plus nombreux
   const planes=OPT.hard?(S.wave>=2&&S.wave%2===0?1+Math.floor(S.wave/4):0):(S.wave>=6&&S.wave%3===0?1+Math.floor(S.wave/9):0);
   for(let i=0;i<planes;i++)spawnQueue.splice(Math.floor(spawnQueue.length*(i+1)/(planes+1)),0,{k:'avion',b:0});
@@ -160,22 +161,22 @@ const inRange=t=>enemies.filter(e=>canHit(t,e)&&Math.hypot(e.g.position.x-t.x,e.
 const ballGeo=sph(.2,10,8),yarnGeo=sph(.32,10,8);
 const PASSIVE=new Set(['bank','buff','scare','tempo','scope','mentor','guard','study']);
 /* ---------- Affinités : chaque chat aime sa famille et ses copains, déteste ses rivaux ---------- */
-const FAM={magie:'sorcier chaudron follet citrouille fantome',armes:'archer sniper mitrailleur canon fusee catapulte',ombre:'ninja vampire bourreau squelette corbeaux',
+const FAM={ciel:'reacteur montgolfichat',magie:'sorcier chaudron follet citrouille fantome',armes:'archer sniper mitrailleur canon fusee catapulte',ombre:'ninja vampire bourreau squelette corbeaux',
   pierre:'givre gargouille orgue souffleur',salon:'griffe siamois',soutien:'banque chef epouvantail metronome vigie mentor gardien erudit'};
-const FAMN={magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
+const FAMN={ciel:'Ciel',magie:'Magie',armes:'Armes',ombre:'Ombre',pierre:'Pierre et givre',salon:'Chats de salon',soutien:'Soutien'};
 const FAMOF={};for(const f in FAM)for(const k of FAM[f].split(' '))FAMOF[k]=f;
 // une couleur de carte par famille
-const FAMCOL={magie:'#8f8cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#c49be0',soutien:'#ffd23f'};
+const FAMCOL={ciel:'#7ff0c0',magie:'#8f8cff',armes:'#ff7a5c',ombre:'#8f8aa8',pierre:'#7fd8f0',salon:'#c49be0',soutien:'#ffd23f'};
 // noms à jeux de mots
 const PUN={catapulte:'Chatapulte',gargouille:'Gargouchat',fantome:'Fantômiaou',sorcier:'Abracadachat',chaudron:'Chatudron empoisonné',archer:'Archat',ninja:'Ninjamiaou',
   vampire:'Chatcula',orgue:'Orgue miaoulant',givre:'Chat-glaçon',citrouille:'Citrouminou',chef:'Chef d\'orchatstre',souffleur:'Souffle-matou',corbeaux:'Nid de corbeaux du Minou',
   fusee:'Chatpollo',squelette:'Squelechat',epouvantail:'Épouvanchat',bourreau:'Bourreminou',sniper:'Tireur de félite',mitrailleur:'Miaoutrailleuse',follet:'Feu félin',
-  metronome:'Métrominou',vigie:'Vigiminet',mentor:'Vieux matou mentor',gardien:'Gardichat',erudit:'Érudichat',banque:'Banque à croquettes',canon:'Canon à croquettes'};
+  metronome:'Métrominou',reacteur:'Chat-réacteur',montgolfichat:'Montgolfichat',vigie:'Vigiminet',mentor:'Vieux matou mentor',gardien:'Gardichat',erudit:'Érudichat',banque:'Banque à croquettes',canon:'Canon à croquettes'};
 for(const k in PUN){if(TOWERS[k])TOWERS[k].name=PUN[k];if(CARDS[k])CARDS[k].name=PUN[k]}
 for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
 const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
-const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie']];
+const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie'],['reacteur','montgolfichat'],['corbeaux','reacteur']];
 const HATE=[['corbeaux','epouvantail','l\'épouvantail lui fait peur'],['follet','souffleur','le souffleur l\'éteint'],['siamois','mitrailleur','trop de bruit'],['vampire','citrouille','l\'odeur de citrouille'],['chef','mitrailleur','ça casse le rythme']];
 const AFF_R=5;
 const isDuo=(a,b)=>DUO.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
@@ -196,11 +197,25 @@ function aura(t){const A={dmg:0,rate:0,range:0,xp:0};
     if(o.fx==='buff')A.dmg=Math.max(A.dmg,(has('symphonie')?.5:.3)*pw);else if(o.fx==='tempo')A.rate=Math.max(A.rate,.25*pw);
     else if(o.fx==='scope')A.range=Math.max(A.range,.25*pw);else if(o.fx==='study')A.xp=Math.max(A.xp,.6*pw)}
   return A}
+/* ---------- Spécialisation ciel / sol (touche T ou bouton) ---------- */
+const SPEC_COST=60,SPECN={air:'Ciel',ground:'Sol'};
+const NOAIR=new Set(['gargouille','fantome','orgue','souffleur','follet','catapulte','canon','citrouille','squelette']);
+const specOpts=t=>PASSIVE.has(t.fx)||TOWERS[t.type].only?[]:[0,...(NOAIR.has(t.type)?[]:['air']),'ground'];
+function setSpec(t,sp){t.spec=sp||0;if(t.specG){t.g.remove(t.specG);t.specG=null}if(!t.spec)return;
+  const g=new THREE.Group();t.specG=g;t.g.add(g);
+  if(t.spec==='air')for(const s of[-1,1]){const w=toon(G(THREE.ConeGeometry,.4,1.3,3),0xf5f0ff,.03);w.rotation.z=s*1.2;g.add(at(w,s*.6,t.catY+.7,-.3))}
+  else{const r=toon(G(THREE.TorusGeometry,1.25,.12,6,20),0x8a5a32,.03);r.rotation.x=Math.PI/2;r.position.y=.3;g.add(r)}}
+function specialize(t){const o=specOpts(t);if(!o.length){toast('Cette tour ne peut pas se spécialiser.');return}
+  if(!host()){send({t:'act',to:'host',a:'spec',id:t.id});return}
+  if(S.gold<SPEC_COST){toast(`Il faut ${SPEC_COST} or pour changer de spécialisation.`);return}
+  S.gold-=SPEC_COST;const nx=o[(o.indexOf(t.spec||0)+1)%o.length];setSpec(t,nx);burst(t.x,2.5,t.z,nx==='air'?C.cy:0x8a5a32,12);
+  announce(`${TOWERS[t.type].name} : ${nx==='air'?'spécialisée Ciel (ne vise que ce qui vole, +50 % de dégâts)':nx==='ground'?'spécialisée Sol (ne vise que le sol, +35 % de dégâts)':'plus de spécialisation'}.`);sendTowers();save()}
 const guarded=t=>towers.some(o=>o.fx==='guard'&&Math.hypot(o.x-t.x,o.z-t.z)<=o.range*power(o));
 const UPV=new THREE.Vector3(0,1,0);
 function shotHit(s){
   const e=s.e,p=s.m.position;
   if(s.splash){ringFx(p.x,p.z,s.splash,s.col||C.or);burst(p.x,p.y,p.z,s.col||C.or,8);for(const o of enemies)if(Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<=s.splash)hit(o,s.dmg)}
+  else if(s.airSplash){ringFx(p.x,p.z,s.airSplash,C.or);burst(p.x,p.y,p.z,C.or,10);for(const o of enemies)if(o.fly&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<=s.airSplash)hit(o,s.dmg)}
   else hit(e,s.dmg*(s.airMul&&e.fly?s.airMul:1));
   if(s.sticky)e.sticky=1.5;
   if(s.poison){for(const o of has('contagion')?enemies.filter(o=>Math.hypot(o.g.position.x-e.g.position.x,o.g.position.z-e.g.position.z)<2.4):[e]){o.poison=4;o.pdmg=s.poison}}
@@ -224,6 +239,8 @@ function towerFire2(t,best,l){
   else if(fx==='frost')shoot(t,best,G(THREE.OctahedronGeometry,.2),0xdff6ff,{frost:1});
   else if(fx==='knock'){ringFx(t.x,t.z,t.range,T.col);for(const e of l)if(!e.fly){hit(e,t.dmg);if(!BIG.has(e.kind))e.d=Math.max(0,e.d-(2.6+t.lv*.4)*(has('tornade')?2:1));poof(e.g.position.x,e.g.position.z)}}
   else if(fx==='crow'){const air=l.find(e=>e.fly)||best;shoot(t,air,sph(.14,8,6),0x1d1d28,{airMul:3})}
+  else if(fx==='jet'){shoot(t,best,sph(.12,8,6),0x5ab0ff,{})}
+  else if(fx==='flak'){shoot(t,best,sph(.2,8,6),0xff9a3d,{airSplash:T.splash+(t.lv-1)*.3})}
   else if(fx==='rocket'){const air=l.find(e=>e.fly)||best;shoot(t,air,G(THREE.ConeGeometry,.12,.45,8),0xe84a4a,{splash:T.splash+(t.lv-1)*.3})}
   else if(fx==='pierce'){const dx=bp.x-t.x,dz=bp.z-t.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,R=t.range+3;
     beam(from,new THREE.Vector3(t.x+ux*R,1.2,t.z+uz*R));
@@ -312,13 +329,14 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyN')askWave();
   if(e.code==='KeyE'&&near)upgrade(near);
   if(e.code==='KeyR'&&near)sell(near);
+  if(e.code==='KeyT'&&near)specialize(near);
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 // fenêtre quittée (Alt+Tab…) : on relâche tout, sinon le chat continue d'avancer tout seul
 const releaseAll=()=>{for(const k in keys)keys[k]=false;drag=null};
 addEventListener('blur',()=>releaseAll());document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
 $('upbtn').addEventListener('click',()=>near&&upgrade(near));
-$('sellbtn').addEventListener('click',()=>near&&sell(near));
+$('sellbtn').addEventListener('click',()=>near&&sell(near));$('specbtn').addEventListener('click',()=>near&&specialize(near));
 let drag=null;
 // téléphone, carte visée : le doigt déplace l'aperçu au lieu de tourner la caméra
 function aimFinger(e){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const m=cursorGround();if(m){aimG.x=m.x;aimG.z=m.z}}
@@ -376,7 +394,7 @@ function drawMini(){
 }
 
 /* ---------- Sauvegarde légère ---------- */
-function save(){S.towers=towers.map(t=>({id:t.id,t:t.type,p:padRef(t.pad),lv:t.lv,rk:t.rank,xp:t.xp,mut:t.mut||0}));if(!waveActive)persist()}
+function save(){S.towers=towers.map(t=>({id:t.id,t:t.type,p:padRef(t.pad),lv:t.lv,rk:t.rank,xp:t.xp,mut:t.mut||0,sp:t.spec||0}));if(!waveActive)persist()}
 /* ---------- Sauvegarde solo : enregistrée entre les vagues, « Continuer » sur l'écran titre ---------- */
 const SAVE_KEY='cqp-save';
 function persist(){
@@ -389,7 +407,7 @@ function loadSave(){
   const d=readSave();if(!d)return false;
   OPT.deck=!!d.OPT.deck;OPT.hard=!!d.OPT.hard;NET.mode='solo';
   S=d.S;S.perks=S.perks||[];hand.splice(0,hand.length,...(d.hand||[]));draw=d.draw||[];discard=d.discard||[];energy=d.energy??6;
-  for(const o of S.towers||[]){const pd=padFrom(o.p);if(pd&&!pd.used){const t=placeTower(o.t,pd,o.lv,o.id);restoreXp(t,o.rk,o.xp,o.mut);if(o.id>tid)tid=o.id}}
+  for(const o of S.towers||[]){const pd=padFrom(o.p);if(pd&&!pd.used){const t=placeTower(o.t,pd,o.lv,o.id);restoreXp(t,o.rk,o.xp,o.mut);if(o.sp)setSpec(t,o.sp);if(o.id>tid)tid=o.id}}
   return true;
 }
 window.claude?.hot?.snapshot?.(()=>({S,started:running&&NET.mode==='solo'}));
