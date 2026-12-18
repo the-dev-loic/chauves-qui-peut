@@ -723,7 +723,7 @@ const TRAPS={
   toile:{name:'Toile d\'araignée',r:1.7,charges:6,life:60},
   potion:{name:'Mare de potion',r:2.1,slow:.4,life:40}
 };
-const KINDS=['classique','lunettes','moine','boss','motard','bebe','papy','culturiste','pdg','ninja','avion','mineur','furtif','gorgone','proviseur','demolisseur','astronome','jetpack','zeppelin','chauvesouris'];
+const KINDS=['classique','lunettes','moine','boss','motard','bebe','papy','culturiste','pdg','ninja','avion','mineur','furtif','gorgone','proviseur','demolisseur','astronome','jetpack','zeppelin','chauvesouris','chauvermoi','sphynx'];
 const BIG=new Set(['boss','proviseur','demolisseur','astronome']);
 const AIR=new Set(['griffe','siamois']);// seules ces tours touchent ce qui vole
 // furtif : visible seulement de près ; mineur : intouchable sous terre
@@ -751,7 +751,9 @@ const ENEMIES={
   astronome:{hp:800,speed:1.9,gold:45,shirt:0x2d3a7a,size:1.55,boss2:'meteor'},
   jetpack:{hp:60,speed:5,gold:9,shirt:0x4a90d9,size:.9,fly:1,flyH:4.5},
   zeppelin:{hp:520,speed:1.5,gold:40,shirt:0x9a7ad0,size:1.2,fly:1,flyH:7,drop:5},
-  chauvesouris:{hp:40,speed:4.3,gold:6,shirt:0x3a2a4a,size:.85,fly:1,flyH:3.4}
+  chauvesouris:{hp:40,speed:4.3,gold:6,shirt:0x3a2a4a,size:.85,fly:1,flyH:3.4},
+  chauvermoi:{hp:110,speed:2.7,gold:13,shirt:0xe8e4f0,size:1,sos:.4},
+  sphynx:{hp:65,speed:4.4,gold:12,shirt:0x2a2438,size:.85,purr:2.5}
 };
 const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (rapide)',moine:'le moine (costaud)',boss:'le Grand Crâne Lisse',motard:'le motard (rapide et costaud)',
   bebe:'le bébé chauve : minuscule et très rapide',papy:'papy chauve : lent, mais il se soigne tout seul',culturiste:'le culturiste : ses muscles encaissent 40 % des coups',
@@ -765,6 +767,8 @@ const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (ra
   jetpack:'le chauve à jetpack : il vole vite, droit vers le donjon',
   zeppelin:'le zeppelin chauve : lent et costaud, abattu il lâche 5 chauves sur le chemin',
   chauvesouris:'la chauve-souris (un vrai chauve, avec des ailes) : arrive en nuée de 3',
+  chauvermoi:'le Chauver-moi : drapeau blanc, larmes de crocodile. À mi-vie il hurle « Chauvez-moi ! » et soigne tous les chauves autour de lui',
+  sphynx:'le sphynx traître : un chat sans poils passé chez les chauves. En passant, il fait un câlin aux chats, qui ronronnent au lieu de tirer',
   avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours anti-avion l\'atteignent'};
 const CARDS={
   griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. Anti-avion.'},
@@ -1305,6 +1309,13 @@ function makeBaldie(kind,o){
   if(kind==='astronome'){const ht=toon(G(THREE.ConeGeometry,.36,1,10),0x2d3a7a,.03);at(ht,0,.75,0);head.add(ht);for(let i=0;i<3;i++)head.add(at(flat(sph(.05,6,4),C.yl),Math.sin(i*2.1)*.22,.55+i*.15,Math.cos(i*2.1)*.22))}
   if(kind==='gorgone'){for(let i=0;i<8;i++){const a=i/8*Math.PI*2,sn=toon(cap(.05,.3),0x3d8a5a,.02);at(sn,Math.sin(a)*.34,.3,Math.cos(a)*.34);sn.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);head.add(sn)}
     for(const s of[-1,1])head.add(at(flat(sph(.07,8,6),0x7dffb0),s*.15,.04,.42))}
+  if(kind==='chauvermoi'){const fl=new THREE.Group();fl.add(toon(cyl(.035,.035,1.8,6),0x5a3218,.02));const fm=new THREE.Mesh(G(THREE.PlaneGeometry,.8,.5),new THREE.MeshToonMaterial({color:0xffffff,gradientMap,side:THREE.DoubleSide}));at(fm,.4,.65,0);fl.add(fm);at(fl,.6,1.2,.1);g.add(fl);
+    for(const s of[-1,1])head.add(at(flat(sph(.06,8,6),0x7ad7ff),s*.15,-.08,.42));const pa=flat(box(.32,.1,.02),0xf2d6b0);pa.rotation.z=.6;at(pa,.18,.3,.33);head.add(pa);const pb=pa.clone();pb.rotation.z=-.6;head.add(pb)}
+  if(kind==='sphynx'){skin.color.set(0xe8b8b0);for(const s of[-1,1]){const er=new THREE.Mesh(G(THREE.ConeGeometry,.2,.45,8),skin);at(er,s*.3,.42,0);er.rotation.z=-s*.25;head.add(er);const ei=flat(G(THREE.ConeGeometry,.1,.24,6),C.pk);at(ei,s*.3,.4,.07);ei.rotation.z=-s*.25;head.add(ei);
+      const ey=flat(sph(.11,10,8),C.yl);ey.scale.set(.8,1.1,.5);head.add(at(ey,s*.16,.06,.38));const pu=flat(sph(.045,8,6),C.ink);pu.scale.set(.45,1.5,1);head.add(at(pu,s*.16,.05,.44));
+      for(const w of[-1,1]){const wh=flat(box(.35,.012,.012),0xffffff);wh.rotation.z=w*.15;at(wh,s*.32,-.12+w*.03,.38);head.add(wh)}}
+    for(let i=0;i<3;i++)head.add(at(flat(box(.22-i*.04,.015,.02),0xc08a84),0,.3+i*.06,.33-i*.03));
+    const tl=new THREE.Mesh(cap(.06,.8),skin);at(tl,0,.6,-.5);tl.rotation.x=-.8;g.add(tl);g.add(at(flat(sph(.1,8,6),0xffd23f),0,1.15,.38))}
   if(kind==='motard'){const gl=flat(box(.55,.12,.06),C.ink);at(gl,0,.05,.43);head.add(gl);const bd=toon(G(THREE.ConeGeometry,.14,.3,8),0x3a2a1a,.02);bd.rotation.x=Math.PI;at(bd,0,-.36,.34);head.add(bd)}
   const hair=new THREE.Group();hair.visible=false;head.add(hair);
   for(let i=0;i<10;i++){const r=i/10*Math.PI*2;const h=toon(G(THREE.ConeGeometry,.09,.35,8),0x6b3e1c,.02);at(h,Math.sin(r)*.25,.38,Math.cos(r)*.25);h.rotation.set(Math.cos(r)*.6,0,-Math.sin(r)*.6);hair.add(h)}
@@ -1420,7 +1431,7 @@ function startWave(){
   // une vague sur trois, tout le monde prend le même chemin
   const one=S.wave%3===0?(S.wave>=3&&Math.random()<.25?SIDE_B:Math.random()*3|0):-1;
   // chaque type rejoint les vagues à partir d'un certain numéro, avec un poids
-  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8]].filter(p=>S.wave>=p[1]);
+  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8],['chauvermoi',5,2],['sphynx',4,2.5]].filter(p=>S.wave>=p[1]);
   const tot=POOL.reduce((a,p)=>a+p[2],0);
   for(let i=0;i<n;i++){let r=Math.random()*tot,k='classique';for(const p of POOL){r-=p[2];if(r<=0){k=p[0];break}}
     const b=one>=0?one:pickBranch();spawnQueue.push({k,b});if(k==='bebe'||k==='chauvesouris')spawnQueue.push({k,b},{k,b})}
@@ -1860,6 +1871,10 @@ function moveEnemy(e,dt){
   if(E.boss2&&host()&&e.d>BRIDGE_D-4){e.bT=(e.bT??3)-dt;if(e.bT<=0)bossPower(e,E.boss2,p)}
   // gorgone : son regard change les tours proches en pierre
   if(E.freeze&&host()&&e.d>BRIDGE_D-4){e.freezeT-=dt;if(e.freezeT<=0){e.freezeT=5;let n=0;for(const t of towers)if(Math.hypot(t.x-p.x,t.z-p.z)<6.5){petrify(t,2.5);n++}if(n){ringFx(p.x,p.z,6.5,0x7dffb0);burst(p.x,2,p.z,0x7dffb0,10)}}}
+  // Chauver-moi : à mi-vie, il appelle au secours et soigne les chauves autour de lui (une fois)
+  if(E.sos&&host()&&!e.sosd&&e.hp>0&&e.hp<e.max*.5){e.sosd=1;for(const o of enemies)if(!o.fly&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<8)o.hp=Math.min(o.max,o.hp+o.max*E.sos);ringFx(p.x,p.z,8,0xffffff);burst(p.x,2,p.z,0x7ad7ff,14);floatTxt('CHAUVEZ-MOI !',p.x,p.z)}
+  // sphynx traître : câlin aux chats qu'il frôle, ils ronronnent au lieu de tirer (une fois par tour)
+  if(E.purr&&host()){for(const t of towers)if(!(t.purr>0)&&Math.hypot(t.x-p.x,t.z-p.z)<3.2&&!(e.hug||(e.hug=new Set())).has(t)){e.hug.add(t);t.purr=E.purr;burst(t.x,2.5,t.z,C.pk,10);floatTxt('Ronron traître !',t.x,t.z)}}
   e.d=nd;e.rem=P.len-e.d;
   const q=pathAt(P,e.d);
   p.x=q.x+q.dz*e.lat;p.z=q.z-q.dx*e.lat;
@@ -1971,6 +1986,7 @@ function loop(now){
     for(const t of towers){
       if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;const bg=Math.round(t.bankG*power(t));S.gold+=bg;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${bg} or`,t.x,t.z)}}
       if(t.frozen>0){t.frozen-=dt;if(t.frozen<=0){t.g.remove(t.stone);poof(t.x,t.z)}}
+      else if(t.purr>0){t.purr-=dt;t.cat.rotation.z=t.purr>0?Math.sin(now*.02)*.12:0;if(Math.random()<dt*3)burst(t.x,2.6,t.z,C.pk,1)}
       else{t.cd-=dt;if(t.cd<=0){const b0=t.dmg,r0=t.range,A=aura(t),F=affinity(t.type,t.x,t.z,t);t.dmg*=(1+A.dmg)*(1+F.m)*(t.spec==='air'?1.5:t.spec==='ground'?1.35:1);t.range*=1+A.range;curT=t;const fired=towerFire(t);curT=null;if(fired)t.cd=t.rate/(1+A.rate);t.dmg=b0;t.range=r0}}
       if(t.prop&&t.fx==='wisp')t.prop.children.forEach((w,i)=>{w.position.y=.6+i*.25+Math.sin(now*.004+i*2)*.2});
       if(t.prop&&(t.fx==='buff'||t.fx==='knock'||t.fx==='stun')&&t.anim>0)t.prop.rotation.z=Math.sin(t.anim*30)*.25;
@@ -2150,7 +2166,7 @@ function cycleSpeed(){
 $('speedBtn').addEventListener('click',cycleSpeed);
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&running&&!e.repeat)cycleSpeed()});
 /* ---------- Wiki : tout est lu dans les données du jeu ---------- */
-const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s',drop:e=>`Abattu, il lâche ${e.drop} chauves sur le chemin`,boss2:e=>({down:'Mini-boss : toutes les 6 s, fait perdre 1 niveau à 2 tours proches',wreck:'Mini-boss : toutes les 10 s, détruit la tour la plus proche',meteor:'Mini-boss : toutes les 7 s, une météorite assomme les tours d\'une zone 4 s'})[e.boss2]+'. Le chat gardien protège de ce pouvoir.'};
+const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s',drop:e=>`Abattu, il lâche ${e.drop} chauves sur le chemin`,sos:e=>`Une fois à mi-vie : soigne de ${e.sos*100} % les chauves à moins de 8 m (lui compris)`,purr:e=>`Câlin traître : chaque chat qu'il frôle arrête de tirer ${String(e.purr).replace('.',',')} s`,boss2:e=>({down:'Mini-boss : toutes les 6 s, fait perdre 1 niveau à 2 tours proches',wreck:'Mini-boss : toutes les 10 s, détruit la tour la plus proche',meteor:'Mini-boss : toutes les 7 s, une météorite assomme les tours d\'une zone 4 s'})[e.boss2]+'. Le chat gardien protège de ce pouvoir.'};
 const FXD={chain:'Éclair en chaîne',poison:'Poison',arrow:'Flèche',multi:'3 cibles',vamp:'Gagne de l\'or',stun:'Fige',cannon:'Explosion',frost:'Glace',pumpkin:'Explosion + feu',bank:'Or en continu',buff:'Renforce les tours',knock:'Repousse',crow:'Anti-avion',rocket:'Fusée explosive',pierce:'Traverse une file',scare:'Ralentit (aura)',exec:'Achève',snipe:'Tir d\'élite',gatling:'Rafale',wisp:'Brûle (aura)',tempo:'Soutien : cadence',scope:'Soutien : portée',mentor:'Soutien des soutiens',guard:'Protège des mini-boss',study:'Soutien : XP',jet:'Anti-aérien rapide',flak:'Explosions en l\'air'};
 let wikiTS=1,wikiTab='e';
 function wikiRender(){

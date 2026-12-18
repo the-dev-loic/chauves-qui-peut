@@ -92,7 +92,7 @@ function startWave(){
   // une vague sur trois, tout le monde prend le même chemin
   const one=S.wave%3===0?(S.wave>=3&&Math.random()<.25?SIDE_B:Math.random()*3|0):-1;
   // chaque type rejoint les vagues à partir d'un certain numéro, avec un poids
-  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8]].filter(p=>S.wave>=p[1]);
+  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8],['chauvermoi',5,2],['sphynx',4,2.5]].filter(p=>S.wave>=p[1]);
   const tot=POOL.reduce((a,p)=>a+p[2],0);
   for(let i=0;i<n;i++){let r=Math.random()*tot,k='classique';for(const p of POOL){r-=p[2];if(r<=0){k=p[0];break}}
     const b=one>=0?one:pickBranch();spawnQueue.push({k,b});if(k==='bebe'||k==='chauvesouris')spawnQueue.push({k,b},{k,b})}
