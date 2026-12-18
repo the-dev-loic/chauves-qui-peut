@@ -1095,6 +1095,10 @@ function genericTower(g,T,type){
   }
   return{catY:2.66,acc:T2ACC[type]||['collar'],col:T2CAT[type],eye:T.air?C.cy:C.yl,P};
 }
+function dressCat(type,cat){
+  if(type==='gargouille')for(const s of[-1,1]){const w=toon(new THREE.ConeGeometry(.45,1.2,3),0x5e5578,.03);w.rotation.z=s*1.1;at(w,s*.65,1.2,-.25);cat.add(w)}
+  if(type==='fantome')cat.traverse(o=>{if(o.isMesh){if(o.material.isShaderMaterial||o===cat.children[0])o.visible=false;else if(o.material.isMeshToonMaterial)o.material=ghostCatMat}});
+  return cat}
 function placeTower(type,pad,lv=1,id){
   const T=TOWERS[type],g=new THREE.Group();
   id=id??++tid;
@@ -1123,16 +1127,14 @@ function placeTower(type,pad,lv=1,id){
     catY=1.2;acc=['veil'];
   }
   else{var gx=genericTower(g,T,type);catY=gx.catY;acc=gx.acc;eye=gx.eye;if(gx.col!==undefined)col=gx.col}
-  const cat=makeCat(col,acc,eye);
-  if(type==='gargouille')for(const s of[-1,1]){const w=toon(new THREE.ConeGeometry(.45,1.2,3),0x5e5578,.03);w.rotation.z=s*1.1;at(w,s*.65,1.2,-.25);cat.add(w)}
-  if(type==='fantome')cat.traverse(o=>{if(o.isMesh){if(o.material.isShaderMaterial||o===cat.children[0])o.visible=false;else if(o.material.isMeshToonMaterial)o.material=ghostCatMat}});
+  const cat=dressCat(type,makeCat(col,acc,eye));
   cat.scale.setScalar(.72);at(cat,0,catY,type==='catapulte'?.55:0);g.add(cat);
   const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:type==='fantome'?C.cy:C.wh,transparent:true,opacity:.35,depthWrite:false}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.27;ring.scale.setScalar(T.range);g.add(ring);
   const lvl=new THREE.Group();g.add(lvl);
   at(g,pad.x,0,pad.z);scene.add(g);pad.used=true;pad.g.visible=false;
   const t={id,type,pad,x:pad.x,z:pad.z,lv:1,cd:0,g,cat,catY,arm,ring,lvl,range:T.range,dmg:T.dmg,rate:T.rate,slowF:T.slow||1,anim:0,fx:T.fx,prop:gx?gx.P:null};
-  t.rank=1;t.xp=0;t.mut=0;
+  t.rank=1;t.xp=0;t.mut=0;t.cb={col,acc,eye};
   if(T.fx==='bank'){t.bankI=10;t.bankG=8;t.bankC=10}
   if(pad.bonus){t.dmg*=1.4;t.range+=2;t.rate*=.8;ring.scale.setScalar(t.range);ring.material.color.set(0xc08cff);
     const b=bonusFx.find(b=>b.cr.parent===pad.g);if(b){const halo=b.halo.clone();halo.position.y=.3;g.add(halo)}}
@@ -1150,7 +1152,7 @@ function sell(t,remote){
 const TIERN=['','Renforcé','Fortifié','Légendaire'];
 function tierVis(t){
   const tier=t.lv>=10?3:t.lv>=7?2:t.lv>=4?1:0;if((t.tier||0)===tier)return 0;const up=tier>(t.tier||0);t.tier=tier;
-  if(t.tierG){t.g.remove(t.tierG);t.tierG=null;t.crown=null}if(!tier)return 0;
+  if(t.tierG){t.g.remove(t.tierG);t.tierG=null;t.crown=null}gothCat(t,tier);if(!tier)return 0;
   const T=TOWERS[t.type],G2=new THREE.Group(),c=T.col,top=T.top+.2;t.tierG=G2;t.g.add(G2);
   // palier 1 : grand socle de pierre et 4 fanions aux couleurs de la tour
   G2.add(at(toon(cyl(1.55,1.7,.18,12),C.stoneD,.05),0,.09,0));
@@ -1164,6 +1166,16 @@ function tierVis(t){
     cr.add(at(flat(G(THREE.OctahedronGeometry,.26),0xffffff),0,.15,0));at(cr,0,top+1.4,0);G2.add(cr);t.crown=cr;
     const h=new THREE.Mesh(G(THREE.RingGeometry,1.7,2.05,32),new THREE.MeshBasicMaterial({color:0xc08cff,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}));h.rotation.x=-Math.PI/2;h.position.y=.22;G2.add(h)}
   return up?tier:0}
+// le chat devient de plus en plus gothique à chaque palier
+const HATS=new Set(['hat','crown','tophat','gcrown']);
+function gothCat(t,tier){
+  if(!t.cb)return;const{col,acc,eye}=t.cb,dark=new THREE.Color(col).lerp(new THREE.Color(0x1a1424),[0,.35,.6,.8][tier]).getHex();
+  let a=acc.slice();
+  if(tier>=1)a.push('gcape');
+  if(tier>=2){a=a.filter(x=>!HATS.has(x)&&x!=='cape');a.push('tophat','skull')}
+  if(tier>=3){a=a.filter(x=>x!=='tophat');a.push('gcrown','lantern','fangs')}
+  const o=t.cat,n=dressCat(t.type,makeCat(dark,[...new Set(a)],tier>=2?C.red:eye));
+  n.scale.copy(o.scale);n.position.copy(o.position);n.rotation.copy(o.rotation);t.g.remove(o);t.g.add(n);t.cat=n}
 function relevel(t,lv){const{id,type,pad,rank,xp,mut}=t;removeTower(t);const n=placeTower(type,pad,Math.max(1,lv),id);restoreXp(n,rank,xp,mut);return n}
 function removeTower(t){const i=towers.indexOf(t);if(i<0)return;towers.splice(i,1);scene.remove(t.g);t.pad.used=false;t.pad.g.visible=true;if(near===t)near=null}
 function upgrade(t,free){
