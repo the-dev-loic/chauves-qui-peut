@@ -19,7 +19,7 @@ const TRAPS={
   toile:{name:'Toile d\'araignée',r:1.7,charges:6,life:60},
   potion:{name:'Mare de potion',r:2.1,slow:.4,life:40}
 };
-const KINDS=['classique','lunettes','moine','boss','motard','bebe','papy','culturiste','pdg','ninja','avion','mineur','furtif','gorgone','proviseur','demolisseur','astronome','jetpack','zeppelin','chauvesouris'];
+const KINDS=['classique','lunettes','moine','boss','motard','bebe','papy','culturiste','pdg','ninja','avion','mineur','furtif','gorgone','proviseur','demolisseur','astronome','jetpack','zeppelin','chauvesouris','chauvermoi','sphynx'];
 const BIG=new Set(['boss','proviseur','demolisseur','astronome']);
 const AIR=new Set(['griffe','siamois']);// seules ces tours touchent ce qui vole
 // furtif : visible seulement de près ; mineur : intouchable sous terre
@@ -47,7 +47,9 @@ const ENEMIES={
   astronome:{hp:800,speed:1.9,gold:45,shirt:0x2d3a7a,size:1.55,boss2:'meteor'},
   jetpack:{hp:60,speed:5,gold:9,shirt:0x4a90d9,size:.9,fly:1,flyH:4.5},
   zeppelin:{hp:520,speed:1.5,gold:40,shirt:0x9a7ad0,size:1.2,fly:1,flyH:7,drop:5},
-  chauvesouris:{hp:40,speed:4.3,gold:6,shirt:0x3a2a4a,size:.85,fly:1,flyH:3.4}
+  chauvesouris:{hp:40,speed:4.3,gold:6,shirt:0x3a2a4a,size:.85,fly:1,flyH:3.4},
+  chauvermoi:{hp:110,speed:2.7,gold:13,shirt:0xe8e4f0,size:1,sos:.4},
+  sphynx:{hp:65,speed:4.4,gold:12,shirt:0x2a2438,size:.85,purr:2.5}
 };
 const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (rapide)',moine:'le moine (costaud)',boss:'le Grand Crâne Lisse',motard:'le motard (rapide et costaud)',
   bebe:'le bébé chauve : minuscule et très rapide',papy:'papy chauve : lent, mais il se soigne tout seul',culturiste:'le culturiste : ses muscles encaissent 40 % des coups',
@@ -61,6 +63,8 @@ const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (ra
   jetpack:'le chauve à jetpack : il vole vite, droit vers le donjon',
   zeppelin:'le zeppelin chauve : lent et costaud, abattu il lâche 5 chauves sur le chemin',
   chauvesouris:'la chauve-souris (un vrai chauve, avec des ailes) : arrive en nuée de 3',
+  chauvermoi:'le Chauver-moi : drapeau blanc, larmes de crocodile. À mi-vie il hurle « Chauvez-moi ! » et soigne tous les chauves autour de lui',
+  sphynx:'le sphynx traître : un chat sans poils passé chez les chauves. En passant, il fait un câlin aux chats, qui ronronnent au lieu de tirer',
   avion:'l\'avion des chauves ! Il survole tout et largue des parachutistes. Seules les tours anti-avion l\'atteignent'};
 const CARDS={
   griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. Anti-avion.'},
@@ -601,6 +605,13 @@ function makeBaldie(kind,o){
   if(kind==='astronome'){const ht=toon(G(THREE.ConeGeometry,.36,1,10),0x2d3a7a,.03);at(ht,0,.75,0);head.add(ht);for(let i=0;i<3;i++)head.add(at(flat(sph(.05,6,4),C.yl),Math.sin(i*2.1)*.22,.55+i*.15,Math.cos(i*2.1)*.22))}
   if(kind==='gorgone'){for(let i=0;i<8;i++){const a=i/8*Math.PI*2,sn=toon(cap(.05,.3),0x3d8a5a,.02);at(sn,Math.sin(a)*.34,.3,Math.cos(a)*.34);sn.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);head.add(sn)}
     for(const s of[-1,1])head.add(at(flat(sph(.07,8,6),0x7dffb0),s*.15,.04,.42))}
+  if(kind==='chauvermoi'){const fl=new THREE.Group();fl.add(toon(cyl(.035,.035,1.8,6),0x5a3218,.02));const fm=new THREE.Mesh(G(THREE.PlaneGeometry,.8,.5),new THREE.MeshToonMaterial({color:0xffffff,gradientMap,side:THREE.DoubleSide}));at(fm,.4,.65,0);fl.add(fm);at(fl,.6,1.2,.1);g.add(fl);
+    for(const s of[-1,1])head.add(at(flat(sph(.06,8,6),0x7ad7ff),s*.15,-.08,.42));const pa=flat(box(.32,.1,.02),0xf2d6b0);pa.rotation.z=.6;at(pa,.18,.3,.33);head.add(pa);const pb=pa.clone();pb.rotation.z=-.6;head.add(pb)}
+  if(kind==='sphynx'){skin.color.set(0xe8b8b0);for(const s of[-1,1]){const er=new THREE.Mesh(G(THREE.ConeGeometry,.2,.45,8),skin);at(er,s*.3,.42,0);er.rotation.z=-s*.25;head.add(er);const ei=flat(G(THREE.ConeGeometry,.1,.24,6),C.pk);at(ei,s*.3,.4,.07);ei.rotation.z=-s*.25;head.add(ei);
+      const ey=flat(sph(.11,10,8),C.yl);ey.scale.set(.8,1.1,.5);head.add(at(ey,s*.16,.06,.38));const pu=flat(sph(.045,8,6),C.ink);pu.scale.set(.45,1.5,1);head.add(at(pu,s*.16,.05,.44));
+      for(const w of[-1,1]){const wh=flat(box(.35,.012,.012),0xffffff);wh.rotation.z=w*.15;at(wh,s*.32,-.12+w*.03,.38);head.add(wh)}}
+    for(let i=0;i<3;i++)head.add(at(flat(box(.22-i*.04,.015,.02),0xc08a84),0,.3+i*.06,.33-i*.03));
+    const tl=new THREE.Mesh(cap(.06,.8),skin);at(tl,0,.6,-.5);tl.rotation.x=-.8;g.add(tl);g.add(at(flat(sph(.1,8,6),0xffd23f),0,1.15,.38))}
   if(kind==='motard'){const gl=flat(box(.55,.12,.06),C.ink);at(gl,0,.05,.43);head.add(gl);const bd=toon(G(THREE.ConeGeometry,.14,.3,8),0x3a2a1a,.02);bd.rotation.x=Math.PI;at(bd,0,-.36,.34);head.add(bd)}
   const hair=new THREE.Group();hair.visible=false;head.add(hair);
   for(let i=0;i<10;i++){const r=i/10*Math.PI*2;const h=toon(G(THREE.ConeGeometry,.09,.35,8),0x6b3e1c,.02);at(h,Math.sin(r)*.25,.38,Math.cos(r)*.25);h.rotation.set(Math.cos(r)*.6,0,-Math.sin(r)*.6);hair.add(h)}

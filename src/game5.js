@@ -68,6 +68,10 @@ function moveEnemy(e,dt){
   if(E.boss2&&host()&&e.d>BRIDGE_D-4){e.bT=(e.bT??3)-dt;if(e.bT<=0)bossPower(e,E.boss2,p)}
   // gorgone : son regard change les tours proches en pierre
   if(E.freeze&&host()&&e.d>BRIDGE_D-4){e.freezeT-=dt;if(e.freezeT<=0){e.freezeT=5;let n=0;for(const t of towers)if(Math.hypot(t.x-p.x,t.z-p.z)<6.5){petrify(t,2.5);n++}if(n){ringFx(p.x,p.z,6.5,0x7dffb0);burst(p.x,2,p.z,0x7dffb0,10)}}}
+  // Chauver-moi : à mi-vie, il appelle au secours et soigne les chauves autour de lui (une fois)
+  if(E.sos&&host()&&!e.sosd&&e.hp>0&&e.hp<e.max*.5){e.sosd=1;for(const o of enemies)if(!o.fly&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<8)o.hp=Math.min(o.max,o.hp+o.max*E.sos);ringFx(p.x,p.z,8,0xffffff);burst(p.x,2,p.z,0x7ad7ff,14);floatTxt('CHAUVEZ-MOI !',p.x,p.z)}
+  // sphynx traître : câlin aux chats qu'il frôle, ils ronronnent au lieu de tirer (une fois par tour)
+  if(E.purr&&host()){for(const t of towers)if(!(t.purr>0)&&Math.hypot(t.x-p.x,t.z-p.z)<3.2&&!(e.hug||(e.hug=new Set())).has(t)){e.hug.add(t);t.purr=E.purr;burst(t.x,2.5,t.z,C.pk,10);floatTxt('Ronron traître !',t.x,t.z)}}
   e.d=nd;e.rem=P.len-e.d;
   const q=pathAt(P,e.d);
   p.x=q.x+q.dz*e.lat;p.z=q.z-q.dx*e.lat;
@@ -179,6 +183,7 @@ function loop(now){
     for(const t of towers){
       if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;const bg=Math.round(t.bankG*power(t));S.gold+=bg;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${bg} or`,t.x,t.z)}}
       if(t.frozen>0){t.frozen-=dt;if(t.frozen<=0){t.g.remove(t.stone);poof(t.x,t.z)}}
+      else if(t.purr>0){t.purr-=dt;t.cat.rotation.z=t.purr>0?Math.sin(now*.02)*.12:0;if(Math.random()<dt*3)burst(t.x,2.6,t.z,C.pk,1)}
       else{t.cd-=dt;if(t.cd<=0){const b0=t.dmg,r0=t.range,A=aura(t),F=affinity(t.type,t.x,t.z,t);t.dmg*=(1+A.dmg)*(1+F.m)*(t.spec==='air'?1.5:t.spec==='ground'?1.35:1);t.range*=1+A.range;curT=t;const fired=towerFire(t);curT=null;if(fired)t.cd=t.rate/(1+A.rate);t.dmg=b0;t.range=r0}}
       if(t.prop&&t.fx==='wisp')t.prop.children.forEach((w,i)=>{w.position.y=.6+i*.25+Math.sin(now*.004+i*2)*.2});
       if(t.prop&&(t.fx==='buff'||t.fx==='knock'||t.fx==='stun')&&t.anim>0)t.prop.rotation.z=Math.sin(t.anim*30)*.25;
@@ -358,7 +363,7 @@ function cycleSpeed(){
 $('speedBtn').addEventListener('click',cycleSpeed);
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&running&&!e.repeat)cycleSpeed()});
 /* ---------- Wiki : tout est lu dans les données du jeu ---------- */
-const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s',drop:e=>`Abattu, il lâche ${e.drop} chauves sur le chemin`,boss2:e=>({down:'Mini-boss : toutes les 6 s, fait perdre 1 niveau à 2 tours proches',wreck:'Mini-boss : toutes les 10 s, détruit la tour la plus proche',meteor:'Mini-boss : toutes les 7 s, une météorite assomme les tours d\'une zone 4 s'})[e.boss2]+'. Le chat gardien protège de ce pouvoir.'};
+const SPEC={regen:e=>`Se soigne de ${e.regen*100} % de sa vie par seconde`,armor:e=>`Armure : ne prend que ${e.armor*100} % des dégâts`,split:e=>`Battu, il lâche ${e.split} bébés chauves`,dash:()=>'Fonce par à-coups',fly:()=>'Vole : seules les tours anti-avion le touchent',dig:()=>'Creuse un tunnel : invisible et intouchable un moment',stealth:()=>'Furtif : les tours ne le visent qu\'à moins de 4,5 m',freeze:()=>'Change les tours proches en pierre 2,5 s, toutes les 5 s',drop:e=>`Abattu, il lâche ${e.drop} chauves sur le chemin`,sos:e=>`Une fois à mi-vie : soigne de ${e.sos*100} % les chauves à moins de 8 m (lui compris)`,purr:e=>`Câlin traître : chaque chat qu'il frôle arrête de tirer ${String(e.purr).replace('.',',')} s`,boss2:e=>({down:'Mini-boss : toutes les 6 s, fait perdre 1 niveau à 2 tours proches',wreck:'Mini-boss : toutes les 10 s, détruit la tour la plus proche',meteor:'Mini-boss : toutes les 7 s, une météorite assomme les tours d\'une zone 4 s'})[e.boss2]+'. Le chat gardien protège de ce pouvoir.'};
 const FXD={chain:'Éclair en chaîne',poison:'Poison',arrow:'Flèche',multi:'3 cibles',vamp:'Gagne de l\'or',stun:'Fige',cannon:'Explosion',frost:'Glace',pumpkin:'Explosion + feu',bank:'Or en continu',buff:'Renforce les tours',knock:'Repousse',crow:'Anti-avion',rocket:'Fusée explosive',pierce:'Traverse une file',scare:'Ralentit (aura)',exec:'Achève',snipe:'Tir d\'élite',gatling:'Rafale',wisp:'Brûle (aura)',tempo:'Soutien : cadence',scope:'Soutien : portée',mentor:'Soutien des soutiens',guard:'Protège des mini-boss',study:'Soutien : XP',jet:'Anti-aérien rapide',flak:'Explosions en l\'air'};
 let wikiTS=1,wikiTab='e';
 function wikiRender(){
