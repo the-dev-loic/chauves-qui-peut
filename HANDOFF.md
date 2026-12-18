@@ -5,9 +5,10 @@ Pour un nouveau fil Claude : lire ce fichier en entier avant de toucher au code.
 ## Démarrer
 - Le jeu assemblé est `index.html` (racine, servi par GitHub Pages : https://the-dev-loic.github.io/chauves-qui-peut/). Ne pas l'éditer à la main.
 - Les sources sont dans `src/` : `head.html` (HTML + CSS, placeholder `%LOGO%`), `game1.js` à `game5.js` (UN seul bloc JS : game1 commence par `<script>\n{`, game5 finit par `}\n</script></body></html>`), `logo.svg`. `three.min.js` (r147) est dans `vendor/`.
-- `tools/build.py` assemble `public/index.html` (version PC) et `site/` (version web installable avec `sw.js`, `manifest.webmanifest`, icônes). Il attend un dossier de travail `~/cqp/` avec `src/` (+ `src/three.min.js`), `tools/`. `tools/deploy.sh "message"` fait build + copie + push (adapter les chemins du projet).
+- `python3 tools/build.py` (depuis n'importe où) assemble `index.html`, `sw.js`, `favicon.svg`, `manifest.webmanifest` à la racine (GitHub Pages, PWA) et `public/index.html` + `public/vendor/three.min.js` (version PC, ignorée par git). Il vérifie la syntaxe JS avec `node --check`.
+- `python3 tools/zip.py [dest]` régénère le zip du jeu seul (défaut `/mnt/project-files/jeux/chauves-qui-peut.zip`) ; `JOUER.bat` et `LISEZ-MOI.txt` du zip sont dans `tools/zip/`.
+- `sh tools/deploy.sh "message"` = build + test fumée + zip + commit + push de la branche courante (GitHub Pages se met à jour après fusion sur main).
 - `serveur/` = `server.js` + `ws-lite.js` + `package.json` : serveur Node pour la coop et le 1 contre 1 (port 3006, `node server.js`). Sur GitHub Pages, seul le solo marche (CAN_NET faux sur github.io).
-- Vérif syntaxe : extraire le JS entre `<script>\n{` et la dernière `</script>` dans un fichier puis `node --check`.
 
 ## Ce que veut l'utilisateur (règles et préférences)
 - Style : cel-shading (Wind Waker / Hi-Fi Rush), univers gothique accentué, humour. Héros = chat gothique, ennemis = chauves, tours = arbres à chats. Noms à jeux de mots (Chatapulte, Gargouchat…, table PUN dans game4). Pas d'emojis dans l'interface. Pas de manette.
@@ -32,7 +33,7 @@ Pour un nouveau fil Claude : lire ce fichier en entier avant de toucher au code.
 - game5 : dropParas, bossPower, petrify, moveEnemy, boucle (tirs avec aura+affinité+spé), begin, cinématique, menu (menuOpen), pause, vitesse, wiki (onglets dont Affinités), musique, copyTxt (lien réseau), window.__cqp (hook de test).
 
 ## Tests
-Playwright + Chrome avec `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. localStorage `cqp-tuto=1`, `cqp-story=1` pour sauter tuto/histoire ; cliquer `#go`, `#oDeck`, `#setupGo`. Utiliser `window.__cqp` (placeTower, freePad, canBuild, makeBaldie, bossPower, specialize, affinity, aura…) plutôt que jouer de vraies vagues (swiftshader est lent). Exemples dans `tools/`.
+Test fumée : `node tools/smoke.js` (sert la racine, charge le jeu, pose une tour via `window.__cqp`, échoue sur toute erreur de page). S'en servir de modèle : Playwright + Chromium avec `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`, `serviceWorkers:'block'`. localStorage `cqp-tuto=1`, `cqp-story=1` pour sauter tuto/histoire ; cliquer `#go`, `#oDeck`, `#setupGo`. Utiliser `window.__cqp` (placeTower, freePad, canBuild, makeBaldie, bossPower, specialize, affinity, aura…) plutôt que jouer de vraies vagues (swiftshader est lent). Anciens scripts d'essai dans `tools/` (air.js, t32.js, tiers.js : chemins `~/cqp` à adapter).
 
 ## Réseau
 `?room=coop` (hôte autoritaire : snap, towers [id,type,padRef,lv,mut,rank,spec], act to:'host') et `?room=duel` (chacun simule son château).
