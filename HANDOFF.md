@@ -1,0 +1,38 @@
+# Reprise de Chauves qui peut
+
+Pour un nouveau fil Claude : lire ce fichier en entier avant de toucher au code.
+
+## Démarrer
+- Le jeu assemblé est `index.html` (racine, servi par GitHub Pages : https://the-dev-loic.github.io/chauves-qui-peut/). Ne pas l'éditer à la main.
+- Les sources sont dans `src/` : `head.html` (HTML + CSS, placeholder `%LOGO%`), `game1.js` à `game5.js` (UN seul bloc JS : game1 commence par `<script>\n{`, game5 finit par `}\n</script></body></html>`), `logo.svg`. `three.min.js` (r147) est dans `vendor/`.
+- `tools/build.py` assemble `public/index.html` (version PC) et `site/` (version web installable avec `sw.js`, `manifest.webmanifest`, icônes). Il attend un dossier de travail `~/cqp/` avec `src/` (+ `src/three.min.js`), `tools/`. `tools/deploy.sh "message"` fait build + copie + push (adapter les chemins du projet).
+- `serveur/` = `server.js` + `ws-lite.js` + `package.json` : serveur Node pour la coop et le 1 contre 1 (port 3006, `node server.js`). Sur GitHub Pages, seul le solo marche (CAN_NET faux sur github.io).
+- Vérif syntaxe : extraire le JS entre `<script>\n{` et la dernière `</script>` dans un fichier puis `node --check`.
+
+## Ce que veut l'utilisateur (règles et préférences)
+- Style : cel-shading (Wind Waker / Hi-Fi Rush), univers gothique accentué, humour. Héros = chat gothique, ennemis = chauves, tours = arbres à chats. Noms à jeux de mots (Chatapulte, Gargouchat…, table PUN dans game4). Pas d'emojis dans l'interface. Pas de manette.
+- Deck à construire : 3 cartes au départ ; toutes les 3 vagues, 3 cartes + 2 améliorations proposées, on garde 2 cartes OU 1 amélioration ; en plus, 1 amélioration parmi 3 toutes les 5 vagues. La main se complète seulement en fin de vague ; la première main contient toujours une tour.
+- L'énergie ne remonte PAS entre deux manches.
+- Pose libre des tours dans la cour (pas sur chemins/murs) ; 4 socles bonus violets. Niveaux illimités. Vente = 40 or + 70 % des améliorations.
+- Souris : touche 1-6 ou clic carte = viser, clic = poser, clic droit/Échap = annuler. Téléphone : aperçu déplacé au doigt, bouton Valider obligatoire. Départ face au pont-levis. Paysage supporté. Glisser vers le haut = vue de haut, pincer = zoom.
+- Touches : N vague, E améliorer, R vendre, T spécialisation ciel/sol, B carte au hasard (100 or), V vitesse ×1/×2/×3, P pause, M musique, Échap = menu (Wiki, Tuto, Musique, Quitter).
+- Mode deck rendu plus dur (vie 1,15×1,17^v, +30 % de chauves, Grand Crâne toutes les 4 vagues). Mode difficile (pas en duel).
+- XP des tours : rang +4 % dégâts, mutation au rang 10. Paliers visuels aux niveaux 4/7/10 (socle+fanions, or+braseros, couronne de cristal) et le chat devient de plus en plus gothique.
+- Familles de chats avec une couleur de carte chacune (Magie, Armes, Ombre, Pierre et givre, Chats de salon, Soutien, Ciel) ; affinités : même famille +10 %, copains +25 %, famille rivale −15 %, chat détesté −30 % (rayon 5 m).
+- Chats de soutien (ne tirent pas) : chef, métronome, vigie, mentor, gardien, érudit, banque, épouvantail.
+- Mini-boss : Proviseur (baisse le niveau), Démolisseur (rase une tour), Astronome (météorites). Volants : avion (parachutistes), jetpack, zeppelin (lâche 5 chauves), chauves-souris en nuée. Tours du ciel : Chat-réacteur, Montgolfichat. Spécialisation Ciel (+50 %, air seulement) / Sol (+35 %, sol seulement), 60 or.
+- 4 chemins (dont la poterne de l'Est), chauves furtif / mineur / gorgone. Sauvegarde solo + « Continuer ». Musique gothique générée (3 morceaux) ; jamais écoutée côté Claude : demander un retour.
+- Livraisons attendues : jeu en ligne (GitHub Pages, installable, solo hors ligne) + zip du jeu seul (public/index.html + vendor/three.min.js + server.js + ws-lite.js + package.json + LISEZ-MOI + JOUER.bat) + pack JEUX_LOIC (des .bat à la racine, un dossier `jeux\` avec chauves-qui-peut et les autres jeux, `jeux\_systeme\lanceur.js`, Chauves sur le port 3006).
+
+## Carte du code
+- game1 : scène, matériaux toon (toon/flat/G/at/cyl/sph/box), château, chemins (BRANCHES, PATHS, nearestPathPt), ciel. 
+- game2 : socles bonus (PADS), pose libre (canBuild/buildSpot/freePad/padRef/padFrom), décor, makeCat (accessoires gothiques gcape/gcrown/tophat/skull/lantern/fangs).
+- game3 : héros, réseau (send/onmessage, NET, syncTowers/sendTowers), canHit (spécialisation), ENEMIES/KINDS (ordre = index réseau : ajouter à la fin), TOWERS + TOWERS2 (fx/p/only), CARDS, RARITY, DECK, PERKS/PVIS, placeTower/genericTower/dressCat, upgrade/tierVis/gothCat/relevel/sell, makeBaldie (volants via E.fly + flyH)/makePlane.
+- game4 : effets, hit/shotHit (airSplash)/towerFire, visée (aim/arm/aimTarget/aimG), doAct (tower/trap/up/sell/spec…), startWave (POOL, mini-boss), tuto, clavier/souris, deck et récompenses, XP/mutations, save/loadSave, PASSIVE, FAM/FAMCOL/PUN/DUO/HATE/affinity/aura/power/guarded, specialize/setSpec.
+- game5 : dropParas, bossPower, petrify, moveEnemy, boucle (tirs avec aura+affinité+spé), begin, cinématique, menu (menuOpen), pause, vitesse, wiki (onglets dont Affinités), musique, copyTxt (lien réseau), window.__cqp (hook de test).
+
+## Tests
+Playwright + Chrome avec `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. localStorage `cqp-tuto=1`, `cqp-story=1` pour sauter tuto/histoire ; cliquer `#go`, `#oDeck`, `#setupGo`. Utiliser `window.__cqp` (placeTower, freePad, canBuild, makeBaldie, bossPower, specialize, affinity, aura…) plutôt que jouer de vraies vagues (swiftshader est lent). Exemples dans `tools/`.
+
+## Réseau
+`?room=coop` (hôte autoritaire : snap, towers [id,type,padRef,lv,mut,rank,spec], act to:'host') et `?room=duel` (chacun simule son château).
