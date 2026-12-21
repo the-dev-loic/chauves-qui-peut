@@ -414,6 +414,12 @@ window.claude?.hot?.snapshot?.(()=>({S,started:running&&NET.mode==='solo'}));
 
 /* ---------- Deck à construire : choix de cartes et améliorations ---------- */
 let pickOpen=false;const pickQ=[];
+// carrousel du choix (téléphone en portrait) : flèches, points, et retour à la 1re carte à chaque ouverture
+function pickNav(){const L=$('pickL'),n=L.children.length;L.scrollLeft=0;$('pickN').innerHTML='<i></i>'.repeat(n);
+  const idx=()=>Math.round(L.scrollLeft/(L.children[0]?L.children[0].offsetWidth+64:1));
+  const upd=()=>{const i=idx();[...$('pickN').children].forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('sel',!!(L.children[j]&&L.children[j].classList.contains('sel')))});$('pickPrev').disabled=i<=0;$('pickNext').disabled=i>=n-1};
+  const go=d=>{const c=L.children[Math.max(0,Math.min(n-1,idx()+d))];if(c)L.scrollTo({left:c.offsetLeft-32,behavior:'smooth'})};
+  L.onscroll=upd;$('pickPrev').onclick=()=>go(-1);$('pickNext').onclick=()=>go(1);L.onpointerup=()=>setTimeout(upd);upd()}
 function onWaveCleared(){
   // mutations des tours arrivées au rang 10 (choisies par l'hôte en coop)
   if(host())for(const t of towers)if(t.mutReady&&!t.mut&&!pickQ.includes('mut:'+t.id))pickQ.push('mut:'+t.id);
@@ -431,7 +437,7 @@ function mutPick(id){
   pickOpen=true;let ch=-1;const opts=shuffle(Object.keys(MUTS)).slice(0,3),T=TOWERS[t.type];
   $('pickT').textContent='Mutation !';
   $('pickP').textContent=`${T.name} (niveau ${t.lv}) a atteint le rang ${MUT_RANK} en éliminant des chauves. Choisis sa mutation :`;
-  $('pickL').innerHTML=opts.map((k,i)=>{const M=MUTS[k];return`<button class="card perk" style="--c:${hex(M.col)}" data-i="${i}"><span class="cost">M</span><span class="top">${M.name}</span><span class="d">${M.d}</span><span class="k">${T.name}</span></button>`}).join('');
+  $('pickL').innerHTML=opts.map((k,i)=>{const M=MUTS[k];return`<button class="card perk" style="--c:${hex(M.col)}" data-i="${i}"><span class="cost">M</span><span class="top">${M.name}</span><span class="d">${M.d}</span><span class="k">${T.name}</span></button>`}).join('');pickNav();
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   $('pickL').onclick=e=>{const b=e.target.closest('.card');if(!b)return;ch=+b.dataset.i;for(const c of $('pickL').children)c.classList.toggle('sel',+c.dataset.i===ch);ok.disabled=false;ok.textContent=`Muter : ${MUTS[opts[ch]].name}`};
   ok.onclick=()=>{if(ch<0)return;const t2=towers.find(x=>x.id===id);if(t2)applyMut(t2,opts[ch]);nextPick()};
@@ -448,7 +454,7 @@ function nextPick(){
   $('pickL').innerHTML=opts.map((o,i)=>{
     if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${c.d}</span></button>`}
     const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
-    return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');
+    return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');pickNav();
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
   const valid=()=>chosen.length===2&&chosen.every(i=>opts[i].card)||chosen.length===1&&!opts[chosen[0]].card;
   $('pickL').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const i=+b.dataset.i;
