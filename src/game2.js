@@ -136,7 +136,10 @@ function makeCat(col,accs,eye=C.yl){
   head.add(at(flat(sph(.06,8,6),goth?0x2a0f1a:C.pk),0,-.06,.53));
   for(const s of[-1,1]){const e=flat(sph(.11,12,10),eye,.025);e.scale.set(.8,1.1,.5);at(e,s*.18,.07,.38);head.add(e);const pu=flat(sph(.045,8,6),C.ink);if(goth)pu.scale.set(.45,1.5,1);head.add(at(pu,s*.18,.06,.44))}
   if(goth)for(const s of[-1,1]){const f=flat(G(THREE.ConeGeometry,.03,.1,6),0xffffff);f.rotation.x=Math.PI;head.add(at(f,s*.07,-.24,.43))}
-  for(const s of[-1,1]){g.add(at(toon(cap(.13,.2),col),s*.2,.22,0));const a=toon(cap(.1,.35),col);at(a,s*.48,1,0);a.rotation.z=s*.35;g.add(a)}
+  // pieds et bras séparés (bras sur pivot d'épaule) pour l'animation de marche (animCat)
+  const feet=[],arms=[];
+  for(const s of[-1,1]){const f=toon(cap(.13,.2),col);at(f,s*.2,.22,0);g.add(f);feet.push(f);const sh=at(new THREE.Group(),s*.4,1.22,0);g.add(sh);arms.push(sh);const a=toon(cap(.1,.35),col);at(a,s*.08,-.22,0);a.rotation.z=s*.35;sh.add(a)}
+  g.rotation.order='YXZ';Object.assign(g.userData,{feet,arms,head,ph:0});
   const tail=new THREE.Group();at(tail,0,.6,-.35);g.add(tail);
   const t1=toon(cap(.08,.7),col);at(t1,0,.35,-.18);t1.rotation.x=-.6;tail.add(t1);
   tail.add(at(toon(sph(.12),col),0,.72,-.42));
@@ -164,3 +167,11 @@ function makeCat(col,accs,eye=C.yl){
   }
   return g;
 }
+// marche / course du chat : k = 0 (arrêt) à 1 (marche), run = course (pas plus longs, penché en avant)
+function animCat(g,dt,k,run){const u=g.userData;if(!u.feet)return;
+  u.mv=(u.mv||0)+((k?1:0)-(u.mv||0))*Math.min(1,dt*10);u.rn=(u.rn||0)+((run?1:0)-(u.rn||0))*Math.min(1,dt*8);
+  const m=u.mv,r=u.rn;u.ph+=dt*(11+r*7)*(k?1:0);const sn=Math.sin(u.ph),st=(.2+r*.12)*m;
+  for(let i=0;i<2;i++){const s=i?-1:1,f=u.feet[i];f.position.z=s*sn*st;f.position.y=.22+Math.max(0,s*Math.cos(u.ph))*(.12+r*.14)*m;f.rotation.x=-s*sn*.6*m;
+    u.arms[i].rotation.x=-s*sn*(.7+r*.5)*m;u.arms[i].rotation.z=-(i?-1:1)*r*.35*m}
+  g.rotation.x=r*.28*m+Math.sin(u.ph*2)*.03*m;u.head.rotation.z=Math.sin(u.ph)*.06*m;u.head.position.y=1.78-Math.abs(Math.cos(u.ph))*.05*m;
+  if(u.tail)u.tail.rotation.x=-r*.6*m}

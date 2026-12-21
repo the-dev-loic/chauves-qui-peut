@@ -696,7 +696,10 @@ function makeCat(col,accs,eye=C.yl){
   head.add(at(flat(sph(.06,8,6),goth?0x2a0f1a:C.pk),0,-.06,.53));
   for(const s of[-1,1]){const e=flat(sph(.11,12,10),eye,.025);e.scale.set(.8,1.1,.5);at(e,s*.18,.07,.38);head.add(e);const pu=flat(sph(.045,8,6),C.ink);if(goth)pu.scale.set(.45,1.5,1);head.add(at(pu,s*.18,.06,.44))}
   if(goth)for(const s of[-1,1]){const f=flat(G(THREE.ConeGeometry,.03,.1,6),0xffffff);f.rotation.x=Math.PI;head.add(at(f,s*.07,-.24,.43))}
-  for(const s of[-1,1]){g.add(at(toon(cap(.13,.2),col),s*.2,.22,0));const a=toon(cap(.1,.35),col);at(a,s*.48,1,0);a.rotation.z=s*.35;g.add(a)}
+  // pieds et bras séparés (bras sur pivot d'épaule) pour l'animation de marche (animCat)
+  const feet=[],arms=[];
+  for(const s of[-1,1]){const f=toon(cap(.13,.2),col);at(f,s*.2,.22,0);g.add(f);feet.push(f);const sh=at(new THREE.Group(),s*.4,1.22,0);g.add(sh);arms.push(sh);const a=toon(cap(.1,.35),col);at(a,s*.08,-.22,0);a.rotation.z=s*.35;sh.add(a)}
+  g.rotation.order='YXZ';Object.assign(g.userData,{feet,arms,head,ph:0});
   const tail=new THREE.Group();at(tail,0,.6,-.35);g.add(tail);
   const t1=toon(cap(.08,.7),col);at(t1,0,.35,-.18);t1.rotation.x=-.6;tail.add(t1);
   tail.add(at(toon(sph(.12),col),0,.72,-.42));
@@ -724,7 +727,14 @@ function makeCat(col,accs,eye=C.yl){
   }
   return g;
 }
-
+// marche / course du chat : k = 0 (arrêt) à 1 (marche), run = course (pas plus longs, penché en avant)
+function animCat(g,dt,k,run){const u=g.userData;if(!u.feet)return;
+  u.mv=(u.mv||0)+((k?1:0)-(u.mv||0))*Math.min(1,dt*10);u.rn=(u.rn||0)+((run?1:0)-(u.rn||0))*Math.min(1,dt*8);
+  const m=u.mv,r=u.rn;u.ph+=dt*(11+r*7)*(k?1:0);const sn=Math.sin(u.ph),st=(.2+r*.12)*m;
+  for(let i=0;i<2;i++){const s=i?-1:1,f=u.feet[i];f.position.z=s*sn*st;f.position.y=.22+Math.max(0,s*Math.cos(u.ph))*(.12+r*.14)*m;f.rotation.x=-s*sn*.6*m;
+    u.arms[i].rotation.x=-s*sn*(.7+r*.5)*m;u.arms[i].rotation.z=-(i?-1:1)*r*.35*m}
+  g.rotation.x=r*.28*m+Math.sin(u.ph*2)*.03*m;u.head.rotation.z=Math.sin(u.ph)*.06*m;u.head.position.y=1.78-Math.abs(Math.cos(u.ph))*.05*m;
+  if(u.tail)u.tail.rotation.x=-r*.6*m}
 /* ---------- Joueurs ---------- */
 const PCOL=[0x241d30,0x3b2c45,0x2c2a3a,0x40384e],PEYE=[0xff2e4d,0xc86bff,0x6dffb0,0xffb52e],PACC=[['tophat','gcape','skull','lantern'],['gcrown','veil','gcape','skull'],['tophat','gcape','lantern'],['gcrown','gcape','skull','lantern']];
 const PCSS=['#6b4cff','#ff4f8b','#e09a00','#2fae84'];
@@ -1302,14 +1312,22 @@ function makeBaldie(kind,o){
   if(kind==='pdg'){const tie=flat(G(THREE.ConeGeometry,.08,.4,4),C.red,.02);tie.rotation.x=Math.PI;at(tie,0,1.05,.42);g.add(tie);g.add(at(toon(box(.55,.4,.14),0x7a4a2a,.03),.6,.55,0))}
   if(kind==='papy'){const cane=toon(cyl(.04,.04,1.5,6),0x5a3218,.02);at(cane,.55,.75,.2);g.add(cane);g.add(at(toon(box(.3,.06,.06),0x5a3218,.02),.45,1.5,.2))}
   if(kind==='bebe'){g.add(at(toon(sph(.3,10,8),0xffffff,.03),0,.45,0))}
-  for(const s of[-1,1])g.add(at(toon(cap(.13,.18),0x2b2b3a),s*.2,.2,0));
+  const legs=[],arms=[],big=BIG.has(kind);
+  for(const s of[-1,1]){const l=toon(cap(.13,.18),0x2b2b3a);at(l,s*.2,.2,0);g.add(l);legs.push(l)}
   const skin=new THREE.MeshToonMaterial({color:C.skin,gradientMap,emissive:0xffffff,emissiveIntensity:0});
   const head=new THREE.Mesh(sph(.45,20,14),skin);head.add(new THREE.Mesh(head.geometry,outMat(.045)));at(head,0,1.78,0);g.add(head);
   // reflet du crâne : le gag visuel
   const sh=flat(sph(.13,10,8),0xffffff);sh.scale.set(1.3,.5,1);at(sh,-.13,.33,.16);head.add(sh);
   head.add(at(flat(sph(.05,8,6),0xffffff),.05,.4,.05));
   for(const s of[-1,1]){const ear=new THREE.Mesh(sph(.11,8,6),skin);ear.add(new THREE.Mesh(ear.geometry,outMat(.03)));at(ear,s*.45,0,0);head.add(ear)}
-  for(const s of[-1,1])head.add(at(flat(sph(.055,8,6),C.ink),s*.15,.04,.41));
+  const eyes=[];for(const s of[-1,1]){const ey=flat(sph(.055,8,6),C.ink);at(ey,s*.15,.04,.41);head.add(ey);eyes.push(ey)}
+  // bras sur pivot d'épaule (manche de la chemise + main) : ils balancent en marchant
+  if(!E.fly&&kind!=='culturiste')for(const s of[-1,1]){const sh=at(new THREE.Group(),s*.47,1.25,0);g.add(sh);arms.push(sh);
+    const sl=toon(cap(big?.14:.1,big?.42:.36),E.shirt);at(sl,s*.06,-.28,0);sl.rotation.z=s*.25;sh.add(sl);
+    const hd=new THREE.Mesh(sph(big?.17:.12,10,8),skin);hd.add(new THREE.Mesh(hd.geometry,outMat(.03)));at(hd,s*.15,-.62,0);sh.add(hd)}
+  // mini-boss et Grand Crâne : sourcils froncés, bouche, ils respirent et brandissent le poing
+  if(big){for(const s of[-1,1]){const br=flat(box(.2,.05,.04),C.ink);br.rotation.z=s*-.45;at(br,s*.15,.15,.42);head.add(br)}
+    const mo=flat(G(THREE.TorusGeometry,.1,.025,6,12,Math.PI),C.ink);at(mo,0,-.22,.42);head.add(mo)}
   const nose=new THREE.Mesh(sph(.09,8,6),skin);at(nose,0,-.06,.44);head.add(nose);
   if(kind==='classique'){const mu=toon(cap(.06,.25),0x5a3218,.02);mu.rotation.z=Math.PI/2;at(mu,0,-.17,.42);head.add(mu)}
   if(kind==='lunettes')for(const s of[-1,1]){const r=toon(G(THREE.TorusGeometry,.13,.035,8,16),C.ink,0);at(r,s*.16,.05,.42);head.add(r)}
@@ -1356,6 +1374,7 @@ function makeBaldie(kind,o){
   // volants : ligne droite au-dessus de tout, du sud vers le donjon (comme l'avion)
   if(E.fly){const x0=o&&o.x!=null?o.x:(Math.random()-.5)*50,z0=o&&o.x!=null?o.z:-84,x1=(Math.random()-.5)*10,z1=47;
     Object.assign(e,{fly:1,x0,z0,x1,z1,flen:Math.hypot(x1-x0,z1-z0),dropped:true,flyH:E.flyH,rem:Math.hypot(x1-x0,z1-z0)});g.position.set(x0,E.flyH,z0);g.rotation.y=Math.atan2(x1-x0,z1-z0)}
+  Object.assign(e,{legs,arms,eyes,body,big,ph:Math.random()*6,blink:1+Math.random()*3,fist:3+Math.random()*3});
   enemies.push(e);byId.set(e.id,e);return e;
 }
 function removeEnemy(i){const e=enemies[i];scene.remove(e.g);e.skin.dispose();enemies.splice(i,1);byId.delete(e.id)}
@@ -1831,7 +1850,7 @@ function nextPick(){
 }
 
 /* ---------- Boucle ---------- */
-let paused=false,last=performance.now(),shownE=-1,TS=1,wasWave=false,jumpY=0,jumpV=0,heroBob=0;const seenK=new Set();
+let paused=false,last=performance.now(),shownE=-1,TS=1,wasWave=false,jumpY=0,jumpV=0,heroBob=0,heroRun=false,heroMv=0;const seenK=new Set();
 const tmp=new THREE.Vector3();
 function dropParas(e,nb){
   const p=e.g.position;let best=null;
@@ -1936,8 +1955,10 @@ function loop(now){
       hero.position.z=Math.max(-54.5,Math.min(47,hero.position.z+wz*spd*hdt));
       for(const t of towers){const dx=hero.position.x-t.x,dz=hero.position.z-t.z,d=Math.hypot(dx,dz);if(d<1.35&&d>1e-4){hero.position.x=t.x+dx/d*1.35;hero.position.z=t.z+dz/d*1.35}}
       let d=Math.atan2(wx,wz)-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,hdt*12);
-      heroBob=jumpY>0?0:Math.abs(Math.sin(now*(keys.ShiftLeft||keys.ShiftRight?.022:.014)))*.18;
-    }else heroBob*=.8;
+      const run=!!(keys.ShiftLeft||keys.ShiftRight);heroRun=run;heroMv=l;
+      heroBob=jumpY>0?0:Math.abs(Math.sin(hero.userData.ph))*(run?.22:.12);
+    }else{heroBob*=.8;heroMv=0}
+    animCat(hero,hdt,jumpY>0?0:heroMv,heroRun);
     // saut (Espace)
     if(jumpY>0||jumpV>0){jumpV-=24*hdt;jumpY=Math.max(0,jumpY+jumpV*hdt);if(jumpY===0)jumpV=0}
     hero.position.y=heroBob+jumpY;
@@ -1968,7 +1989,7 @@ function loop(now){
     const g=o.g,k=Math.min(1,dt*10),dx=o.tx-g.position.x,dz=o.tz-g.position.z;
     g.position.x+=dx*k;g.position.z+=dz*k;
     let d=o.tr-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;
-    g.position.y=Math.hypot(dx,dz)>.05?Math.abs(Math.sin(now*.014))*.18:0;
+    const mv=Math.hypot(dx,dz)*k/Math.max(dt,1e-3);animCat(g,dt,mv>.5?1:0,mv>11);g.position.y=mv>.5?Math.abs(Math.sin(g.userData.ph))*.15:0;
     g.userData.tail.rotation.z=Math.sin(now*.004+3)*.4;
   }
   if(sim){
@@ -2004,7 +2025,15 @@ function loop(now){
       e.t+=dt;const st=e.stuck>0;
       if(e.kind==='avion'){e.g.position.y=8+Math.sin(e.t*1.5)*.4;e.g.rotation.z=Math.sin(e.t*.9)*.12;if(e.prop)e.prop.rotation.z+=dt*30}
       else if(e.fall>0)e.g.position.y=e.fall*4;
-      else{e.g.position.y=st?0:Math.abs(Math.sin(e.t*6))*.14;e.g.rotation.z=st?Math.sin(e.t*30)*.12:Math.sin(e.t*6)*.07}
+      else{const mv=!st&&!e.fly;e.ph+=dt*(mv?e.speed*2.4:0);const sn=Math.sin(e.ph);
+        e.g.position.y=st||e.fly?e.g.position.y*(e.fly?1:0):Math.abs(sn)*(e.big?.08:.14);e.g.rotation.z=st?Math.sin(e.t*30)*.12:sn*(e.big?.05:.07);
+        if(!e.fly)for(let i=0;i<2;i++){const s=i?-1:1,l=e.legs[i];l.position.z=s*sn*.22;l.position.y=.2+Math.max(0,s*Math.cos(e.ph))*.14}
+        for(let i=0;i<e.arms.length;i++)e.arms[i].rotation.x=-(i?-1:1)*sn*(e.big?.45:.7)}
+      // clignement des yeux
+      e.blink-=dt;const bl=e.blink<0?.15:1;if(e.blink<-.13)e.blink=2+Math.random()*3;for(const y of e.eyes)y.scale.y=bl;
+      // les gros chauves respirent et brandissent le poing de temps en temps
+      if(e.big){e.body.scale.set(1+Math.sin(e.t*2.2)*.05,1,1+Math.sin(e.t*2.2)*.05);e.fist-=dt;
+        if(e.fist<1&&e.arms[1]){const k=Math.sin(Math.max(0,e.fist)*Math.PI);e.arms[1].rotation.x=-2.7*k;e.arms[1].rotation.z=.3*k;if(e.fist<0){e.fist=4+Math.random()*4;e.arms[1].rotation.z=0}}}
       e.fg.scale.x=Math.max(0,e.hp/e.max);e.fg.position.x=-(1-e.fg.scale.x)/2;
       e.bar.quaternion.copy(camera.quaternion);e.bar.quaternion.premultiply(_q.copy(e.g.quaternion).invert());
       e.flash-=dt;e.skin.emissiveIntensity=e.flash>0?.6:0;

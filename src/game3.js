@@ -576,14 +576,22 @@ function makeBaldie(kind,o){
   if(kind==='pdg'){const tie=flat(G(THREE.ConeGeometry,.08,.4,4),C.red,.02);tie.rotation.x=Math.PI;at(tie,0,1.05,.42);g.add(tie);g.add(at(toon(box(.55,.4,.14),0x7a4a2a,.03),.6,.55,0))}
   if(kind==='papy'){const cane=toon(cyl(.04,.04,1.5,6),0x5a3218,.02);at(cane,.55,.75,.2);g.add(cane);g.add(at(toon(box(.3,.06,.06),0x5a3218,.02),.45,1.5,.2))}
   if(kind==='bebe'){g.add(at(toon(sph(.3,10,8),0xffffff,.03),0,.45,0))}
-  for(const s of[-1,1])g.add(at(toon(cap(.13,.18),0x2b2b3a),s*.2,.2,0));
+  const legs=[],arms=[],big=BIG.has(kind);
+  for(const s of[-1,1]){const l=toon(cap(.13,.18),0x2b2b3a);at(l,s*.2,.2,0);g.add(l);legs.push(l)}
   const skin=new THREE.MeshToonMaterial({color:C.skin,gradientMap,emissive:0xffffff,emissiveIntensity:0});
   const head=new THREE.Mesh(sph(.45,20,14),skin);head.add(new THREE.Mesh(head.geometry,outMat(.045)));at(head,0,1.78,0);g.add(head);
   // reflet du crâne : le gag visuel
   const sh=flat(sph(.13,10,8),0xffffff);sh.scale.set(1.3,.5,1);at(sh,-.13,.33,.16);head.add(sh);
   head.add(at(flat(sph(.05,8,6),0xffffff),.05,.4,.05));
   for(const s of[-1,1]){const ear=new THREE.Mesh(sph(.11,8,6),skin);ear.add(new THREE.Mesh(ear.geometry,outMat(.03)));at(ear,s*.45,0,0);head.add(ear)}
-  for(const s of[-1,1])head.add(at(flat(sph(.055,8,6),C.ink),s*.15,.04,.41));
+  const eyes=[];for(const s of[-1,1]){const ey=flat(sph(.055,8,6),C.ink);at(ey,s*.15,.04,.41);head.add(ey);eyes.push(ey)}
+  // bras sur pivot d'épaule (manche de la chemise + main) : ils balancent en marchant
+  if(!E.fly&&kind!=='culturiste')for(const s of[-1,1]){const sh=at(new THREE.Group(),s*.47,1.25,0);g.add(sh);arms.push(sh);
+    const sl=toon(cap(big?.14:.1,big?.42:.36),E.shirt);at(sl,s*.06,-.28,0);sl.rotation.z=s*.25;sh.add(sl);
+    const hd=new THREE.Mesh(sph(big?.17:.12,10,8),skin);hd.add(new THREE.Mesh(hd.geometry,outMat(.03)));at(hd,s*.15,-.62,0);sh.add(hd)}
+  // mini-boss et Grand Crâne : sourcils froncés, bouche, ils respirent et brandissent le poing
+  if(big){for(const s of[-1,1]){const br=flat(box(.2,.05,.04),C.ink);br.rotation.z=s*-.45;at(br,s*.15,.15,.42);head.add(br)}
+    const mo=flat(G(THREE.TorusGeometry,.1,.025,6,12,Math.PI),C.ink);at(mo,0,-.22,.42);head.add(mo)}
   const nose=new THREE.Mesh(sph(.09,8,6),skin);at(nose,0,-.06,.44);head.add(nose);
   if(kind==='classique'){const mu=toon(cap(.06,.25),0x5a3218,.02);mu.rotation.z=Math.PI/2;at(mu,0,-.17,.42);head.add(mu)}
   if(kind==='lunettes')for(const s of[-1,1]){const r=toon(G(THREE.TorusGeometry,.13,.035,8,16),C.ink,0);at(r,s*.16,.05,.42);head.add(r)}
@@ -630,6 +638,7 @@ function makeBaldie(kind,o){
   // volants : ligne droite au-dessus de tout, du sud vers le donjon (comme l'avion)
   if(E.fly){const x0=o&&o.x!=null?o.x:(Math.random()-.5)*50,z0=o&&o.x!=null?o.z:-84,x1=(Math.random()-.5)*10,z1=47;
     Object.assign(e,{fly:1,x0,z0,x1,z1,flen:Math.hypot(x1-x0,z1-z0),dropped:true,flyH:E.flyH,rem:Math.hypot(x1-x0,z1-z0)});g.position.set(x0,E.flyH,z0);g.rotation.y=Math.atan2(x1-x0,z1-z0)}
+  Object.assign(e,{legs,arms,eyes,body,big,ph:Math.random()*6,blink:1+Math.random()*3,fist:3+Math.random()*3});
   enemies.push(e);byId.set(e.id,e);return e;
 }
 function removeEnemy(i){const e=enemies[i];scene.remove(e.g);e.skin.dispose();enemies.splice(i,1);byId.delete(e.id)}

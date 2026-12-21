@@ -1,6 +1,6 @@
 
 /* ---------- Boucle ---------- */
-let paused=false,last=performance.now(),shownE=-1,TS=1,wasWave=false,jumpY=0,jumpV=0,heroBob=0;const seenK=new Set();
+let paused=false,last=performance.now(),shownE=-1,TS=1,wasWave=false,jumpY=0,jumpV=0,heroBob=0,heroRun=false,heroMv=0;const seenK=new Set();
 const tmp=new THREE.Vector3();
 function dropParas(e,nb){
   const p=e.g.position;let best=null;
@@ -105,8 +105,10 @@ function loop(now){
       hero.position.z=Math.max(-54.5,Math.min(47,hero.position.z+wz*spd*hdt));
       for(const t of towers){const dx=hero.position.x-t.x,dz=hero.position.z-t.z,d=Math.hypot(dx,dz);if(d<1.35&&d>1e-4){hero.position.x=t.x+dx/d*1.35;hero.position.z=t.z+dz/d*1.35}}
       let d=Math.atan2(wx,wz)-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,hdt*12);
-      heroBob=jumpY>0?0:Math.abs(Math.sin(now*(keys.ShiftLeft||keys.ShiftRight?.022:.014)))*.18;
-    }else heroBob*=.8;
+      const run=!!(keys.ShiftLeft||keys.ShiftRight);heroRun=run;heroMv=l;
+      heroBob=jumpY>0?0:Math.abs(Math.sin(hero.userData.ph))*(run?.22:.12);
+    }else{heroBob*=.8;heroMv=0}
+    animCat(hero,hdt,jumpY>0?0:heroMv,heroRun);
     // saut (Espace)
     if(jumpY>0||jumpV>0){jumpV-=24*hdt;jumpY=Math.max(0,jumpY+jumpV*hdt);if(jumpY===0)jumpV=0}
     hero.position.y=heroBob+jumpY;
@@ -137,7 +139,7 @@ function loop(now){
     const g=o.g,k=Math.min(1,dt*10),dx=o.tx-g.position.x,dz=o.tz-g.position.z;
     g.position.x+=dx*k;g.position.z+=dz*k;
     let d=o.tr-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;
-    g.position.y=Math.hypot(dx,dz)>.05?Math.abs(Math.sin(now*.014))*.18:0;
+    const mv=Math.hypot(dx,dz)*k/Math.max(dt,1e-3);animCat(g,dt,mv>.5?1:0,mv>11);g.position.y=mv>.5?Math.abs(Math.sin(g.userData.ph))*.15:0;
     g.userData.tail.rotation.z=Math.sin(now*.004+3)*.4;
   }
   if(sim){
@@ -173,7 +175,15 @@ function loop(now){
       e.t+=dt;const st=e.stuck>0;
       if(e.kind==='avion'){e.g.position.y=8+Math.sin(e.t*1.5)*.4;e.g.rotation.z=Math.sin(e.t*.9)*.12;if(e.prop)e.prop.rotation.z+=dt*30}
       else if(e.fall>0)e.g.position.y=e.fall*4;
-      else{e.g.position.y=st?0:Math.abs(Math.sin(e.t*6))*.14;e.g.rotation.z=st?Math.sin(e.t*30)*.12:Math.sin(e.t*6)*.07}
+      else{const mv=!st&&!e.fly;e.ph+=dt*(mv?e.speed*2.4:0);const sn=Math.sin(e.ph);
+        e.g.position.y=st||e.fly?e.g.position.y*(e.fly?1:0):Math.abs(sn)*(e.big?.08:.14);e.g.rotation.z=st?Math.sin(e.t*30)*.12:sn*(e.big?.05:.07);
+        if(!e.fly)for(let i=0;i<2;i++){const s=i?-1:1,l=e.legs[i];l.position.z=s*sn*.22;l.position.y=.2+Math.max(0,s*Math.cos(e.ph))*.14}
+        for(let i=0;i<e.arms.length;i++)e.arms[i].rotation.x=-(i?-1:1)*sn*(e.big?.45:.7)}
+      // clignement des yeux
+      e.blink-=dt;const bl=e.blink<0?.15:1;if(e.blink<-.13)e.blink=2+Math.random()*3;for(const y of e.eyes)y.scale.y=bl;
+      // les gros chauves respirent et brandissent le poing de temps en temps
+      if(e.big){e.body.scale.set(1+Math.sin(e.t*2.2)*.05,1,1+Math.sin(e.t*2.2)*.05);e.fist-=dt;
+        if(e.fist<1&&e.arms[1]){const k=Math.sin(Math.max(0,e.fist)*Math.PI);e.arms[1].rotation.x=-2.7*k;e.arms[1].rotation.z=.3*k;if(e.fist<0){e.fist=4+Math.random()*4;e.arms[1].rotation.z=0}}}
       e.fg.scale.x=Math.max(0,e.hp/e.max);e.fg.position.x=-(1-e.fg.scale.x)/2;
       e.bar.quaternion.copy(camera.quaternion);e.bar.quaternion.premultiply(_q.copy(e.g.quaternion).invert());
       e.flash-=dt;e.skin.emissiveIntensity=e.flash>0?.6:0;
