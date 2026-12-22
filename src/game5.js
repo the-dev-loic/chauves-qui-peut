@@ -180,7 +180,7 @@ function loop(now){
         if(!e.fly)for(let i=0;i<2;i++){const s=i?-1:1,l=e.legs[i];l.position.z=s*sn*.22;l.position.y=.2+Math.max(0,s*Math.cos(e.ph))*.14}
         for(let i=0;i<e.arms.length;i++)e.arms[i].rotation.x=-(i?-1:1)*sn*(e.big?.45:.7)}
       // clignement des yeux
-      e.blink-=dt;const bl=e.blink<0?.15:1;if(e.blink<-.13)e.blink=2+Math.random()*3;for(const y of e.eyes)y.scale.y=bl;
+      if(e.eyes){e.blink-=dt;const bl=e.blink<0?.15:1;if(e.blink<-.13)e.blink=2+Math.random()*3;for(const y of e.eyes)y.scale.y=bl}
       // les gros chauves respirent et brandissent le poing de temps en temps
       if(e.big){e.body.scale.set(1+Math.sin(e.t*2.2)*.05,1,1+Math.sin(e.t*2.2)*.05);e.fist-=dt;
         if(e.fist<1&&e.arms[1]){const k=Math.sin(Math.max(0,e.fist)*Math.PI);e.arms[1].rotation.x=-2.7*k;e.arms[1].rotation.z=.3*k;if(e.fist<0){e.fist=4+Math.random()*4;e.arms[1].rotation.z=0}}}
