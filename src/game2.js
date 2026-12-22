@@ -123,6 +123,36 @@ const bats=[];
    for(const s of[-1,1])g.add(at(flat(sph(.04,6,4),C.red),s*.08,.04,.22));
    const keep=i<8;scene.add(g);bats.push({g,w,cx:keep?0:(rnd()-.5)*60,cz:keep?53:-40+rnd()*80,r:keep?8+rnd()*8:6+rnd()*10,h:keep?14+rnd()*8:9+rnd()*6,sp:(.4+rnd()*.5)*(rnd()<.5?-1:1),ph:rnd()*6})}}
 
+/* ---------- Robe-cape : tissu souple qui suit le mouvement (animCat), dos brodé ---------- */
+const CAPE_U=14,CAPE_V=9,capeMats={};
+function capeShape(pos,{t=0,m=0,r=0,turn=0,lift=0}){
+  for(let iv=0,i=0;iv<=CAPE_V;iv++)for(let iu=0;iu<=CAPE_U;iu++,i++){
+    const v=iv/CAPE_V,v2=v*v,a=(.5-iu/CAPE_U)*3.9,back=Math.max(0,Math.cos(a)),R=.36+.5*Math.pow(v,.6)+Math.cos(a*7)*.05*v;
+    const w=Math.sin(t*9-v*5+a*1.6)*v2*(.02+.06*m+.07*r);
+    pos.setXYZ(i,Math.sin(a)*R+turn*v2*.4,1.52-1.36*v+v2*((.1*m+.34*r)*back+lift*.55)+(iv===CAPE_V&&iu%2?.13:0),-Math.cos(a)*R-.02-back*(v2*(.22*m+.42*r)+w))}
+}
+const capeRest=(()=>{const g=new THREE.PlaneGeometry(1,1,CAPE_U,CAPE_V);capeShape(g.attributes.position,{});g.computeVertexNormals();return g})();
+// dessin du dos : lune et tête de chat brodées, coutures et galon à la couleur des yeux du chat
+function capeMat(eye){
+  if(capeMats[eye])return capeMats[eye];
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;const c=cv.getContext('2d'),k='#'+eye.toString(16).padStart(6,'0');
+  c.fillStyle='#4a1030';c.fillRect(0,0,512,256);c.fillStyle='#3a0a26';for(let i=0;i<7;i++)c.fillRect(i*73+20,0,30,256);
+  c.fillStyle='#1d0716';c.fillRect(0,212,512,44);c.fillStyle=k;c.fillRect(0,206,512,7);c.fillRect(0,0,9,256);c.fillRect(503,0,9,256);
+  for(let i=0;i<14;i++){c.beginPath();c.moveTo(i*36.6+18,220);c.lineTo(i*36.6+26,231);c.lineTo(i*36.6+18,242);c.lineTo(i*36.6+10,231);c.fill()}
+  c.save();c.translate(256,128);c.scale(.8,1);
+  c.beginPath();c.arc(0,0,60,0,7);c.fill();c.fillStyle='#2a0819';c.beginPath();c.arc(0,-6,51,0,7);c.fill();
+  c.fillStyle=k;c.beginPath();c.ellipse(0,8,32,27,0,0,7);c.fill();for(const s of[-1,1]){c.beginPath();c.moveTo(s*31,2);c.lineTo(s*29,-36);c.lineTo(s*7,-16);c.fill()}
+  c.fillStyle='#2a0819';for(const s of[-1,1]){c.beginPath();c.ellipse(s*13,6,6,9,0,0,7);c.fill()}c.beginPath();c.moveTo(-5,18);c.lineTo(5,18);c.lineTo(0,25);c.fill();c.restore();
+  const map=new THREE.CanvasTexture(cv);
+  return capeMats[eye]=[new THREE.MeshToonMaterial({map,gradientMap,side:THREE.FrontSide}),new THREE.MeshToonMaterial({color:0x9a1848,gradientMap,side:THREE.BackSide})]}
+function makeCape(eye){const g=new THREE.Group(),ms=capeMat(eye).map(m=>new THREE.Mesh(capeRest,m));g.add(...ms);return{g,ms,t:Math.random()*6,turn:0,lift:0}}
+function animCape(g,u,dt){
+  const c=u.cape;if(!c||dt<=0)return;
+  if(!c.geo){c.geo=capeRest.clone();for(const m of c.ms)m.geometry=c.geo;c.y=g.position.y;c.ry=g.rotation.y}
+  let d=g.rotation.y-c.ry;d=Math.atan2(Math.sin(d),Math.cos(d));const vy=(g.position.y-c.y)/dt,k=Math.min(1,dt*9);c.ry=g.rotation.y;c.y=g.position.y;
+  c.t+=dt;c.turn+=(Math.max(-1,Math.min(1,d/dt/7))-c.turn)*k;c.lift+=(Math.max(-.15,Math.min(1,-vy/9))-c.lift)*k;
+  capeShape(c.geo.attributes.position,{t:c.t,m:u.mv,r:u.rn*u.mv,turn:c.turn,lift:c.lift});c.geo.attributes.position.needsUpdate=true;c.geo.computeVertexNormals()}
+
 /* ---------- Chats gothiques (formes rondes) ---------- */
 function makeCat(col,accs,eye=C.yl){
   const g=new THREE.Group();g.add(blob(.65));const goth=accs.includes('gcape'),cr=goth?0x6b5f80:0xfff4e6;
@@ -136,8 +166,12 @@ function makeCat(col,accs,eye=C.yl){
   head.add(at(flat(sph(.06,8,6),goth?0x2a0f1a:C.pk),0,-.06,.53));
   for(const s of[-1,1]){const e=flat(sph(.11,12,10),eye,.025);e.scale.set(.8,1.1,.5);at(e,s*.18,.07,.38);head.add(e);const pu=flat(sph(.045,8,6),C.ink);if(goth)pu.scale.set(.45,1.5,1);head.add(at(pu,s*.18,.06,.44))}
   if(goth)for(const s of[-1,1]){const f=flat(G(THREE.ConeGeometry,.03,.1,6),0xffffff);f.rotation.x=Math.PI;head.add(at(f,s*.07,-.24,.43))}
-  for(const s of[-1,1]){g.add(at(toon(cap(.13,.2),col),s*.2,.22,0));const a=toon(cap(.1,.35),col);at(a,s*.48,1,0);a.rotation.z=s*.35;g.add(a)}
-  const tail=new THREE.Group();at(tail,0,.6,-.35);g.add(tail);
+  // pieds et bras séparés (bras sur pivot d'épaule) pour l'animation de marche (animCat)
+  const feet=[],arms=[];
+  for(const s of[-1,1]){const f=toon(cap(.13,.2),col);at(f,s*.2,.22,0);g.add(f);feet.push(f);const sh=at(new THREE.Group(),s*.4,1.22,0);g.add(sh);arms.push(sh);const a=toon(cap(.1,.35),col);at(a,s*.08,-.22,0);a.rotation.z=s*.35;sh.add(a)}
+  g.rotation.order='YXZ';Object.assign(g.userData,{feet,arms,head,ph:0});
+  // avec la robe-cape, la queue sort sous l'ourlet : le dos brodé reste visible
+  const tail=new THREE.Group();at(tail,0,goth?.2:.6,goth?-.5:-.35);g.userData.tailX=tail.rotation.x=goth?-.7:0;g.add(tail);
   const t1=toon(cap(.08,.7),col);at(t1,0,.35,-.18);t1.rotation.x=-.6;tail.add(t1);
   tail.add(at(toon(sph(.12),col),0,.72,-.42));
   g.userData.tail=tail;
@@ -145,9 +179,7 @@ function makeCat(col,accs,eye=C.yl){
     if(a==='tophat'){head.add(at(toon(cyl(.52,.52,.05,18),C.ink,.03),0,.38,0));head.add(at(toon(cyl(.26,.31,.8,16),0x15111d,.03),0,.8,0));head.add(at(flat(cyl(.32,.32,.12,16),0x8a1040),0,.47,0));
       const f=toon(G(THREE.ConeGeometry,.07,.55,6),0x5a2a78,.02);f.rotation.z=-.5;head.add(at(f,.3,.75,-.05))}
     if(a==='gcrown'){const cr=toon(cyl(.3,.27,.14,10),0x8c8c9e,.03);at(cr,0,.44,0);head.add(cr);for(let i=0;i<7;i++){const r=i/7*Math.PI*2,sp=toon(G(THREE.ConeGeometry,.06,.3,5),0x8c8c9e,.02);head.add(at(sp,Math.sin(r)*.27,.62,Math.cos(r)*.27))}head.add(at(flat(sph(.07,8,6),0xff2e4d),0,.5,.29))}
-    if(a==='gcape'){const m=new THREE.MeshToonMaterial({color:0x3a0a1e,gradientMap,side:THREE.DoubleSide});
-      const c=new THREE.Mesh(G(THREE.ConeGeometry,.8,1.55,18,1,true,Math.PI*.5,Math.PI),m);at(c,0,.88,-.05);c.rotation.y=Math.PI;g.add(c);
-      for(let i=0;i<7;i++){const r=Math.PI*.5+i/6*Math.PI,sp=new THREE.Mesh(G(THREE.ConeGeometry,.11,.32,4),m);sp.rotation.x=Math.PI;at(sp,-Math.sin(r)*.78,.0,-Math.cos(r)*.78);g.add(sp)}
+    if(a==='gcape'){const c=makeCape(eye);g.add(c.g);g.userData.cape=c;
       const col=new THREE.Mesh(G(THREE.CylinderGeometry,.58,.34,.5,14,1,true,Math.PI*.35,Math.PI*1.3),new THREE.MeshToonMaterial({color:0x5a1030,gradientMap,side:THREE.DoubleSide}));at(col,0,1.55,-.03);col.rotation.y=Math.PI;g.add(col)}
     if(a==='skull'){const sk=toon(sph(.11,10,8),0xf2ecdc,.02);at(sk,0,1.2,.36);g.add(sk);for(const s of[-1,1])g.add(at(flat(sph(.03,6,4),C.ink),s*.04,1.21,.46));
       const ch=flat(G(THREE.TorusGeometry,.3,.015,4,20,Math.PI),0xc9c9d6);ch.rotation.z=Math.PI;at(ch,0,1.42,.12);ch.rotation.x=-.5;g.add(ch)}
@@ -164,3 +196,12 @@ function makeCat(col,accs,eye=C.yl){
   }
   return g;
 }
+// marche / course du chat : k = 0 (arrêt) à 1 (marche), run = course (pas plus longs, penché en avant)
+function animCat(g,dt,k,run){const u=g.userData;if(!u.feet)return;
+  u.mv=(u.mv||0)+((k?1:0)-(u.mv||0))*Math.min(1,dt*10);u.rn=(u.rn||0)+((run?1:0)-(u.rn||0))*Math.min(1,dt*8);
+  const m=u.mv,r=u.rn;u.ph+=dt*(11+r*7)*(k?1:0);const sn=Math.sin(u.ph),st=(.2+r*.12)*m;
+  for(let i=0;i<2;i++){const s=i?-1:1,f=u.feet[i];f.position.z=s*sn*st;f.position.y=.22+Math.max(0,s*Math.cos(u.ph))*(.12+r*.14)*m;f.rotation.x=-s*sn*.6*m;
+    u.arms[i].rotation.x=-s*sn*(.7+r*.5)*m;u.arms[i].rotation.z=-(i?-1:1)*r*.35*m}
+  g.rotation.x=r*.28*m+Math.sin(u.ph*2)*.03*m;u.head.rotation.z=Math.sin(u.ph)*.06*m;u.head.position.y=1.78-Math.abs(Math.cos(u.ph))*.05*m;
+  if(u.tail)u.tail.rotation.x=u.tailX-r*(u.tailX?.2:.6)*m;
+  animCape(g,u,dt)}

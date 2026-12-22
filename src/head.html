@@ -257,6 +257,28 @@ body.phone #pauseOv{font-size:54px}
 #hand .card.aim{transform:translateY(-16px) rotate(-2deg);outline:4px dashed var(--yl);outline-offset:2px}
 #pickL .card.sel{transform:translateY(-10px) rotate(-2deg);outline:5px solid var(--pk);outline-offset:2px}
 #pickP{font-size:14px;margin:4px 0}
+#pickC{position:relative}.pnav,#pickN{display:none}
+/* téléphone en portrait : carrousel, une grande carte à la fois */
+@media (orientation:portrait){
+ body.phone #pick{padding:10px}
+ body.phone #pick .box{transform:none;width:100%;padding:14px 8px 12px}
+ body.phone #pickL{flex-wrap:nowrap;justify-content:flex-start;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px 0 0;padding:18px 0 12px}
+ body.phone #pickL::-webkit-scrollbar{display:none}
+ body.phone #pickL .card{flex:0 0 calc(100% - 64px);max-width:none;width:auto;height:auto;min-height:min(34vh,300px);margin:0 32px;scroll-snap-align:center;scroll-snap-stop:always;border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+ body.phone #pickL .card .top{font-size:34px;padding:12px 14px 10px;border-radius:12px 12px 0 0}
+ body.phone #pickL .card .fam{font-size:13px;padding:8px 14px 0}
+ body.phone #pickL .card .d{font-size:18px;line-height:1.35;padding:10px 14px;display:block;overflow:visible;-webkit-line-clamp:unset}
+ body.phone #pickL .card .k{display:block;font-size:15px;padding:0 14px 12px}
+ body.phone #pickL .card .cost{width:42px;height:42px;top:-14px;right:-12px;font-size:24px;border-width:3px;z-index:2}
+ body.phone #pickL .card[class*=" r-"]::after{width:20px;height:20px;left:-10px;top:-10px}
+ body.phone #pickL .card.sel{transform:none;outline:6px solid var(--pk);outline-offset:3px}
+ body.phone .pnav{display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:56px;padding:0;border:3px solid var(--ink);border-radius:12px;background:var(--yl);box-shadow:3px 3px 0 var(--ink);font-size:24px;color:var(--ink)}
+ body.phone #pickPrev{left:-4px}body.phone #pickNext{right:-4px}
+ body.phone .pnav:disabled{opacity:.3}
+ body.phone #pickN{display:flex;justify-content:center;gap:8px;margin:2px 0 4px}
+ body.phone #pickN i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+ body.phone #pickN i.on{background:var(--pk)}body.phone #pickN i.sel{background:var(--yl)}body.phone #pickN i.on.sel{background:var(--pk);box-shadow:0 0 0 3px var(--yl)}
+}
 #title .box,#end .box{max-width:600px;text-align:center;padding:22px 22px 18px;transform:rotate(-1deg)}
 #title .logo{width:96px;height:96px;margin:-62px auto 4px;display:block;transform:rotate(-6deg);filter:drop-shadow(4px 4px 0 #15101f)}
 #title h1,#end h1{font-size:clamp(46px,10vw,76px);line-height:.95;margin:0 0 8px;color:var(--pk);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
@@ -300,7 +322,7 @@ body.phone #pauseOv{font-size:54px}
 </div></div>
 <div id="pauseOv">PAUSE<span style="display:block;font:16px system-ui;-webkit-text-stroke:0;text-shadow:none;color:#fff;text-align:center">P ou clic pour reprendre</span></div>
 <div id="wiki"><div class="box panel"><h2>Wiki du château</h2><div id="wikiTabs"><button class="btn on" data-t="e">Chauves</button><button class="btn" data-t="t">Tours chats</button><button class="btn" data-t="c">Pièges et sorts</button><button class="btn" data-t="p">Améliorations</button><button class="btn" data-t="a">Affinités</button><button class="btn" id="wikiX" style="margin-left:auto">Fermer ✕</button></div><div id="wikiL"></div></div></div>
-<div id="pick"><div class="box panel"><h2 id="pickT"></h2><p id="pickP"></p><div id="pickL"></div><div class="go"><button class="btn" id="pickOk">Valider</button></div></div></div>
+<div id="pick"><div class="box panel"><h2 id="pickT"></h2><p id="pickP"></p><div id="pickC"><button class="pnav" id="pickPrev" aria-label="Carte précédente">◂</button><div id="pickL"></div><button class="pnav" id="pickNext" aria-label="Carte suivante">▸</button></div><div id="pickN"></div><div class="go"><button class="btn" id="pickOk">Valider</button></div></div></div>
 <div id="story"><div class="sub panel"><div class="bar"><i id="sBar"></i></div><h2 id="sTitle"></h2><p id="sTxt"></p>
   <div class="row"><span class="who">Madame Ronronne raconte… <span class="dots" id="sDots"></span></span><span><button class="btn" id="sSkip" style="background:#fff">Passer ▸▸</button> <button class="btn" id="sNext">Suivant ▸</button></span></div></div></div>
 <div id="quit"><div class="box panel"><h2 class="ttl" style="font-size:34px;margin:0 0 6px">Retour au menu ?</h2><p id="quitP">La partie en cours sera perdue.</p>
