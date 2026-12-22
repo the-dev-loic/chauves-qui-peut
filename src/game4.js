@@ -42,18 +42,18 @@ function aimTarget(){
   return null;
 }
 function arm(i){
-  const k=hand[i];if(!k)return;sel=i;
+  const k=hand[i];if(!k)return;
   if(!TOWERS[k]&&!TRAPS[k]){unaim();play(i);return}
   if(aim===i){if(!TOUCH)play(i);return}// au téléphone il faut appuyer sur Valider// même touche deux fois : on pose devant le chat, comme avant
   if(energy<CARDS[k].cost){toast(waveActive?'Pas assez d\'énergie : elle se recharge pendant la vague.':'Pas assez d\'énergie : elle ne se recharge que pendant les vagues.');return}
-  aim=i;renderer.domElement.style.cursor='crosshair';renderHand();
+  aim=sel=i;renderer.domElement.style.cursor='crosshair';renderHand();
   if(TOUCH){// sur téléphone : aperçu devant le chat, on le déplace au doigt, puis Valider
     const f=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);aimG.x=hero.position.x+f.x*3;aimG.z=hero.position.z+f.z*3;
     if(TRAPS[k]){const q=nearestPathPt(aimG.x,aimG.z);aimG.x=q.x;aimG.z=q.z}
     document.body.classList.add('aiming');toast(`${CARDS[k].name} : touche ou glisse sur le terrain pour placer, puis Valider.`)}
   else toast(`${CARDS[k].name} : clique où la poser. Clic droit ou Échap pour annuler.`);
 }
-function unaim(){document.body.classList.remove('aiming');if(aim===null)return;aim=null;renderer.domElement.style.cursor='';renderHand()}
+function unaim(){document.body.classList.remove('aiming');if(aim===null)return;aim=null;sel=-1;renderer.domElement.style.cursor='';renderHand()}
 function aimClick(){const t=aimTarget();if(!t)return;
   if(!t.ok){toast(TOWERS[hand[aim]]?'Pas ici : pas sur un chemin, ni dans un mur, ni dans une autre tour.':'Un piège se pose sur un chemin.');return}
   const i=aim;unaim();play(i,t)}
@@ -65,7 +65,7 @@ function play(i,tg){
   else if(TRAPS[k]){const q=tg?tg.q:nearestPathPt(hero.position.x,hero.position.z);if(q.d>4){toast('Approche-toi d\'un chemin pour poser un piège.');return}act('trap',k,[+q.x.toFixed(2),+q.z.toFixed(2)]);tutoEvt('trap')}
   else{if((k==='pelote'||k==='lotion')&&!enemies.length){toast('Aucun chauve à viser.');return}act(k)}
   if(aim!==null){aim=null;renderer.domElement.style.cursor='';document.body.classList.remove('aiming')}
-  energy-=c.cost;discard.push(hand.splice(i,1)[0]);sel=Math.max(0,Math.min(sel,hand.length-1));
+  energy-=c.cost;discard.push(hand.splice(i,1)[0]);sel=-1;
   renderHand();save();
 }
 function renderHand(){
@@ -85,14 +85,20 @@ $('hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)ar
 /* ---------- Vagues ---------- */
 // à partir de la vague 3, un chauve sur quatre arrive par la poterne de l'Est
 function pickBranch(){return S.wave>=3&&Math.random()<.25?SIDE_B:Math.random()*3|0}
+// chaque type rejoint les vagues à partir d'un certain numéro, avec un poids
+const WAVE_POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8],['chauvermoi',5,2],['sphynx',4,2.5]];
+// chauves déjà annoncés : gardés dans la sauvegarde et envoyés aux invités, pour ne pas les réannoncer en reprenant une partie
+function restoreSeen(){
+  if(Array.isArray(S.seen)){for(const k of S.seen)seenK.add(k);return}
+  const w=S.wave;for(const p of WAVE_POOL)if(p[1]<=w)seenK.add(p[0]);// ancienne sauvegarde : on déduit de la vague
+  if(w>=(OPT.hard?3:OPT.deck?4:5))seenK.add('boss');if(w>=(OPT.hard?2:6))seenK.add('avion');if(w>=5)for(const k of['proviseur','demolisseur','astronome'])seenK.add(k)}
 function startWave(){
   if(waveActive)return;
   S.wave++;waveActive=true;
   let n=6+S.wave*3+(NET.mode==='coop'?Math.max(0,NET.peers.length-1)*2:0);if(OPT.hard)n=Math.round(n*1.6);if(OPT.deck)n=Math.round(n*1.3);
   // une vague sur trois, tout le monde prend le même chemin
   const one=S.wave%3===0?(S.wave>=3&&Math.random()<.25?SIDE_B:Math.random()*3|0):-1;
-  // chaque type rejoint les vagues à partir d'un certain numéro, avec un poids
-  const POOL=[['classique',1,10],['lunettes',2,5],['bebe',2,4],['moine',3,3],['papy',3,3],['ninja',4,3],['culturiste',5,2],['motard',6,2],['pdg',7,1.5],['mineur',4,2.5],['furtif',5,2.5],['gorgone',6,1.5],['chauvesouris',3,2.5],['jetpack',4,2],['zeppelin',8,.8],['chauvermoi',5,2],['sphynx',4,2.5]].filter(p=>S.wave>=p[1]);
+  const POOL=WAVE_POOL.filter(p=>S.wave>=p[1]);
   const tot=POOL.reduce((a,p)=>a+p[2],0);
   for(let i=0;i<n;i++){let r=Math.random()*tot,k='classique';for(const p of POOL){r-=p[2];if(r<=0){k=p[0];break}}
     const b=one>=0?one:pickBranch();spawnQueue.push({k,b});if(k==='bebe'||k==='chauvesouris')spawnQueue.push({k,b},{k,b})}
@@ -199,17 +205,18 @@ function aura(t){const A={dmg:0,rate:0,range:0,xp:0};
   return A}
 /* ---------- Spécialisation ciel / sol (touche T ou bouton) ---------- */
 const SPEC_COST=60,SPECN={air:'Ciel',ground:'Sol'};
-const NOAIR=new Set(['gargouille','fantome','orgue','souffleur','follet','catapulte','canon','citrouille','squelette']);
-const specOpts=t=>PASSIVE.has(t.fx)||TOWERS[t.type].only?[]:[0,...(NOAIR.has(t.type)?[]:['air']),'ground'];
-function setSpec(t,sp){t.spec=sp||0;if(t.specG){t.g.remove(t.specG);t.specG=null}if(!t.spec)return;
-  const g=new THREE.Group();t.specG=g;t.g.add(g);
-  if(t.spec==='air')for(const s of[-1,1]){const w=toon(G(THREE.ConeGeometry,.4,1.3,3),0xf5f0ff,.03);w.rotation.z=s*1.2;g.add(at(w,s*.6,t.catY+.7,-.3))}
-  else{const r=toon(G(THREE.TorusGeometry,1.25,.12,6,20),0x8a5a32,.03);r.rotation.x=Math.PI/2;r.position.y=.3;g.add(r)}}
+// chats du sol : ils ne touchent jamais ce qui vole, donc pas de spécialisation
+for(const k of['gargouille','fantome','orgue','souffleur','follet','catapulte','canon','citrouille','squelette'])TOWERS[k].only='ground';
+const specOpts=t=>PASSIVE.has(t.fx)||TOWERS[t.type].only?[]:[0,'air','ground'];
+function setSpec(t,sp){t.spec=specOpts(t).includes(sp)?sp:0;if(t.specG){t.g.remove(t.specG);t.specG=null}
+  gothCat(t,t.tier||0);t.lvl.position.y=t.spec==='air'?1.35:0;if(t.spec!=='ground')return;
+  const g=new THREE.Group();t.specG=g;t.g.add(g);// sacs de sable au pied de la tour
+  for(let i=0;i<9;i++){const a=i*.698,b=toon(cap(.15,.42),i%2?0xb8975a:0xa58448,.03);b.rotation.set(0,a,Math.PI/2);g.add(at(b,Math.sin(a)*1.3,.3,Math.cos(a)*1.3))}}
 function specialize(t){const o=specOpts(t);if(!o.length){toast('Cette tour ne peut pas se spécialiser.');return}
   if(!host()){send({t:'act',to:'host',a:'spec',id:t.id});return}
   if(S.gold<SPEC_COST){toast(`Il faut ${SPEC_COST} or pour changer de spécialisation.`);return}
   S.gold-=SPEC_COST;const nx=o[(o.indexOf(t.spec||0)+1)%o.length];setSpec(t,nx);burst(t.x,2.5,t.z,nx==='air'?C.cy:0x8a5a32,12);
-  announce(`${TOWERS[t.type].name} : ${nx==='air'?'spécialisée Ciel (ne vise que ce qui vole, +50 % de dégâts)':nx==='ground'?'spécialisée Sol (ne vise que le sol, +35 % de dégâts)':'plus de spécialisation'}.`);sendTowers();save()}
+  announce(`${TOWERS[t.type].name} : ${nx==='air'?`devient ${skinName(t.type,nx)}, spécialité Ciel (ne vise que ce qui vole, +50 % de dégâts)`:nx==='ground'?`devient ${skinName(t.type,nx)}, spécialité Sol (ne vise que le sol, +35 % de dégâts)`:'plus de spécialisation'}.`);sendTowers();save()}
 const guarded=t=>towers.some(o=>o.fx==='guard'&&Math.hypot(o.x-t.x,o.z-t.z)<=o.range*power(o));
 const UPV=new THREE.Vector3(0,1,0);
 function shotHit(s){
@@ -224,6 +231,41 @@ function shotHit(s){
   burst(p.x,p.y,p.z,s.col||C.wh,3);
 }
 function shoot(t,e,geo,col,o){const m=toon(geo,col,.035);m.position.set(t.x,TOWERS[t.type].top,t.z);scene.add(m);shots.push({src:curT,m,e,dmg:t.dmg,col,...o})}
+/* ---------- Souffleur : recul le long du chemin, de plus en plus fort avec le niveau ---------- */
+const knockDist=t=>Math.min(16,3+(t.lv-1)*1.2)*(has('tornade')?2:1);
+const windGeo=cap(.05,1),windMat=new THREE.MeshBasicMaterial({color:0xdff4ff,transparent:true,opacity:.8,depthWrite:false});
+function streak(x,y,z,v,life){const m=new THREE.Mesh(windGeo,windMat);at(m,x,y,z);m.quaternion.setFromUnitVectors(UP_,_v.copy(v).normalize());scene.add(m);fx.push({m,wind:v,life,max:life})}
+// la bourrasque sort du cor en anneaux qui s'élargissent
+function gust(t,bp){const y=TOWERS[t.type].top+.1,v=new THREE.Vector3(bp.x-t.x,1-y,bp.z-t.z),L=v.length();v.multiplyScalar(1/.45);
+  for(let i=0;i<3;i++){const m=new THREE.Mesh(G(THREE.TorusGeometry,.5,.07,6,20),windMat);m.position.set(t.x,y,t.z).addScaledVector(v,i*.05);m.lookAt(bp.x,1,bp.z);scene.add(m);fx.push({m,wind:v,puff:1+L*.2,life:.45-i*.05,max:.45})}}
+// traits de vent sur le chauve, dans le sens contraire de sa marche
+function windBack(e){const r=e.g.rotation.y,p=e.g.position,v=new THREE.Vector3(-Math.sin(r)*9,0,-Math.cos(r)*9);
+  for(let i=0;i<4;i++)streak(p.x+(Math.random()-.5)*1.4,.5+i*.45,p.z+(Math.random()-.5)*1.4,v,.35+Math.random()*.2)}
+/* ---------- Corbeaux : ils tournent dans la zone du nid et piquent sur les chauves ---------- */
+const crowN=t=>Math.min(8,3+(t.lv>>1)),_c=new THREE.Vector3();
+function crowMesh(){
+  const g=new THREE.Group(),K=0x1d1d28;g.rotation.order='YXZ';
+  const b=toon(sph(.2,10,8),K,.03);b.scale.set(.9,.8,1.7);g.add(b);g.add(at(toon(sph(.15,10,8),K,.03),0,.12,.36));
+  const k=toon(G(THREE.ConeGeometry,.06,.26,6),0xffb52e,.015);k.rotation.x=Math.PI/2;g.add(at(k,0,.1,.58));
+  for(const s of[-1,1])g.add(at(flat(sph(.035,6,4),C.red),s*.09,.17,.46));
+  const q=toon(box(.22,.03,.36),K,.02);g.add(at(q,0,.03,-.45));
+  const w=[-1,1].map(s=>{const o=at(new THREE.Group(),s*.1,.06,.02),m=new THREE.Mesh(WINGS.crow,dblMat(0x2f2c42));m.rotation.x=-Math.PI/2;m.scale.set(s*1.05,1.2,1);o.add(m);g.add(o);return o});
+  g.scale.setScalar(1.05);g.traverse(o=>o.raycast=()=>{});// un corbeau ne gêne pas le clic sur les tours
+  return{g,w}}
+function crowTick(t,dt,now){
+  const L=t.crows||(t.crows=[]),top=TOWERS[t.type].top;
+  while(L.length<crowN(t)){const{g,w}=crowMesh();at(g,0,top,0);t.g.add(g);L.push({m:g,w,a:L.length*2.4,e:null,dmg:0})}
+  L.forEach((c,i)=>{
+    const p=c.m.position,R=t.range*(.3+.28*(i%3));let sp=9;c.a+=dt*5/R;
+    if(c.e&&(!byId.has(c.e.id)||c.e.under||Math.hypot(c.e.g.position.x-t.x,c.e.g.position.z-t.z)>t.range+4))c.e=null;
+    if(c.e){c.e.head.getWorldPosition(_c);_c.x-=t.x;_c.z-=t.z;sp=17}
+    else _c.set(Math.sin(c.a)*R,top+1.2+i%3*.6+Math.sin(now*.002+i)*.4,Math.cos(c.a)*R);
+    _c.sub(p);const len=_c.length();
+    if(c.e&&len<.6+sp*dt){curT=t;hit(c.e,c.dmg);curT=null;burst(t.x+p.x,p.y,t.z+p.z,0x2f2c42,4);c.e=null;return}
+    if(len>.01){const y=Math.atan2(_c.x,_c.z)-c.m.rotation.y,pit=-Math.asin(Math.max(-1,Math.min(1,_c.y/len)))*(sp>9?.9:.4);
+      c.m.rotation.y+=Math.atan2(Math.sin(y),Math.cos(y))*Math.min(1,dt*9);c.m.rotation.x+=(pit-c.m.rotation.x)*Math.min(1,dt*9);p.addScaledVector(_c,Math.min(1,sp*dt/len))}
+    const f=sp>9?.9+Math.sin(now*.03+i)*.15:Math.sin(now*(.014+i%3*.002)+i*2)*.65;c.w[0].rotation.z=-f;c.w[1].rotation.z=f})
+}
 function towerFire2(t,best,l){
   const T=TOWERS[t.type],bp=best.g.position,from=new THREE.Vector3(t.x,T.top,t.z),fx=t.fx;
   t.anim=.3;
@@ -237,8 +279,9 @@ function towerFire2(t,best,l){
   else if(fx==='cannon'||fx==='pumpkin'){const m=toon(fx==='cannon'?yarnGeo:sph(.36,12,8),fx==='cannon'?0x6b4a2a:0xff7a1a,.04);m.position.copy(from);scene.add(m);
     shots.push({src:curT,m,lob:1,from:from.clone(),to:new THREE.Vector3(bp.x,.4,bp.z),k:0,T:.8,dmg:t.dmg,r:T.splash+(t.lv-1)*.4+(fx==='cannon'&&has('rebond')?1.8:0),fire:fx==='pumpkin',col:T.col})}
   else if(fx==='frost')shoot(t,best,G(THREE.OctahedronGeometry,.2),0xdff6ff,{frost:1});
-  else if(fx==='knock'){ringFx(t.x,t.z,t.range,T.col);for(const e of l)if(!e.fly){hit(e,t.dmg);if(!BIG.has(e.kind))e.d=Math.max(0,e.d-(2.6+t.lv*.4)*(has('tornade')?2:1));poof(e.g.position.x,e.g.position.z)}}
-  else if(fx==='crow'){const air=l.find(e=>e.fly)||best;shoot(t,air,sph(.14,8,6),0x1d1d28,{airMul:3})}
+  else if(fx==='knock'){const D=knockDist(t);gust(t,bp);for(const e of l)if(!e.fly){hit(e,t.dmg);if(!BIG.has(e.kind)&&!(e.fall>0)){if(host())e.push=Math.max(e.push||0,D);windBack(e)}}}
+  else if(fx==='crow'){const air=l.find(e=>e.fly)||best,p=air.g.position,c=(t.crows||[]).filter(c=>!c.e).sort((a,b)=>Math.hypot(t.x+a.m.position.x-p.x,t.z+a.m.position.z-p.z)-Math.hypot(t.x+b.m.position.x-p.x,t.z+b.m.position.z-p.z))[0];
+    if(!c)return false;c.e=air;c.dmg=t.dmg*(air.fly?3:1)}
   else if(fx==='jet'){shoot(t,best,sph(.12,8,6),0x5ab0ff,{})}
   else if(fx==='flak'){shoot(t,best,sph(.2,8,6),0xff9a3d,{airSplash:T.splash+(t.lv-1)*.3})}
   else if(fx==='rocket'){const air=l.find(e=>e.fly)||best;shoot(t,air,G(THREE.ConeGeometry,.12,.45,8),0xe84a4a,{splash:T.splash+(t.lv-1)*.3})}
@@ -286,8 +329,8 @@ const giveCard=(k,en)=>()=>{if(!hand.includes(k)){if(hand[0])discard.push(hand[0
 const STEPS=[
   {txt:()=>`Bienvenue au château des chats ! Des chauves veulent voler les perruques du donjon. Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
   {txt:()=>`Bien. Pour tourner la caméra, ${K.cam}. Derrière toi : le pont-levis. Les chauves le traversent, puis prennent un des trois chemins.`,done:d=>d.turned>1.2},
-  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose juste devant toi. Les socles violets BONUS la rendent plus forte.',done:()=>!!buildSpot()},
-  {txt:()=>`Le cercle blanc au sol montre jusqu'où la tour tirera. Joue la carte « Arbre à chat » : ${K.card}.`,card:'griffe',prep:giveCard('griffe',3),done:d=>d.tower},
+  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose là où tu la places. Les socles violets BONUS la rendent plus forte.',done:()=>!!buildSpot()},
+  {txt:()=>`Choisis la carte « Arbre à chat » : ${K.card}. L'aperçu et son cercle blanc montrent jusqu'où la tour tirera.`,card:'griffe',prep:giveCard('griffe',3),done:d=>d.tower},
   {txt:()=>'Parfait ! Pose une deuxième tour ailleurs. Attention : l\'énergie ne se recharge que pendant les vagues, garde-en un peu.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
   {txt:()=>`Les pièges se posent sur les chemins. Approche-toi d'un chemin et joue la « Toile d'araignée » : les chauves y restent collés.`,card:'toile',prep:giveCard('toile',2),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.trap},
   {txt:()=>`Rien ne presse : quand tu es prêt, lance la vague avec ${K.wave}. Le pont-levis va descendre.`,wave:1,done:d=>d.wave||waveActive},
@@ -394,7 +437,7 @@ function drawMini(){
 }
 
 /* ---------- Sauvegarde légère ---------- */
-function save(){S.towers=towers.map(t=>({id:t.id,t:t.type,p:padRef(t.pad),lv:t.lv,rk:t.rank,xp:t.xp,mut:t.mut||0,sp:t.spec||0}));if(!waveActive)persist()}
+function save(){S.seen=[...seenK];S.towers=towers.map(t=>({id:t.id,t:t.type,p:padRef(t.pad),lv:t.lv,rk:t.rank,xp:t.xp,mut:t.mut||0,sp:t.spec||0}));if(!waveActive)persist()}
 /* ---------- Sauvegarde solo : enregistrée entre les vagues, « Continuer » sur l'écran titre ---------- */
 const SAVE_KEY='cqp-save';
 function persist(){
@@ -406,7 +449,7 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch{}}
 function loadSave(){
   const d=readSave();if(!d)return false;
   OPT.deck=!!d.OPT.deck;OPT.hard=!!d.OPT.hard;NET.mode='solo';
-  S=d.S;S.perks=S.perks||[];hand.splice(0,hand.length,...(d.hand||[]));draw=d.draw||[];discard=d.discard||[];energy=d.energy??6;
+  S=d.S;S.perks=S.perks||[];restoreSeen();hand.splice(0,hand.length,...(d.hand||[]));draw=d.draw||[];discard=d.discard||[];energy=d.energy??6;
   for(const o of S.towers||[]){const pd=padFrom(o.p);if(pd&&!pd.used){const t=placeTower(o.t,pd,o.lv,o.id);restoreXp(t,o.rk,o.xp,o.mut);if(o.sp)setSpec(t,o.sp);if(o.id>tid)tid=o.id}}
   return true;
 }
