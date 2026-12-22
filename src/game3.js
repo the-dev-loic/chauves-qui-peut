@@ -247,8 +247,10 @@ arrow.visible=false;scene.add(arrow);
 /* ---------- Réseau : coop (hôte unique) ou duel (chacun son château) ---------- */
 const NET={ws:null,id:0,slot:0,isHost:true,online:false,peers:[],mode:'solo'};
 const D={side:0,ready:false,oppReady:false,oppClear:true,timer:30,over:false,opp:{l:50,w:0,n:0,inc:0},statT:0};
-const CAN_NET=/^https?:$/.test(location.protocol)&&!/claude|github\.io/.test(location.host);
-const send=m=>{if(NET.online&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))};
+// sur le portfolio : comptes, salon et relais communs du site (window.EnLigne), au lieu de serveur/
+const PORTF=location.pathname.startsWith('/jeux/chauves-qui-peut/');
+const CAN_NET=PORTF||/^https?:$/.test(location.protocol)&&!/claude|github\.io/.test(location.host);
+const send=m=>{if(partie)envoyerPartie(m);else if(NET.online&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))};
 const host=()=>NET.isHost;
 const duel=()=>NET.mode==='duel';
 function updateNet(){
@@ -268,6 +270,80 @@ function connectNet(room){
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch{return}onNet(m)};
   return true;
 }
+/* ---------- Parties en ligne du portfolio (joueurs connectés, réseaux différents) ---------- */
+const enLigne=PORTF?new Promise((ok,non)=>{const s=document.createElement('script');s.src='/jeux/_lib/en-ligne.js';s.onload=()=>ok(window.EnLigne);s.onerror=non;document.head.appendChild(s)}):null;
+if(enLigne)enLigne.catch(()=>{});
+const MODE_NET={coop:'Coop',duel:'1 contre 1'};
+let partie=null,partieOuvre=false,netPause=false;
+const noms=new Map(); // pseudo -> numéro (1 à 4 : couleur du chat), donné par l'hôte
+const PERTE=new Set(['pos','snap','dstat']); // envoyés sans cesse : une perte est sans effet
+function envoyerPartie(m){const o={volatil:PERTE.has(m.t)};if(m.to==='host')o.a=partie.hote;try{partie.envoyer(m,o)}catch(e){console.warn(e)}}
+// tout vient d'autres joueurs : on ne garde que les messages permis à leur auteur et bien formés
+const DE_HOTE=new Set(['snap','towers','toast','fx','pause','speed','gameover']),DE_TOUS=new Set(['pos','act','buy']),DE_DUEL=new Set(['dready','dclear','dwave','dsend','dstat','dlost','pause']);
+const num=(...v)=>v.every(Number.isFinite),cle=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
+const padOk=p=>Array.isArray(p)?p.length===2&&num(...p):Number.isInteger(p)&&p>=0&&p<PADS.length;
+function messageOk(m,deHote){
+  if(duel()){if(!DE_DUEL.has(m.t))return false}
+  else if(!(DE_TOUS.has(m.t)||deHote&&DE_HOTE.has(m.t)))return false;
+  switch(m.t){
+    case 'pos':return num(m.x,m.z,m.r)&&Math.abs(m.x)<200&&Math.abs(m.z)<200;
+    case 'act':return(m.k===undefined||cle(CARDS,m.k)||cle(PERKS,m.k))&&(m.p===undefined||padOk(m.p));
+    case 'fx':return num(m.x,m.z);
+    case 'dwave':return Number.isInteger(m.w)&&m.w===S.wave+1;
+    case 'dsend':return Number.isInteger(m.k)&&m.k>=0&&m.k<SENDS.length;
+    case 'dstat':return num(m.l,m.w,m.n,m.inc);
+    case 'snap':if(!num(m.w,m.g,m.l)||!Array.isArray(m.e))return false;
+      m.e=m.e.filter(e=>Array.isArray(e)&&e.length===10&&num(...e)&&KINDS[e[1]]);return true;
+    case 'towers':if(!Array.isArray(m.l)||!Array.isArray(m.tr))return false;
+      m.l=m.l.filter(t=>Array.isArray(t)&&num(t[0],t[5])&&cle(TOWERS,t[1])&&padOk(t[2])&&t[3]>=1&&t[3]<=500&&(!t[4]||cle(MUTS,t[4])));
+      m.tr=m.tr.filter(t=>Array.isArray(t)&&num(t[0],t[2],t[3])&&cle(TRAPS,t[1]));
+      if(Array.isArray(m.pk))m.pk=m.pk.filter(k=>cle(PERKS,k));if(!Array.isArray(m.sn))m.sn=[];return true;
+  }
+  return true;
+}
+// pause automatique : joueur coupé, ou onglet caché (le navigateur y arrête le jeu)
+function pauseNet(on,diffuser){
+  if(!running||D.over)return;
+  if(on&&!paused){netPause=true;setPause(true,diffuser)}else if(!on&&netPause){netPause=false;setPause(false,diffuser)}}
+document.addEventListener('visibilitychange',()=>{if(partie&&host())pauseNet(document.hidden,true)});
+async function connectPartie(room){
+  if(partieOuvre||partie)return;partieOuvre=true;$('modeInfo').textContent='';
+  let p=null;
+  try{const E=await enLigne,d=room==='duel';
+    p=await E.ouvrir({jeu:'chauves-qui-peut',nom:'Chauves qui peut',mode:MODE_NET[room],min:d?2:1,max:d?2:4,libre:!d,options:()=>({hard:OPT.hard})})}
+  catch{$('modeInfo').textContent='Le jeu en ligne ne répond pas. Recharge la page.'}
+  partieOuvre=false;if(location.search)history.replaceState(null,'',location.pathname);
+  if(p)lancerPartie(p);
+}
+function lancerPartie(p){
+  partie=p;NET.online=true;const d=p.mode===MODE_NET.duel;NET.mode=d?'duel':'coop';OPT.hard=!d&&!!(p.options&&p.options.hard);
+  const pairs=()=>onNet({t:'peers',ids:p.joueurs.map(j=>noms.get(j)).filter(Boolean)});
+  const entrer=()=>{NET.id=noms.get(p.moi);onNet({t:'welcome',id:NET.id,host:p.jeSuisHote,room:NET.mode})};
+  // l'hôte donne le plus petit numéro libre à chaque arrivant et envoie la table à tous
+  const numeroter=()=>{for(const j of p.joueurs)if(!noms.has(j)){const pris=new Set(noms.values());let n=1;while(pris.has(n))n++;noms.set(j,n)}p.envoyer({t:'ids',l:[...noms]});if(!NET.id)entrer()};
+  if(!p.enCours){p.joueurs.forEach((j,i)=>noms.set(j,i+1));entrer();pairs()}
+  if(d){D.nom=p.joueurs.find(j=>j!==p.moi)||'Adversaire';onNet({t:'duelgo',side:p.joueurs.indexOf(p.moi)})}
+  else{const inv=$('invite'),b=document.createElement('button');b.className='btn cpy';b.type='button';b.textContent='Copier le lien';
+    b.addEventListener('click',e=>{e.stopPropagation();copyTxt(`${location.origin}${location.pathname}?salon=${p.code}`,b)});
+    inv.replaceChildren(`Inviter : code ${p.code} `,b);inv.style.display='block'}
+  p.sur('arrivee',()=>{if(!d&&p.jeSuisHote){numeroter();pairs();if(TS>1)send({t:'speed',v:TS});if(paused)send({t:'pause',on:1})}})
+   .sur('depart',j=>{noms.delete(j);if(!d)toast(`${j} a quitté la partie.`);else pauseNet(false,false);pairs()})
+   .sur('hote',()=>{if(d||!p.jeSuisHote)return;if(NET.id&&!NET.isHost)onNet({t:'promote'});numeroter();pauseNet(false,true);if(paused)setPause(false);pairs()})
+   .sur('absent',j=>{if(d)pauseNet(true,false);if(d||j===p.hote)toast(`${j} a perdu la connexion : on l'attend une minute.`)})
+   .sur('retour',()=>{if(d)pauseNet(false,false)})
+   .sur('coupure',()=>{if(host())pauseNet(true,false)})
+   .sur('reprise',()=>{if(host())pauseNet(false,false)})
+   .sur('fin',why=>{partie=null;NET.online=false;NET.peers=[];$('invite').style.display='none';for(const id of[...others.keys()])dropOther(id);
+     if(d){if(!D.over)endDuel(false,why);return}
+     if(D.over)return;if(!host())becomeHost();netPause=false;setPause(false,false);updateNet();toast(`${why} Tu continues en solo.`)})
+   .sur('message',(m,de)=>{
+     if(!m||typeof m!=='object'||typeof m.t!=='string')return;
+     if(m.t==='ids'){if(d||de!==p.hote||p.jeSuisHote||!Array.isArray(m.l))return;
+       noms.clear();for(const x of m.l)if(Array.isArray(x)&&typeof x[0]==='string'&&Number.isInteger(x[1])&&x[1]>0)noms.set(x[0],x[1]);
+       if(!NET.id&&noms.has(p.moi))entrer();pairs();return}
+     const from=noms.get(de);if(!from||!NET.id||!messageOk(m,de===p.hote))return;
+     m.from=from;m.nom=de;onNet(m)});
+}
 function onNet(m){
   switch(m.t){
     case 'welcome':NET.id=m.id;NET.mode=m.room;NET.slot=(m.id-1)%4;
@@ -280,7 +356,7 @@ function onNet(m){
       for(const id of[...others.keys()])if(!m.ids.includes(id))dropOther(id);if(host())sendTowers();updateNet();break;
     case 'promote':becomeHost();toast('L\'hôte est parti : vous prenez le relais.');break;
     case 'pos':{if(duel())break;let o=others.get(m.from);
-      if(!o){const sl=(m.from-1)%4;o={g:makeCat(PCOL[sl],PACC[sl],PEYE[sl]),tx:m.x,tz:m.z,tr:m.r};at(o.g,m.x,0,m.z);scene.add(o.g);others.set(m.from,o);toast('Un chat de plus rejoint la défense !')}
+      if(!o){const sl=(m.from-1)%4;o={g:makeCat(PCOL[sl],PACC[sl],PEYE[sl]),tx:m.x,tz:m.z,tr:m.r};at(o.g,m.x,0,m.z);scene.add(o.g);others.set(m.from,o);toast(m.nom?`${m.nom} rejoint la défense !`:'Un chat de plus rejoint la défense !')}
       o.tx=m.x;o.tz=m.z;o.tr=m.r;break;}
     case 'act':if(host()&&!duel())doAct(m.a,m.k,m.p,m.id);break;
     case 'snap':if(!host())applySnap(m);break;
@@ -359,7 +435,7 @@ $('sends').addEventListener('click',e=>{const b=e.target.closest('button[data-i]
   if(!waveActive){toast('On envoie des chauves pendant une vague.');return}
   if(S.gold<s.cost){toast(`Il faut ${s.cost} or.`);return}
   S.gold-=s.cost;S.income+=s.inc;send({t:'dsend',k:+b.dataset.i});toast(`${s.label} envoyés ! Revenu +${s.inc} or par vague.`);renderOpp()});
-function renderOpp(){$('opp').innerHTML=`Adversaire : <b>${D.opp.l}</b> perruques · vague <b>${D.opp.w}</b> · <b>${D.opp.n}</b> chauves chez lui<br>Ton revenu : <b>+${S.income}</b> or par vague`}
+function renderOpp(){$('opp').innerHTML=`${esc(D.nom||'Adversaire')} : <b>${D.opp.l}</b> perruques · vague <b>${D.opp.w}</b> · <b>${D.opp.n}</b> chauves chez lui<br>Ton revenu : <b>+${S.income}</b> or par vague`}
 function endDuel(win,why){
   D.over=true;running=false;$('sends').style.display='none';
   $('endT').textContent=win?'Victoire !':'Défaite…';$('endP').textContent=why;$('end').style.display='grid';

@@ -399,7 +399,7 @@ $('quitNo').addEventListener('click',()=>$('quit').style.display='none');
 $('quitYes').addEventListener('click',()=>location.reload());
 addEventListener('keydown',e=>{if(e.code==='Escape'&&cine){storyEnd();return}if(e.code==='Escape'&&$('wiki').style.display==='grid'){wikiClose();return}if(e.code==='Escape'&&aim!==null){unaim();return}if(e.code==='Escape'){if($('quit').style.display==='grid')$('quit').style.display='none';else if($('gmenu').style.display==='grid')menuClose();else if(running)menuOpen()}});
 
-const MODE_TXT={solo:'Solo',coop:'Coop (le mode difficile et les améliorations de tours sont ceux de l\'hôte ; chacun construit son deck)',duel:'1 contre 1 (chacun ses options, pas de mode difficile)'};
+const MODE_TXT={solo:'Solo',coop:'Coop (le mode difficile et les améliorations de tours sont ceux de l\'hôte ; chacun construit son deck)',duel:'1 contre 1 (chacun ses options, pas de mode difficile)',invite:'partie en ligne sur invitation (le mode difficile est celui de l\'hôte)'};
 let pendingMode='solo';
 function showSetup(m){pendingMode=m;$('setupMode').textContent='Mode : '+MODE_TXT[m];try{$('oDeck').checked=localStorage.getItem('cqp-deck')==='1';$('oHard').checked=localStorage.getItem('cqp-hard')==='1'}catch{}
   // en duel, chacun simule ses vagues : un seul joueur en difficile serait injuste
@@ -407,18 +407,21 @@ function showSetup(m){pendingMode=m;$('setupMode').textContent='Mode : '+MODE_TX
   $('setup').style.display='grid'}
 $('setupBack').addEventListener('click',()=>$('setup').style.display='none');
 $('setupGo').addEventListener('click',()=>{OPT.deck=$('oDeck').checked;OPT.hard=$('oHard').checked&&!$('oHard').disabled;try{localStorage.setItem('cqp-deck',OPT.deck?'1':'0');if(!$('oHard').disabled)localStorage.setItem('cqp-hard',OPT.hard?'1':'0')}catch{}$('setup').style.display='none';
-  if(pendingMode==='solo'){NET.mode='solo';begin()}else if(pendingMode==='coop')runCoop();else runDuel()});
+  if(pendingMode==='solo'){NET.mode='solo';begin()}else if(pendingMode==='invite')connectPartie('coop');else if(pendingMode==='coop')runCoop();else runDuel()});
 $('go').addEventListener('click',()=>firstStory(()=>showSetup('solo')));
 // bouton « Continuer » si une partie solo est sauvegardée
 {const d=readSave(),b=$('goLoad');if(d){b.style.display='';b.textContent=`Continuer · vague ${d.S.wave}${d.OPT.deck?' · deck':''}${d.OPT.hard?' · difficile':''}`}
  b.addEventListener('click',()=>{if(loadSave()){$('setup').style.display='none';begin();renderHand();toast(`Partie reprise : vague ${S.wave} terminée, prépare la suivante.`)}})}
 $('goCoop').addEventListener('click',()=>firstStory(()=>showSetup('coop')));
 $('goDuel').addEventListener('click',()=>firstStory(()=>showSetup('duel')));
-function runCoop(){if(!connectNet('coop'))$('modeInfo').textContent='La coop marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
-function runDuel(){if(!connectNet('duel'))$('modeInfo').textContent='Le 1 contre 1 marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
+function runCoop(){if(PORTF)connectPartie('coop');else if(!connectNet('coop'))$('modeInfo').textContent='La coop marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
+function runDuel(){if(PORTF)connectPartie('duel');else if(!connectNet('duel'))$('modeInfo').textContent='Le 1 contre 1 marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
 if(!CAN_NET){$('goCoop').disabled=$('goDuel').disabled=true;$('modeInfo').textContent='Coop et 1 contre 1 : seulement sur PC, avec JOUER.bat.'}
 
-(CAN_NET?fetch('/info'):Promise.reject()).then(r=>r.json()).then(d=>{
+// lien d'invitation du portfolio : les options, puis le salon
+if(PORTF){$('modeInfo').textContent='Coop et 1 contre 1 : en ligne, avec ton compte du site.';enLigne.then(E=>{if(E.invitation)showSetup('invite')}).catch(()=>{})}
+
+(CAN_NET&&!PORTF?fetch('/info'):Promise.reject()).then(r=>r.json()).then(d=>{
   const ip=(d.ips||[])[0];if(!ip)return;
   lanUrl=`http://${ip}:${d.port}`;const url=esc(lanUrl);
   const cp=`<b class="ip">${url}</b> <button class="btn cpy" type="button">Copier</button>`;
@@ -549,7 +552,7 @@ function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0
 function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('cqp-music',MUS.on?'1':'0')}catch{}if(MUS.on)musStart();else musVol()}
 $('musBtn').addEventListener('click',musToggle);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&running)musToggle()});
-window.__cqp={SKINS,arm,unaim,loop,seenK,knockDist,save,loadSave,spawnQueue:()=>spawnQueue,setAim:(x,z)=>{mouse.set(x,z)},makeBaldie,specialize,setSpec,canHit,renderHand,affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
+window.__cqp={net:m=>send(m),SKINS,arm,unaim,loop,seenK,knockDist,save,loadSave,spawnQueue:()=>spawnQueue,setAim:(x,z)=>{mouse.set(x,z)},makeBaldie,specialize,setSpec,canHit,renderHand,affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
 }
 </script>
 </body>

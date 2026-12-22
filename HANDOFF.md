@@ -39,3 +39,5 @@ Test fumée : `node tools/smoke.js` (sert la racine, charge le jeu, pose une tou
 
 ## Réseau
 `?room=coop` (hôte autoritaire : snap, towers [id,type,padRef,lv,mut,rank,spec], act to:'host') et `?room=duel` (chacun simule son château).
+
+Sur le portfolio (`/jeux/chauves-qui-peut/`, constante PORTF), `serveur/` ne sert pas : comptes, salon et relais viennent de `/jeux/_lib/en-ligne.js` (voir `docs/en-ligne.md` du dépôt portofolio). `connectPartie`/`lancerPartie` (game3) traduisent la partie commune en messages `onNet`. Tout nouveau type de message doit être ajouté à DE_HOTE, DE_TOUS ou DE_DUEL et contrôlé dans `messageOk`, sinon il est ignoré en ligne. Pour livrer : build, puis copier `public/index.html` dans `public/jeux/chauves-qui-peut/` du portfolio.
