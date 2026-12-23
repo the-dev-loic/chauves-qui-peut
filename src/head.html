@@ -96,9 +96,13 @@ body.duel #sends{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px)}
 /* ---------- Téléphone ---------- */
 #moreBtn,#placeBar{display:none}#moreBtn{display:none!important}
 #gmenu{position:fixed;inset:0;display:none;place-items:center;z-index:7;background:rgba(21,16,31,.55);pointer-events:auto}
-#gmenu .box{width:min(320px,88vw);padding:14px 16px 16px;text-align:center}
+#gmenu .box{max-height:94vh;overflow:auto;width:min(320px,88vw);padding:14px 16px 16px;text-align:center}
 #gmenu h2{margin:0 0 10px;font-size:40px;color:var(--yl);-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink)}
 #gmenuL{display:flex;flex-direction:column;gap:10px}
+#ctlInv{margin:0;padding:4px 12px 8px;border:3px solid var(--ink);border-radius:12px;background:#fff;text-align:left}
+#ctlInv legend{padding:0 6px;font:400 19px Bangers,Impact,sans-serif;letter-spacing:.03em}
+#ctlInv label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;cursor:pointer}
+#ctlInv input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--pk);cursor:pointer}
 #gmenuL .btn{position:static!important;display:block!important;width:100%!important;margin:0;font-size:20px;min-height:46px}
 #gmQuit{background:#ffd0e0}
 #menuBtn{top:calc(max(10px,env(safe-area-inset-top)) + 202px)!important}
@@ -201,7 +205,7 @@ body.phone #pauseOv{font-size:54px}
     <div id="hand"></div>
   </div>
   <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">Carte · 100 or</button>
-  <div id="gmenu"><div class="box panel"><h2>Menu</h2><div id="gmenuL"><button id="gmResume" class="btn">Reprendre</button></div></div></div>
+  <div id="gmenu"><div class="box panel"><h2>Menu</h2><div id="gmenuL"><button id="gmResume" class="btn">Reprendre</button><fieldset id="ctlInv"><legend>Contrôles inversés</legend><label><input type="checkbox" data-k="camx">Caméra gauche / droite</label><label><input type="checkbox" data-k="camy">Caméra haut / bas</label><label><input type="checkbox" data-k="move">Déplacements du chat</label></fieldset></div></div></div>
   <div id="placeBar"><button id="placeOk" class="btn">Valider</button><button id="placeNo" class="btn">Annuler</button></div>
   <button id="wave" class="btn">Lancer la vague ▸</button>
 </div>

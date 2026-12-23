@@ -40,7 +40,7 @@ const sky=new THREE.Group();scene.add(sky);
 scene.fog=new THREE.Fog(0x2a1a4a,70,200);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,500);if(innerWidth<innerHeight){camera.fov=Math.min(85,60/Math.max(.62,innerWidth/innerHeight)**.55);camera.updateProjectionMatrix()}
 const fovFit=()=>{camera.fov=camera.aspect<1?Math.min(85,60/Math.max(.62,camera.aspect)**.55):60};
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;fovFit();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;fovFit();camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));renderer.setSize(innerWidth,innerHeight)});
 
 scene.add(new THREE.AmbientLight(0xa898ff,0.42));
 const moonL=new THREE.DirectionalLight(0xd8d0ff,0.85);moonL.position.set(-20,30,-10);scene.add(moonL);

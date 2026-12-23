@@ -97,7 +97,8 @@ function loop(now){
   if(running){
     const hdt=TS>1?dt/TS:dt; // le chat garde sa vitesse normale même en accéléré
     let mx_=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x+p.x,mz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+joy.y+p.y;
-    yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*1.8*hdt-p.r*2.2*hdt;
+    mx_*=INV.move;mz*=INV.move;
+    yaw+=(((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*1.8*hdt-p.r*2.2*hdt)*INV.camx;
     const l=Math.hypot(mx_,mz);
     if(l>.05){
       if(l>1){mx_/=l;mz/=l}
@@ -343,6 +344,10 @@ function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=duel()?'Tu
 let menuPaused=false;
 for(const id of['wikiBtn','tutoBtn','musBtn'])$('gmenuL').appendChild($(id));
 {const q=document.createElement('button');q.id='gmQuit';q.className='btn';q.textContent='Quitter la partie';$('gmenuL').appendChild(q);q.addEventListener('click',()=>{menuClose();askQuit()})}
+for(const c of $('ctlInv').querySelectorAll('input')){c.checked=INV[c.dataset.k]===-1;
+  c.addEventListener('change',()=>{INV[c.dataset.k]=c.checked?-1:1;try{localStorage.setItem('cqp-inv',JSON.stringify(INV))}catch{}if(c.matches(':hover'))c.blur()})}
+$('ctlInv').addEventListener('keydown',e=>{if(e.code==='Space')e.stopPropagation()});// sinon Espace fait sauter le chat au lieu de cocher
+$('gmenuL').insertBefore($('ctlInv'),$('gmQuit'));
 function menuOpen(){if(!running)return;$('gmenu').style.display='grid';menuPaused=!paused&&(NET.mode==='solo'||host())&&!duel();if(menuPaused)setPause(true);$('pauseOv').style.display='none'}
 function menuClose(){$('gmenu').style.display='none';if(menuPaused){menuPaused=false;setPause(false)}}
 $('menuBtn').addEventListener('click',menuOpen);$('gmResume').addEventListener('click',menuClose);

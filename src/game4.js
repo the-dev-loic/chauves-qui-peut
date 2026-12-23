@@ -364,6 +364,9 @@ $('goTuto').addEventListener('click',()=>{NET.mode='solo';updateNet();tutoStart(
 
 /* ---------- Entrées ---------- */
 const keys={};
+// contrôles inversés (menu de partie) : 1 normal, -1 inversé, gardé d'une partie à l'autre
+const INV={camx:1,camy:1,move:1};
+try{const d=JSON.parse(localStorage.getItem('cqp-inv'))||{};for(const k in INV)if(d[k]===-1)INV[k]=-1}catch{}
 let near=null;
 addEventListener('keydown',e=>{
   keys[e.code]=true;if(!running||pickOpen)return;
@@ -389,7 +392,7 @@ $('placeOk').addEventListener('click',()=>aimClick());$('placeNo').addEventListe
 // le relâchement des touches et du bouton, et le chat avance ou tourne tout seul ensuite.
 addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2)picked=null;if(aim!==null&&e.button===2){unaim();return}drag={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,b:e.button};try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}});
-addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}const sens=e.pointerType==='touch'?1.6:1;yaw-=(e.clientX-drag.x)*.008*sens;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.9,Math.min(1.25,pitch+(e.clientY-drag.y)*.005*sens));drag.y=e.clientY}});
+addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(drag&&e.pointerId===drag.id){if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}const sens=e.pointerType==='touch'?1.6:1;yaw-=(e.clientX-drag.x)*.008*sens*INV.camx;drag.x=e.clientX;if(drag.y!=null)pitch=Math.max(-.9,Math.min(1.25,pitch+(e.clientY-drag.y)*.005*sens*INV.camy));drag.y=e.clientY}});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){const click=e.type==='pointerup'&&drag.b===0&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7;drag=null;
   if(TOUCH&&aim!==null&&e.type==='pointerup'){aimFinger(e);return}
   if(click&&running){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);if(aim!==null)aimClick();else pickTower()}}};
