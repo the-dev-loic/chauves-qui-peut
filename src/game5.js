@@ -219,7 +219,7 @@ function loop(now){
       if(len<.45){curT=s.src;shotHit(s);curT=null;scene.remove(s.m);shots.splice(i,1);continue}
       s.m.position.addScaledVector(d.normalize(),Math.min(len,22*dt));if(s.m.geometry.type==="ConeGeometry")s.m.quaternion.setFromUnitVectors(UPV,d);
     }
-    $('sWave').textContent=S.wave;$('sLives').textContent=S.lives;$('sGold').textContent=S.gold;
+    $('sWave').textContent=S.wave;$('sLives').textContent=S.lives;$('sGold').textContent=S.gold;$('buyBtn').classList.toggle('off',S.gold<BUY_COST);
     drawMini();
   }
   duelTick(dt);
@@ -228,8 +228,12 @@ function loop(now){
     let html='';
     const sv=near?` · ${TOUCH?'':'<kbd>R</kbd> '}vendre ${sellValue(near)} or`:'';
     if(aim!==null){const ak=hand[aim],ag=TOWERS[ak]&&aimTarget(),af=ag?affTxt(affinity(ak,ag.x,ag.z,null)):'';
-      html=`${TOUCH?'Touche':'Clique'} le terrain pour poser « ${CARDS[ak].name} »${ag?` · ici : ${af||'aucun ami ni rival'}`:''}${TOUCH?'':' · <kbd>clic droit</kbd> annule · même touche = devant le chat'}`}
-    else if(near)html=`${TOUCH?'':'<kbd>E</kbd> '}Améliorer ${TOWERS[near.type].name} → niv. ${near.lv+1} (${upCost(near)} or)${near.fx==='bank'?` · produit ${near.bankG} or / ${near.bankI} s`:PASSIVE.has(near.fx)?'':`${near.fx==='knock'?` · repousse de ${String(+knockDist(near).toFixed(1)).replace('.',',')} m`:''} · rang ${near.rank}${near.mut?' · '+MUTS[near.mut].name:` (${near.xp}/${xpNeed(near.rank)} xp)`}`}${(()=>{const a=affTxt(affinity(near.type,near.x,near.z,near));return a?' · affinités '+a:''})()}${specOpts(near).length?` · ${TOUCH?'':'<kbd>T</kbd> '}spécialité : ${near.spec?`${SPECN[near.spec]} « ${skinName(near.type,near.spec)} »`:'aucune'} (${SPEC_COST} or pour changer)`:''}${sv}`;
+      html=`${TOUCH?'Touche':'Clique'} le terrain pour poser « ${CARDS[ak].name} »${af?` · ici : ${af}`:''}${TOUCH?'':' · <kbd>clic droit</kbd> annule · même touche = devant le chat'}`}
+    else if(near&&!(tuto&&!STEPS[tuto.i].target))html=`${TOUCH?'':'<kbd>E</kbd> '}Améliorer ${TOWERS[near.type].name} → niv. ${near.lv+1} (${upCost(near)} or)${sv}<small>${near.fx==='bank'?` · produit ${near.bankG} or / ${near.bankI} s`:PASSIVE.has(near.fx)?'':`${near.fx==='knock'?` · repousse de ${String(+knockDist(near).toFixed(1)).replace('.',',')} m`:''} · rang ${near.rank}${near.mut?' · '+MUTS[near.mut].name:` (${near.xp}/${xpNeed(near.rank)} xp)`}`}${(()=>{const a=affTxt(affinity(near.type,near.x,near.z,near));return a?' · affinités '+a:''})()}${specOpts(near).length?` · ${TOUCH?'':'<kbd>T</kbd> '}spécialité : ${near.spec?`${SPECN[near.spec]} « ${skinName(near.type,near.spec)} »`:'aucune'} (${SPEC_COST} or pour changer)`:''}</small>`.replace('<small> · ','<small>').replace('<small></small>','');
+    else if(S.wave<3&&!tuto&&!waveActive&&!duel()&&!$('toast').classList.contains('on')){// conseil des premières vagues
+      const k=hand.some(k=>TOWERS[k]&&energy>=CARDS[k].cost);
+      if(!towers.length&&k)html=`Choisis une carte <b>Tour</b>, puis ${TOUCH?'touche':'clique'} près d'un chemin`;
+      else if(towers.length)html=`${k?'Pose d\'autres tours, ou lance':'Prêt ? Lance'} la vague${TOUCH?'':' avec <kbd>N</kbd>'}`}
     $('prompt').style.display=html?'block':'none';$('promptTxt').innerHTML=html;
     $('upbtn').style.visibility=near?'visible':'hidden';$('prompt').classList.toggle('nb',!near);
     $('sellbtn').style.visibility=near?'visible':'hidden';$('specbtn').style.visibility=near&&specOpts(near).length?'visible':'hidden';
@@ -277,7 +281,7 @@ const STORY=[
   {t:'Le Château des Chats',x:'Il était une fois, au sommet d\'une colline brumeuse, le Château des Chats. Dans son donjon dort un trésor unique au monde : la plus grande collection de perruques jamais tricotée par des pattes de chat.'},
   {t:'Le peuple des Chauves',x:'De l\'autre côté des douves vit le peuple des Chauves : moines, papys, culturistes, ninjas, bébés… et même un PDG. Ils n\'ont qu\'un rêve : remettre des cheveux sur leurs crânes tout lisses.'},
   {t:'Le Grand Crâne Lisse',x:'Leur chef, le Grand Crâne Lisse, a juré de piquer toutes nos perruques. Chaque nuit, ses troupes traversent le pont-levis et se faufilent par trois chemins. On raconte même qu\'ils ont construit des avions…'},
-  {t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours sur les socles (les violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
+  {t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours près des chemins (les socles violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
   {t:'À toi de jouer',x:'Je suis Madame Ronronne, gardienne du château. Ce soir, c\'est toi qui commandes la défense. Bonne chance… et garde tes poils !'}
 ];
 // La « vidéo » : une cinématique jouée en direct dans le château, plan par plan.
@@ -331,8 +335,6 @@ function cineTick(dt,now){
 $('sNext').addEventListener('click',()=>{if(++storyI>=STORY.length)storyEnd();else storyGo()});
 $('sSkip').addEventListener('click',storyEnd);
 $('goStory').addEventListener('click',()=>showStory(null));
-// la première fois, l'histoire passe avant les options de partie
-const firstStory=f=>{let seen=false;try{seen=localStorage.getItem('cqp-story')==='1'}catch{}seen?f():showStory(f)};
 
 /* ---------- Retour au menu ---------- */
 // copier le lien du réseau (presse-papiers, ou sélection à l'ancienne si le navigateur refuse)
@@ -347,7 +349,7 @@ for(const id of['wikiBtn','tutoBtn','musBtn'])$('gmenuL').appendChild($(id));
 for(const c of $('ctlInv').querySelectorAll('input')){c.checked=INV[c.dataset.k]===-1;
   c.addEventListener('change',()=>{INV[c.dataset.k]=c.checked?-1:1;try{localStorage.setItem('cqp-inv',JSON.stringify(INV))}catch{}if(c.matches(':hover'))c.blur()})}
 $('ctlInv').addEventListener('keydown',e=>{if(e.code==='Space')e.stopPropagation()});// sinon Espace fait sauter le chat au lieu de cocher
-$('gmenuL').insertBefore($('ctlInv'),$('gmQuit'));
+$('gmenuL').insertBefore($('ctlInv'),$('gmQuit'));{const c=$('cmds').cloneNode(true);c.removeAttribute('id');$('gmenuL').insertBefore(c,$('gmQuit'))}
 function menuOpen(){if(!running)return;$('gmenu').style.display='grid';menuPaused=!paused&&(NET.mode==='solo'||host())&&!duel();if(menuPaused)setPause(true);$('pauseOv').style.display='none'}
 function menuClose(){$('gmenu').style.display='none';if(menuPaused){menuPaused=false;setPause(false)}}
 $('menuBtn').addEventListener('click',menuOpen);$('gmResume').addEventListener('click',menuClose);
@@ -413,12 +415,13 @@ function showSetup(m){pendingMode=m;$('setupMode').textContent='Mode : '+MODE_TX
 $('setupBack').addEventListener('click',()=>$('setup').style.display='none');
 $('setupGo').addEventListener('click',()=>{OPT.deck=$('oDeck').checked;OPT.hard=$('oHard').checked&&!$('oHard').disabled;try{localStorage.setItem('cqp-deck',OPT.deck?'1':'0');if(!$('oHard').disabled)localStorage.setItem('cqp-hard',OPT.hard?'1':'0')}catch{}$('setup').style.display='none';
   if(pendingMode==='solo'){NET.mode='solo';begin()}else if(pendingMode==='invite')connectPartie('coop');else if(pendingMode==='coop')runCoop();else runDuel()});
-$('go').addEventListener('click',()=>firstStory(()=>showSetup('solo')));
+// première partie : directement le jeu, avec le tutoriel ; les options viennent ensuite
+$('go').addEventListener('click',()=>{let vu=false;try{vu=localStorage.getItem('cqp-tuto')==='1'}catch{}if(vu)showSetup('solo');else{NET.mode='solo';begin()}});
 // bouton « Continuer » si une partie solo est sauvegardée
 {const d=readSave(),b=$('goLoad');if(d){b.style.display='';b.textContent=`Continuer · vague ${d.S.wave}${d.OPT.deck?' · deck':''}${d.OPT.hard?' · difficile':''}`}
  b.addEventListener('click',()=>{if(loadSave()){$('setup').style.display='none';begin();renderHand();toast(`Partie reprise : vague ${S.wave} terminée, prépare la suivante.`)}})}
-$('goCoop').addEventListener('click',()=>firstStory(()=>showSetup('coop')));
-$('goDuel').addEventListener('click',()=>firstStory(()=>showSetup('duel')));
+$('goCoop').addEventListener('click',()=>showSetup('coop'));
+$('goDuel').addEventListener('click',()=>showSetup('duel'));
 function runCoop(){if(PORTF)connectPartie('coop');else if(!connectNet('coop'))$('modeInfo').textContent='La coop marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
 function runDuel(){if(PORTF)connectPartie('duel');else if(!connectNet('duel'))$('modeInfo').textContent='Le 1 contre 1 marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
 if(!CAN_NET){$('goCoop').disabled=$('goDuel').disabled=true;$('modeInfo').textContent='Coop et 1 contre 1 : seulement sur PC, avec JOUER.bat.'}

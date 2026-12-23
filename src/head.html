@@ -53,15 +53,19 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #bottom{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 #energy{width:min(440px,80vw);height:18px;border-radius:9px;border:3px solid var(--ink);background:#fff;position:relative;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
 #energy i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--cy) 0 calc(10% - 3px),var(--ink) calc(10% - 3px) 10%)}
-#energy span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:12px;font-weight:900;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff}
+#energy span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:12px;font-weight:900;color:var(--ink);text-shadow:1px 1px 0 #fff,-1px 1px 0 #fff,1px -1px 0 #fff,-1px -1px 0 #fff,0 0 4px #fff,0 0 4px #fff}
 #hand{display:flex;gap:8px;pointer-events:auto}
 .card{width:clamp(62px,17.5vw,112px);height:clamp(100px,26vw,152px);padding:0;border-radius:12px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;text-align:left;transition:transform .12s;position:relative;overflow:visible}
 .card .top{background:var(--c);border-bottom:3px solid var(--ink);border-radius:8px 8px 0 0;padding:6px 7px 5px;font-family:Bangers,Impact,sans-serif;font-size:clamp(12px,2.8vw,16px);line-height:1;letter-spacing:.03em}
 .card .d{padding:5px 6px;font-size:clamp(9px,2.2vw,12px);line-height:1.2}
 .card .fam{display:block;padding:2px 6px 0;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#15101f;opacity:.6}
+.card .fam i{font-style:normal}body.phone #hand .fam i{display:none}
 body.phone .card .fam{font-size:8px;padding:1px 4px 0}
+.card .fam em{font-style:normal;color:#4a26d9}.card .fam{opacity:.8!important}
+#buyBtn.off{filter:grayscale(.85) brightness(.9)}
+#prompt small{display:block;font-size:12px;opacity:.7}
 .card .k{margin-top:auto;padding:0 7px 5px;font-size:11px;opacity:.55}
-.card .cost{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:var(--cy);border:3px solid var(--ink);display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:17px}
+.card .cost{z-index:1;position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:var(--cy);border:3px solid var(--ink);display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:17px}
 .card:hover,.card.sel{transform:translateY(-9px) rotate(-2deg)}
 .card.off{filter:grayscale(.85) brightness(.85)}
 #wave{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:auto}
@@ -154,7 +158,7 @@ body.phone #prompt{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);lef
 body.phone #prompt.nb #upbtn,body.phone #prompt.nb #sellbtn,body.phone #prompt.nb #specbtn{display:none}
 body.phone #prompt #upbtn,body.phone #prompt #sellbtn,body.phone #prompt #specbtn{font-size:14px;min-height:34px;padding:2px 8px;margin:4px 3px 0}
 body.phone #sends{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);width:140px;right:8px}
-body.phone #tuto{left:8px;right:auto;top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 290px);width:min(300px,calc(100vw - 80px));padding:8px 10px;transform:none}
+body.phone #tuto{left:8px;right:auto;bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 158px);width:min(300px,calc(100vw - 80px));padding:8px 10px;transform:none}
 body.phone #tuto::before{display:none}
 body.phone #tuto p{font-size:13.5px;margin:2px 0 6px}
 body.phone #tuto .who{font-size:16px}
@@ -204,7 +208,7 @@ body.phone #pauseOv{font-size:54px}
     <div id="energy"><i id="enBar"></i><span id="enTxt">Énergie 0 / 10</span></div>
     <div id="hand"></div>
   </div>
-  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">Carte · 100 or</button>
+  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">+1 carte · 100 or</button>
   <div id="gmenu"><div class="box panel"><h2>Menu</h2><div id="gmenuL"><button id="gmResume" class="btn">Reprendre</button><fieldset id="ctlInv"><legend>Contrôles inversés</legend><label><input type="checkbox" data-k="camx">Caméra gauche / droite</label><label><input type="checkbox" data-k="camy">Caméra haut / bas</label><label><input type="checkbox" data-k="move">Déplacements du chat</label></fieldset></div></div></div>
   <div id="placeBar"><button id="placeOk" class="btn">Valider</button><button id="placeNo" class="btn">Annuler</button></div>
   <button id="wave" class="btn">Lancer la vague ▸</button>
@@ -285,10 +289,18 @@ body.phone #pauseOv{font-size:54px}
 }
 #title .box,#end .box{max-width:600px;text-align:center;padding:22px 22px 18px;transform:rotate(-1deg)}
 #title .logo{width:96px;height:96px;margin:-62px auto 4px;display:block;transform:rotate(-6deg);filter:drop-shadow(4px 4px 0 #15101f)}
-#title h1,#end h1{font-size:clamp(46px,10vw,76px);line-height:.95;margin:0 0 8px;color:var(--pk);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+#title h1,#end h1{font-size:clamp(42px,10vw,76px);line-height:.95;margin:0 0 8px;color:var(--pk);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
 #title p,#end p{margin:8px 0}
-#title .ctl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;text-align:left;margin:12px auto;max-width:440px;font-size:14px}
-#title .ctl b{color:var(--vi)}
+.how{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;padding:0;text-align:left;font-size:13px;line-height:1.3}
+.how li{counter-increment:n;padding:8px 10px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.how b{display:block;font:400 18px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin-bottom:3px}.how b::before{content:counter(n) ". ";color:var(--pk)}
+@media (max-width:560px){.how{grid-template-columns:1fr;gap:6px}}
+#title .go.main .btn{font-size:32px;padding:10px 38px}#title .go.main #goLoad{background:#7bd35a}
+#title .go.duo .btn{font-size:21px;line-height:1.15}#title .duo small{display:block;font:700 12px Nunito,system-ui,sans-serif;letter-spacing:0}
+#title .go.plus .btn{font-size:17px;padding:4px 14px;min-height:40px;background:#fff!important}
+.cmds{margin:10px auto 0;font-size:14px}.cmds summary{cursor:pointer;font-weight:900;padding:8px}
+.cmds .ctl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;text-align:left;margin:6px auto;max-width:440px}.cmds .ctl b{color:var(--vi)}
+#gmenu .cmds{margin:0;border:3px solid var(--ink);border-radius:12px;background:#fff}#gmenu .cmds .ctl{padding:0 12px 8px;font-size:13px}
 #title .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 #title .go .btn{font-size:22px;padding:8px 20px}
 #title .go #goTuto{background:var(--cy)}
@@ -299,29 +311,39 @@ body.phone #pauseOv{font-size:54px}
 </style>
 <div id="title"><div class="box panel">
   %LOGO%
-  <h1>Chauves qui peut !</h1>
-  <p>La nuit tombe sur le château des chats. Les chauves passent le pont-levis pour piquer les perruques du donjon, puis se faufilent par trois chemins tortueux. Pose des tours chats sur les socles et des pièges sur les chemins.</p>
+  <h1>Chauves qui peut&nbsp;!</h1>
+  <p>Des chauves veulent voler les perruques du château. Arrête-les avant le donjon !</p>
+  <ol class="how">
+    <li><b>Choisis une carte</b>Les cartes « Tour » font apparaître un chat qui tire tout seul.</li>
+    <li><b>Pose-la près d'un chemin</b>Les chauves passent toujours par là.</li>
+    <li><b>Lance la vague</b>Chaque chauve battu donne de l'or pour améliorer tes tours.</li>
+  </ol>
+  <div class="go main"><button class="btn" id="goLoad" style="display:none">Continuer</button><button class="btn" id="go">Jouer</button></div>
+  <div class="go duo"><button class="btn" id="goCoop">Coop<small>Ensemble, jusqu'à 4</small></button><button class="btn" id="goDuel">1 contre 1<small>Envoie tes chauves chez l'autre</small></button></div>
+  <p id="modeInfo"></p>
+  <div class="go plus"><button class="btn" id="goTuto">Tutoriel</button><button class="btn" id="goStory">Histoire</button></div>
+  <details class="cmds" id="cmds"><summary>Toutes les commandes</summary>
   <div class="ctl">
     <b>Bouger</b><span>ZQSD / WASD · joystick</span>
     <b>Caméra</b><span>glisser la souris ou l'écran · ← →</span>
-    <b>Cartes</b><span>1 à 5 ou clic</span>
+    <b>Cartes</b><span>1 à 6 ou clic · B : en acheter une</span>
     <b>Améliorer</b><span>E près d'une tour</span>
     <b>Vendre</b><span>R près d'une tour</span>
     <b>Vague</b><span>N · bouton</span>
     <b>Sauter / courir</b><span>Espace / Maj</span>
+    <b>Ciel / sol</b><span>T près d'une tour</span>
+    <b>Zoom</b><span>molette · pincer</span>
+    <b>Vitesse</b><span>V</span>
     <b>Musique / pause</b><span>M / P</span>
+    <b>Menu</b><span>Échap</span>
   </div>
-  <p style="font-size:13px;opacity:.75"><b>Solo</b> et <b>Coop</b> (jusqu'à 4) : pas de game over, on recoud les perruques. <b>1 contre 1</b> : chacun son château, achète des chauves avec ton or pour les envoyer chez l'autre. Le premier sans perruques perd.</p>
-  <div class="go"><button class="btn" id="goStory" style="background:#fff">Histoire</button><button class="btn" id="goTuto">Tutoriel</button><button class="btn" id="goLoad" style="display:none;background:#7bd35a">Continuer</button><button class="btn" id="go">Solo</button><button class="btn" id="goCoop">Coop</button><button class="btn" id="goDuel">1 contre 1</button></div>
-  <p id="modeInfo"></p>
+  </details>
   <p id="lan"></p>
 </div></div>
 <div id="setup"><div class="box panel">
-  <h1>Options de partie</h1><p id="setupMode" style="font-size:14px"></p>
-  <label class="opt"><input type="checkbox" id="oDeck"><b>Deck à construire</b><span>Tu commences avec seulement 3 cartes. Toutes les 3 vagues : 3 cartes et 2 améliorations sont proposées. Garde 2 cartes, ou 1 amélioration qui change un peu le jeu. Plus dur : chauves plus nombreux et plus solides à chaque vague, Grand Crâne toutes les 4 vagues.</span></label>
-  <label class="opt off"><input type="checkbox" disabled><b>Vagues automatiques</b><span>Bientôt</span></label>
-  <label class="opt" id="oHardL"><input type="checkbox" id="oHard"><b>Mode difficile</b><span>Les chauves gagnent 22 % de vie à chaque vague, arrivent 60 % plus nombreux et plus vite. Avions de chauves dès la vague 2, Grand Crâne toutes les 3 vagues. Seulement 10 perruques, et à zéro c'est perdu.</span></label>
-  <label class="opt off"><input type="checkbox" disabled><b>Chauves géants</b><span>Bientôt</span></label>
+  <h1>Options de partie</h1><p id="setupMode" style="font-size:14px"></p><p style="font-size:14px">Pour une partie normale, ne coche rien.</p>
+  <label class="opt"><input type="checkbox" id="oDeck"><b>Deck à construire</b><span>Tu commences avec 3 cartes et tu en gagnes toutes les 3 vagues : à toi de choisir lesquelles. Un peu plus dur.</span></label>
+  <label class="opt" id="oHardL"><input type="checkbox" id="oHard"><b>Mode difficile</b><span>Chauves plus nombreux, plus rapides et plus solides. Seulement 10 perruques : à zéro, c'est perdu.</span></label>
   <div class="go"><button class="btn" id="setupBack" style="background:#fff">Retour</button><button class="btn" id="setupGo">Lancer la partie ▸</button></div>
 </div></div>
 <div id="pauseOv">PAUSE<span style="display:block;font:16px system-ui;-webkit-text-stroke:0;text-shadow:none;color:#fff;text-align:center">P ou clic pour reprendre</span></div>

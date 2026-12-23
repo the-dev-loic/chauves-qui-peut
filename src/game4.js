@@ -70,7 +70,7 @@ function play(i,tg){
 }
 function renderHand(){
   const hint=tuto&&STEPS[tuto.i].card;
-  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${c.d}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
+  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${cardTxt(k)}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
 }
 function buyCard(){
   if(!running)return;
@@ -116,6 +116,7 @@ function startWave(){
 const askWave=()=>{
   if(!running||waveActive)return;
   if(duel()){if(D.oppClear&&!D.ready){D.ready=true;send({t:'dready'});toast('Prêt ! On attend l\'adversaire.')}return}
+  if(!towers.length&&S.wave===0&&hand.some(k=>TOWERS[k]&&energy>=CARDS[k].cost)){toast('Pose d\'abord une tour : choisis une carte « Tour », puis un endroit près d\'un chemin.');return}
   act('wave');tutoEvt('wave');
 };
 $('wave').addEventListener('click',askWave);
@@ -180,7 +181,8 @@ const PUN={catapulte:'Chatapulte',gargouille:'Gargouchat',fantome:'Fantômiaou',
   metronome:'Métrominou',reacteur:'Chat-réacteur',montgolfichat:'Montgolfichat',vigie:'Vigiminet',mentor:'Vieux matou mentor',gardien:'Gardichat',erudit:'Érudichat',banque:'Banque à croquettes',canon:'Canon à croquettes'};
 for(const k in PUN){if(TOWERS[k])TOWERS[k].name=PUN[k];if(CARDS[k])CARDS[k].name=PUN[k]}
 for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
-const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
+const famTag=k=>`<span class="fam"><em>${TOWERS[k]?'Tour':TRAPS[k]?'Piège':'Sort'}</em>${FAMOF[k]?`<i> · ${FAMN[FAMOF[k]]}</i>`:''}</span>`;
+const cardTxt=k=>CARDS[k].d.replace(/^Socle : ./,s=>s.slice(-1).toUpperCase());
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
 const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie'],['reacteur','montgolfichat'],['corbeaux','reacteur']];
 const HATE=[['corbeaux','epouvantail','l\'épouvantail lui fait peur'],['follet','souffleur','le souffleur l\'éteint'],['siamois','mitrailleur','trop de bruit'],['vampire','citrouille','l\'odeur de citrouille'],['chef','mitrailleur','ça casse le rythme']];
@@ -323,27 +325,25 @@ function towerFire(t){
 }
 
 /* ---------- Tutoriel guidé ---------- */
-const K=TOUCH?{move:'le joystick en bas à gauche',cam:'glisse ton doigt sur l\'écran',card:'touche la carte, puis touche le terrain où la poser',up:'le bouton Améliorer',wave:'le bouton « Lancer la vague »'}
-               :{move:'ZQSD (ou WASD)',cam:'glisse avec la souris ou utilise ← →',card:'appuie sur sa touche (1 à 5) ou clique-la, puis clique sur le terrain où la poser',up:'la touche E',wave:'la touche N ou le bouton « Lancer la vague »'};
+const K=TOUCH?{move:'le joystick en bas à gauche',cam:'glisse ton doigt sur l\'écran',card:'touche la carte qui clignote, touche le bord d\'un chemin, puis Valider',up:'le bouton Améliorer',wave:'le bouton « Lancer la vague »'}
+               :{move:'ZQSD (ou WASD)',cam:'glisse avec la souris ou utilise ← →',card:'clique la carte qui clignote, puis clique au bord d\'un chemin',up:'la touche E',wave:'la touche N ou le bouton « Lancer la vague »'};
 const giveCard=(k,en)=>()=>{if(!hand.includes(k)){if(hand[0])discard.push(hand[0]);hand[0]=k}energy=Math.max(energy,en);renderHand()};
 const STEPS=[
-  {txt:()=>`Bienvenue au château des chats ! Des chauves veulent voler les perruques du donjon. Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
-  {txt:()=>`Bien. Pour tourner la caméra, ${K.cam}. Derrière toi : le pont-levis. Les chauves le traversent, puis prennent un des trois chemins.`,done:d=>d.turned>1.2},
-  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose là où tu la places. Les socles violets BONUS la rendent plus forte.',done:()=>!!buildSpot()},
-  {txt:()=>`Choisis la carte « Arbre à chat » : ${K.card}. L'aperçu et son cercle blanc montrent jusqu'où la tour tirera.`,card:'griffe',prep:giveCard('griffe',3),done:d=>d.tower},
-  {txt:()=>'Parfait ! Pose une deuxième tour ailleurs. Attention : l\'énergie ne se recharge que pendant les vagues, garde-en un peu.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
-  {txt:()=>`Les pièges se posent sur les chemins. Approche-toi d'un chemin et joue la « Toile d'araignée » : les chauves y restent collés.`,card:'toile',prep:giveCard('toile',2),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.trap},
-  {txt:()=>`Rien ne presse : quand tu es prêt, lance la vague avec ${K.wave}. Le pont-levis va descendre.`,wave:1,done:d=>d.wave||waveActive},
-  {txt:()=>'Les chats tirent tout seuls. Si un chauve passe, joue une « Pelote explosive » sur lui. Chaque chauve battu rapporte de l\'or.',card:'pelote',done:()=>!waveActive},
-  {txt:()=>`Avec l'or, améliore une tour : approche-toi d'elle et utilise ${K.up}. Elle tire plus fort, plus vite et plus loin.`,prep:()=>{S.gold=Math.max(S.gold,30)},target:()=>towers.reduce((b,t)=>!b||Math.hypot(t.x-hero.position.x,t.z-hero.position.z)<Math.hypot(b.x-hero.position.x,b.z-hero.position.z)?t:b,null),done:d=>d.up},
-  {txt:()=>'Tu sais tout ! En solo et en coop, si les perruques tombent à zéro, on en recoud. En 1 contre 1, achète des chauves avec ton or pour les envoyer chez l\'autre. Bonne défense !',end:1,done:()=>false}
+  {txt:()=>`Des chauves veulent voler nos perruques ! Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
+  {txt:()=>`Pour regarder autour de toi, ${K.cam}.`,done:d=>d.turned>1.2},
+  {txt:()=>`Pose ta première tour : ${K.card}. Le cercle blanc montre jusqu'où elle tire.`,card:'griffe',prep:giveCard('griffe',3),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.tower},
+  {txt:()=>'Encore une ! Chaque carte coûte de l\'énergie (le rond bleu). Elle ne remonte que pendant les vagues.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
+  {txt:()=>`Tes tours sont prêtes. Lance la vague avec ${K.wave}.`,wave:1,done:d=>d.wave||waveActive},
+  {txt:()=>'Tes chats tirent tout seuls. Pour les aider, joue la « Pelote explosive » : elle frappe le chauve le plus avancé.',card:'pelote',prep:giveCard('pelote',3),done:()=>!waveActive},
+  {txt:()=>`Gagné ! Avec l'or, améliore une tour : approche-toi et utilise ${K.up}.`,prep:()=>{S.gold=Math.max(S.gold,30)},target:()=>towers.reduce((b,t)=>!b||Math.hypot(t.x-hero.position.x,t.z-hero.position.z)<Math.hypot(b.x-hero.position.x,b.z-hero.position.z)?t:b,null),done:d=>d.up},
+  {txt:()=>'Tu sais jouer ! Deux astuces : les pièges se posent sur les chemins, et les socles violets rendent une tour plus forte.',end:1,done:()=>false}
 ];
 let tuto=null;
 function tutoStart(){if(!running)begin();tuto={i:-1};tutoGo(0);$('tuto').style.display='block'}
 function tutoGo(i){
   if(i>=STEPS.length)return tutoEnd();
   const s=STEPS[i];tuto={i,d:{moved:0,turned:0},px:hero.position.x,pz:hero.position.z,yaw};
-  $('tStep').textContent=`${i+1} / ${STEPS.length}`;$('tTxt').textContent=s.txt();$('tNext').textContent=s.end?'Jouer !':'Passer';
+  $('tStep').textContent=`${i+1} / ${STEPS.length}`;$('tTxt').textContent=s.txt();$('tNext').textContent=s.end?'Jouer !':'Passer';$('tQuit').style.display=s.end?'none':'';
   s.prep?.();$('wave').classList.toggle('hint',!!s.wave);renderHand();
 }
 function tutoEnd(){tuto=null;$('tuto').style.display='none';arrow.visible=false;$('wave').classList.remove('hint');renderHand();try{localStorage.setItem('cqp-tuto','1')}catch{}}
@@ -498,7 +498,7 @@ function nextPick(){
   $('pickT').textContent=sp?'Amélioration spéciale !':'Récompense !';
   $('pickP').textContent=sp?`Vague ${S.wave} : toutes les 5 vagues, choisis 1 amélioration en plus.`:`Vague ${S.wave} repoussée. Garde 2 cartes pour ton deck, ou 1 amélioration (violette).`;
   $('pickL').innerHTML=opts.map((o,i)=>{
-    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${c.d}</span></button>`}
+    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${cardTxt(o.k)}</span></button>`}
     const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
     return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');pickNav();
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
