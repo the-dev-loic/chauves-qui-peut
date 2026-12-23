@@ -69,7 +69,7 @@ const KNAME={classique:'le chauve classique',lunettes:'le chauve à lunettes (ra
 const CARDS={
   griffe:{name:'Arbre à chat',cost:3,col:'#ff6f91',d:'Socle : boules de poils en rafale. Anti-avion.'},
   siamois:{name:'Tour siamoise',cost:5,col:'#3ad7ff',d:'Socle : longue portée, gros dégâts. Anti-avion.'},
-  catapulte:{name:'Catapulte',cost:6,col:'#ff8a3d',d:'Socle : pelotes qui écrasent un groupe.'},
+  catapulte:{name:'Catapulte',cost:6,col:'#ff8a3d',d:'Socle : lance des mini-chauves en boule qui écrasent un groupe.'},
   gargouille:{name:'Chat gargouille',cost:4,col:'#b9b0dc',d:'Socle : cri de pierre sur tout ce qui l\'entoure.'},
   fantome:{name:'Chat fantôme',cost:4,col:'#9fe8ff',d:'Socle : glace et ralentit les chauves proches.'},
   toile:{name:'Toile d\'araignée',cost:2,col:'#e6e0f2',d:'Chemin : colle 6 chauves 1,5 s.'},
@@ -197,7 +197,7 @@ function perkVis(t,k){
   else if(ty==='blade'){A(toon(box(.9,.5,.06),c,.03),0,top+1.3,0);A(toon(box(.08,.9,.08),0x5a3d2b,.02),0,top+.85,0)}
   else if(ty==='claws')for(let i=0;i<3;i++){const m=toon(G(THREE.ConeGeometry,.07,.4,6),c,.02);m.rotation.z=-.4;A(m,.75,top-.5+i*.18,-.1+i*.1)}
   g.add(at(flat(G(THREE.TorusGeometry,1.25,.05,6,30),c),0,.3,0).rotateX(Math.PI/2));
-  t.g.add(g);(t.vis=t.vis||[]).push(g);burst(t.x,2.5,t.z,c,12);
+  (ty==='wings'?(g.position.y=-t.catY,t.rig):t.g).add(g);(t.vis=t.vis||[]).push(g);burst(t.x,2.5,t.z,c,12);
 }
 function perkTower(t){
   t.pk=t.pk||{};
@@ -495,14 +495,14 @@ function scratchPost(g,T,type){
   g.add(at(toon(cyl(.8,.8,.2,18),T.col),0,1.3,0));
   const house=toon(sph(.5,14,10),T.col);house.scale.y=.85;at(house,.6,.85,.1);g.add(house);
   g.add(at(flat(new THREE.CircleGeometry(.22,14),C.ink),.6,.85,.58));
-  if(type==='siamois'){g.add(at(toon(cyl(.32,.32,1.2,14),C.cy),-.55,2.2,0));g.add(at(toon(new THREE.ConeGeometry(.42,.7,14),C.vi),-.55,3.15,0))}
+  if(type==='siamois'){g.add(at(toon(cyl(.32,.32,1.2,14),C.cy),-.55,1.6,0));g.add(at(toon(new THREE.ConeGeometry(.42,.6,14),C.vi),-.55,2.48,0))}
   g.add(at(toon(cyl(.9,.9,.2,18),T.col),0,2.9,0));
   g.add(at(flat(cyl(.01,.01,.6,4),C.ink),.75,2.5,0));g.add(at(toon(sph(.12),C.yl,.025),.75,2.18,0));
   return 3;
 }
-// tours du 2e lot : socle gothique commun + un décor propre à chaque tour
+// tours du 2e lot : socle gothique commun ; l'objet de chaque chat est dans ACT (chats.js)
 const T2ACC={sorcier:['hat'],chaudron:['veil'],archer:['collar'],ninja:['veil'],vampire:['cape','fangs'],orgue:['crown'],canon:['hat'],givre:['bow'],citrouille:['fangs'],banque:['crown','glasses'],
-  chef:['bow','glasses'],souffleur:['collar'],corbeaux:['cape'],fusee:['glasses'],squelette:['fangs'],epouvantail:['hat'],bourreau:['veil','cape'],sniper:['glasses'],mitrailleur:['hat','collar'],follet:['veil']};
+  chef:['bow','glasses'],souffleur:['collar'],corbeaux:['cape'],fusee:['glasses'],squelette:['fangs'],epouvantail:['hat'],bourreau:['veil','cape'],sniper:['glasses'],mitrailleur:['hat','collar'],follet:['veil'],mentor:['glasses','collar'],erudit:['glasses','bow']};
 const T2CAT={ninja:0x1d1d28,vampire:0x2e2640,squelette:0xf5f0ff,givre:0xdff6ff,bourreau:0x2e2640,epouvantail:0xffa64d};
 function genericTower(g,T,type){
   const c=T.col,S2=C.stoneD;
@@ -511,35 +511,7 @@ function genericTower(g,T,type){
   for(const a of[0,1,2,3]){const sp=toon(G(THREE.ConeGeometry,.14,.5,4),S2,.03);at(sp,Math.sin(a*1.571+.785)*.7,.65,Math.cos(a*1.571+.785)*.7);g.add(sp)}
   g.add(at(toon(cyl(.95,.85,.25,8),S2,.05),0,2.5,0));
   g.add(at(flat(cyl(.9,.9,.04,8),c),0,2.64,0));
-  const P=new THREE.Group();at(P,-.62,2.62,.1);g.add(P);
-  const add=(m,x,y,z)=>{P.add(at(m,x,y,z));return m};
-  switch(T.p){
-    case'staff':add(toon(cyl(.05,.05,1.4,6),0x5a3d2b,.02),0,.7,0);add(toon(sph(.18,12,8),c,.03),0,1.45,0);break;
-    case'cauldron':{const k=toon(G(THREE.SphereGeometry,.38,14,10,0,6.3,Math.PI*.35,Math.PI*.65),0x2a2433,.03);add(k,0,.4,0);add(flat(G(THREE.CircleGeometry,.32,14),c),0,.6,0).rotation.x=-Math.PI/2;break}
-    case'bow':{const b=toon(G(THREE.TorusGeometry,.45,.04,6,16,Math.PI),0x8b5a32,.02);b.rotation.z=Math.PI/2;add(b,0,.7,0);add(flat(cyl(.01,.01,.9,4),0xffffff),.0,.7,0);break}
-    case'shuriken':{const m=toon(G(THREE.OctahedronGeometry,.32),0xb0b8c8,.02);m.scale.y=.25;add(m,0,.6,0);break}
-    case'coffin':{const m=toon(box(.45,1,.22),0x3a2430,.03);add(m,0,.5,0);add(flat(box(.06,.4,.02),0xc9a26a),0,.6,.12);add(flat(box(.24,.06,.02),0xc9a26a),0,.68,.12);break}
-    case'organ':for(let i=0;i<4;i++){add(toon(cyl(.08,.08,.6+i*.25,8),0xc9a26a,.02),-.2+i*.15,.3+i*.12,0)}break;
-    case'cannon':{const m=toon(cyl(.2,.26,1.1,12),0x2a2a33,.03);m.rotation.x=Math.PI/2.6;add(m,0,.45,.15);add(toon(cyl(.22,.22,.1,10),0x5a3d2b,.02),.2,.2,0).rotation.z=Math.PI/2;break}
-    case'crystal':{const m=toon(G(THREE.OctahedronGeometry,.32),c,.03);m.scale.y=1.8;add(m,0,.6,0);break}
-    case'pumpkin':{const m=toon(sph(.36,12,8),c,.03);m.scale.y=.75;add(m,0,.28,0);add(toon(cyl(.04,.05,.18,6),0x3d6b2a,.02),0,.58,0);break}
-    case'chest':add(toon(box(.6,.4,.4),0x8b5a32,.03),0,.2,0);add(toon(cyl(.22,.22,.6,10,1),0x8b5a32,.03),0,.4,0).rotation.z=Math.PI/2;for(let i=0;i<4;i++)add(flat(cyl(.08,.08,.03,10),C.yl),-.2+i*.13,.66,0);break;
-    case'baton':add(toon(cyl(.03,.03,1,6),0x2a2433,.02),0,.5,0);add(toon(box(.5,.35,.04),0x2a2433,.02),0,1.05,0);break;
-    case'horn':{// moulin à vent : les ailes tournent, et s'emballent quand il souffle
-      add(toon(cyl(.05,.08,1.5,6),0x5a3d2b,.02),0,.75,-.35);const fan=new THREE.Group();at(fan,0,1.5,-.25);P.add(fan);P.userData.fan=fan;fan.add(toon(sph(.1,10,8),C.yl,.02));
-      for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.z=i*1.571;fan.add(a);const b=toon(box(.2,.5,.04),i%2?0xf5f0ff:c,.02);b.rotation.y=.35;a.add(at(b,.05,.36,0))}break}
-    case'nest':{const n=toon(G(THREE.TorusGeometry,.32,.12,6,14),0x6b4a2a,.03);n.rotation.x=Math.PI/2;add(n,0,.15,0);for(let i=0;i<3;i++){const e=toon(sph(.11,8,6),0x8fc8b8,.02);e.scale.y=1.3;add(e,Math.sin(i*2.1)*.15,.24,Math.cos(i*2.1)*.15)}break}
-    case'jetpack':{add(toon(box(.5,.6,.3),0x4a4a58,.03),0,.55,-.15);for(const s of[-1,1]){add(toon(cyl(.11,.11,.6,8),c,.03),s*.2,.55,-.32);add(flat(G(THREE.ConeGeometry,.1,.35,8),0xff8a1a),s*.2,.08,-.32).rotation.x=Math.PI}break}
-    case'balloon':{add(toon(sph(.55,14,10),c,.04),0,1.5,0);add(toon(box(.35,.25,.35),0x8a5a32,.03),0,.55,0);for(const s of[-1,1])add(toon(cyl(.015,.015,.8,4),0x3a2a1a,.01),s*.15,.95,0);break}
-    case'rocket':{const r=toon(cyl(.13,.13,.8,10),c,.03);add(r,0,.6,0);add(toon(G(THREE.ConeGeometry,.13,.3,10),0xf5f0ff,.02),0,1.15,0);add(flat(G(THREE.ConeGeometry,.1,.25,8),C.or),0,.08,0).rotation.x=Math.PI;break}
-    case'bones':for(const r of[.5,-.5]){const b=toon(cyl(.05,.05,.8,6),0xeeeadf,.02);b.rotation.z=r;add(b,0,.45,0);add(toon(sph(.09,8,6),0xeeeadf,.02),Math.sin(-r)*.4,.45+Math.cos(r)*.4,0)}break;
-    case'scarecrow':add(toon(cyl(.05,.05,1.6,6),0x6b4a2a,.02),0,.8,0);add(toon(cyl(.04,.04,1,6),0x6b4a2a,.02),0,1.1,0).rotation.z=Math.PI/2;add(toon(sph(.2,10,8),0xe8c27a,.02),0,1.55,0);add(toon(G(THREE.ConeGeometry,.3,.35,10),0x3d2b1f,.02),0,1.8,0);break;
-    case'axe':add(toon(cyl(.04,.04,1.2,6),0x5a3d2b,.02),0,.6,0);add(toon(box(.05,.4,.35),0xb0b8c8,.02),0,1.1,.15);break;
-    case'rifle':{const m=toon(cyl(.04,.05,1.6,8),0x2a2a33,.02);m.rotation.x=Math.PI/2;add(m,0,.4,.3);add(toon(box(.14,.18,.5),0x6b4a2a,.02),0,.35,-.3);break}
-    case'gatling':for(let i=0;i<4;i++){const m=toon(cyl(.05,.05,.9,6),0x2a2a33,.02);m.rotation.x=Math.PI/2;add(m,Math.sin(i*1.57)*.1,.4+Math.cos(i*1.57)*.1,.25)}break;
-    case'wisps':for(let i=0;i<3;i++){const w=flat(sph(.14,10,8),c);w.userData.wisp=i;add(w,Math.sin(i*2.1)*.35,.6+i*.25,Math.cos(i*2.1)*.35)}break;
-  }
-  return{catY:2.66,acc:T2ACC[type]||['collar'],col:T2CAT[type],eye:T.air?C.cy:C.yl,P};
+  return{catY:2.66,acc:T2ACC[type]||['collar'],col:T2CAT[type],eye:T.air?C.cy:C.yl};
 }
 function dressCat(type,cat){
   if(type==='gargouille')for(const s of[-1,1]){const w=toon(new THREE.ConeGeometry(.45,1.2,3),0x5e5578,.03);w.rotation.z=s*1.1;at(w,s*.65,1.2,-.25);cat.add(w)}
@@ -619,7 +591,7 @@ function skinCat(cat,type,sp){
     case'tablier':B(toon(box(.5,.65,.05),0xffffff,.02),0,.75,.42);B(toon(box(.24,.16,.04),gc,.015),0,.68,.46);B(toon(box(.12,.12,.05),0xffffff,.02),0,.8,-.42);break;
     case'carquois':{const q=B(toon(cyl(.14,.12,.7,10),gc,.03),.12,1.1,-.5);q.rotation.z=-.4;for(let i=0;i<3;i++)B(toon(cone(.06,.25,4),i%2?C.red:0xffffff,.015),.3+i*.05-.05,1.58,-.55+i*.05).rotation.z=-.4;break}
     case'armure':for(const s of[-1,1])for(let i=0;i<2;i++){const p=B(toon(sph(.24-i*.03,10,8),gc,.03),s*(.45+i*.05),1.28-i*.17,0);p.scale.y=.6}B(toon(box(.55,.5,.1),gc,.03),0,.95,.36);B(toon(box(.55,.5,.1),gc,.03),0,.95,-.36);break;
-    case'pelle':{const m=B(toon(cyl(.035,.035,1.7,6),0x6b4a2a,.02),.68,.95,.12);m.rotation.z=-.1;B(toon(box(.3,.4,.05),gc,.02),.77,1.85,.12);break}
+    case'pelle':{const m=B(toon(cyl(.035,.035,1.7,6),0x6b4a2a,.02),.22,.95,-.66);m.rotation.z=-.3;B(toon(box(.3,.4,.05),gc,.02),.49,1.82,-.66).rotation.z=-.3;break}
     case'fourrure':for(let i=0;i<9;i++)B(toon(sph(.17,8,6),gc,.025),Math.sin(i*.698)*.36,1.36,Math.cos(i*.698)*.36);for(let i=0;i<9;i++)B(toon(sph(.13,8,6),gc,.02),Math.sin(i*.698)*.42,.5,Math.cos(i*.698)*.42);break;
     case'fusees':flatR(B(toon(tor(.42,.07),0x5a3218,.02),0,.72,0));for(let i=0;i<5;i++){const a=i*.6-1.2;B(toon(cyl(.07,.07,.3,8),i%2?C.yl:gc,.015),Math.sin(a)*.5,.74,Math.cos(a)*.5);B(toon(cone(.08,.14),0xffffff,.015),Math.sin(a)*.5,.96,Math.cos(a)*.5)}break;
     case'buisson':for(let i=0;i<9;i++){const l=B(toon(cone(.13,.4,4),i%2?gc:0x7a9a3a,.02),Math.sin(i*.698)*.48,.35+i%3*.42,Math.cos(i*.698)*.4-.08);l.rotation.z=-Math.sin(i*.698)*.8}break;
@@ -631,17 +603,9 @@ const UP_=new THREE.Vector3(0,1,0);
 // décor + chat d'une tour, sans la poser (sert aussi à l'aperçu)
 function towerModel(type,id){
   const T=TOWERS[type],g=new THREE.Group();
-  let catY=3,eye=C.yl,col=CATC[id%CATC.length],acc=ACC[id%ACC.length],arm=null;
+  let catY=3,eye=C.yl,col=CATC[id%CATC.length],acc=ACC[id%ACC.length];
   if(type==='griffe'||type==='siamois'){scratchPost(g,T,type);if(type==='siamois'){eye=C.cy;col=0xf3e6d0}}
   else if(type==='catapulte'){
-    g.add(at(toon(box(2,.35,1.6),0x6b4226,.05),0,.3,0));
-    for(const s of[-1,1]){const f=toon(box(.25,1.6,.25),0x8b5a32,.04);at(f,s*.7,1.2,0);g.add(f)}
-    const axle=toon(cyl(.1,.1,1.6,8),0x5a3218,.03);axle.rotation.z=Math.PI/2;g.add(at(axle,0,1.9,0));
-    arm=new THREE.Group();at(arm,0,1.9,0);g.add(arm);
-    const a=toon(box(.22,.22,2.4),0xa06a3a,.04);at(a,0,0,-.6);arm.add(a);
-    const cup=toon(new THREE.SphereGeometry(.42,12,8,0,6.3,Math.PI/2,Math.PI/2),0x8b5a32,.04);at(cup,0,.1,-1.8);arm.add(cup);
-    arm.add(at(toon(sph(.3,10,8),C.pk,.03),0,.25,-1.8));
-    for(const s of[-1,1]){const w=toon(cyl(.35,.35,.15,12),0x5a3218,.04);w.rotation.z=Math.PI/2;g.add(at(w,s*1.05,.45,.6))}
     catY=.48;acc=['hat','collar'];
   }
   else if(type==='gargouille'){
@@ -656,16 +620,19 @@ function towerModel(type,id){
     catY=1.2;acc=['veil'];
   }
   else{var gx=genericTower(g,T,type);catY=gx.catY;acc=gx.acc;eye=gx.eye;if(gx.col!==undefined)col=gx.col}
-  const cat=dressCat(type,makeCat(col,acc,eye));
-  cat.scale.setScalar(.72);at(cat,0,catY,type==='catapulte'?.55:0);g.add(cat);
-  return{g,cat,catY,arm,P:gx?gx.P:null,cb:{col,acc,eye}}}
+  if(type!=='fantome'&&type!=='catapulte')g.add(at(blob(.47),0,catY+.03,0));
+  fuse(g,'base|'+type);
+  const cat=fuseCat(dressCat(type,makeCat(col,acc,eye)),['chat',type,col,acc,eye].join());cat.scale.setScalar(CS);
+  const act=makeRig(type,cat,catY);g.add(act.rig);animTower({type,id,act,cat,catY},0,0);
+  return{g,cat,catY,act,cb:{col,acc,eye}}}
 function placeTower(type,pad,lv=1,id){
-  id=id??++tid;const T=TOWERS[type],{g,cat,catY,arm,P,cb}=towerModel(type,id);
+  id=id??++tid;const T=TOWERS[type],{g,cat,catY,act,cb}=towerModel(type,id);
   const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:type==='fantome'?C.cy:C.wh,transparent:true,opacity:.35,depthWrite:false}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.27;ring.scale.setScalar(T.range);g.add(ring);
   const lvl=new THREE.Group();g.add(lvl);
   at(g,pad.x,0,pad.z);scene.add(g);pad.used=true;pad.g.visible=false;
-  const t={id,type,pad,x:pad.x,z:pad.z,lv:1,cd:0,g,cat,catY,arm,ring,lvl,range:T.range,dmg:T.dmg,rate:T.rate,slowF:T.slow||1,anim:0,fx:T.fx,prop:P};
+  const t={id,type,pad,x:pad.x,z:pad.z,lv:1,cd:0,g,cat,catY,act,rig:act.rig,ring,lvl,range:T.range,dmg:T.dmg,rate:T.rate,slowF:T.slow||1,anim:0,fx:T.fx};
+  {const q=nearestPathPt(t.x,t.z);if(q)faceTo(t,q.x,q.z);t.yc=t.yaw;act.rig.rotation.y=t.yaw||0}// il regarde le chemin le plus proche
   t.rank=1;t.xp=0;t.mut=0;t.cb=cb;
   if(T.fx==='bank'){t.bankI=10;t.bankG=8;t.bankC=10}
   if(pad.bonus){t.dmg*=1.4;t.range+=2;t.rate*=.8;ring.scale.setScalar(t.range);ring.material.color.set(0xc08cff);
@@ -695,10 +662,13 @@ function tierVis(t){
     for(let i=0;i<4;i++){const a=i*1.571,x=Math.sin(a)*1.45,z=Math.cos(a)*1.45;G2.add(at(toon(cyl(.16,.1,.5,6),0x3a3346,.03),x,.45,z));G2.add(at(flat(G(THREE.ConeGeometry,.13,.35,6),0xff8a1a),x,.85,z))}}
   // palier 3 : couronne de cristal qui flotte et tourne, halo violet
   if(tier>=3){const cr=new THREE.Group();for(let i=0;i<5;i++){const a=i/5*6.283,k=flat(G(THREE.OctahedronGeometry,.17),c);at(k,Math.sin(a)*.55,0,Math.cos(a)*.55);k.scale.y=1.8;cr.add(k)}
-    cr.add(at(flat(G(THREE.OctahedronGeometry,.26),0xffffff),0,.15,0));at(cr,0,top+1.4,0);G2.add(cr);t.crown=cr;
+    cr.add(at(flat(G(THREE.OctahedronGeometry,.26),0xffffff),0,.15,0));fuse(cr,'couronne|'+c);at(cr,0,visTop(t)+1.6,0);t.crown=cr;
     const h=new THREE.Mesh(G(THREE.RingGeometry,1.7,2.05,32),new THREE.MeshBasicMaterial({color:0xc08cff,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}));h.rotation.x=-Math.PI/2;h.position.y=.22;G2.add(h)}
+  fuse(G2,'palier|'+t.type+tier);if(t.crown)G2.add(t.crown);
   return up?tier:0}
 // le chat devient de plus en plus gothique à chaque palier
+// hauteur libre au-dessus du chat : étoiles et couronnes ne cachent plus son visage (le ballon de la montgolfière dépasse)
+const visTop=t=>TOWERS[t.type].top+(t.type==='montgolfichat'?2.4:t.type==='catapulte'?0:.8);
 const HATS=new Set(['hat','crown','tophat','gcrown']);
 function gothCat(t,tier){
   if(!t.cb)return;const{acc,eye}=t.cb,sk=t.spec&&SKINS[t.type]&&SKINS[t.type][t.spec],dark=new THREE.Color(sk?sk[1]:t.cb.col).lerp(new THREE.Color(0x1a1424),(sk?[0,.12,.24,.36]:[0,.35,.6,.8])[tier]).getHex();
@@ -708,8 +678,8 @@ function gothCat(t,tier){
   if(tier>=3){a=a.filter(x=>x!=='tophat');a.push('gcrown','lantern','fangs')}
   // tenue de spécialisation : elle remplace coiffe et accessoires, on garde les signes de palier
   if(sk){a=tier>=2?['skull']:[];if(tier>=1&&t.spec==='ground')a.push('gcape');if(tier>=3)a.push('lantern','fangs')}
-  const o=t.cat,n=dressCat(t.type,makeCat(dark,[...new Set(a)],tier>=2?C.red:eye));if(sk)skinCat(n,t.type,t.spec);
-  n.scale.copy(o.scale);n.position.copy(o.position);n.position.y=t.catY;n.rotation.copy(o.rotation);t.g.remove(o);t.g.add(n);t.cat=n}
+  const e2=tier>=2?C.red:eye,L=[...new Set(a)],n=dressCat(t.type,makeCat(dark,L,e2));if(sk)skinCat(n,t.type,t.spec);
+  fuseCat(n,['chat',t.type,dark,L,e2,sk?t.spec:0].join());n.scale.setScalar(CS);t.rig.remove(t.cat);t.rig.add(n);t.cat=n;animTower(t,0,performance.now())}
 function relevel(t,lv){const{id,type,pad,rank,xp,mut,spec}=t;removeTower(t);const n=placeTower(type,pad,Math.max(1,lv),id);restoreXp(n,rank,xp,mut);if(spec)setSpec(n,spec);return n}
 function removeTower(t){const i=towers.indexOf(t);if(i<0)return;towers.splice(i,1);scene.remove(t.g);t.pad.used=false;t.pad.g.visible=true;if(near===t)near=null}
 function upgrade(t,free){
@@ -724,9 +694,9 @@ function upgrade(t,free){
   else{t.dmg*=1.3;t.rate*=.93;t.range+=.4;if(t.type==='fantome'||t.fx==='scare')t.slowF=Math.max(.12,t.slowF-.03)}
   t.ring.scale.setScalar(t.range);
   // étoiles : 2 en ligne jusqu'au niveau 3, puis une couronne qui grandit
-  const n=t.lv-1,top=TOWERS[t.type].top+.8,col=t.lv>=10?C.red:t.lv>=6?C.vi:t.lv>=3?C.yl:C.cy;
+  const n=t.lv-1,top=visTop(t)+.8,col=t.lv>=10?C.red:t.lv>=6?C.vi:t.lv>=3?C.yl:C.cy;
   t.lvl.clear();for(let i=0;i<n;i++){const st=toon(G(THREE.OctahedronGeometry,.2),col,.03);
-    if(n<=2)at(st,(i-.5)*.55,top,0);else{const a=i/n*6.283,r=.45+Math.min(n,12)*.03;at(st,Math.sin(a)*r,top+(i>=12?.4:0),Math.cos(a)*r)}t.lvl.add(st)}
+    if(n<=2)at(st,(i-.5)*.55,top,0);else{const a=i/n*6.283,r=.45+Math.min(n,12)*.03;at(st,Math.sin(a)*r,top+(i>=12?.4:0),Math.cos(a)*r)}t.lvl.add(st)}fuse(t.lvl,['etoiles',top,n,col].join());
   burst(t.x,2.5,t.z,C.yl,14);const nt=tierVis(t);
   if(!free&&nt)announce(`${TOWERS[t.type].name} passe au palier ${TIERN[nt]} !`);
   else if(!free){announce(`${TOWERS[t.type].name} niveau ${t.lv} !${t.fx==='bank'?` Amélioré : ${t.up} (+${t.bankG} or toutes les ${t.bankI} s).`:''}`);sendTowers();tutoEvt('up')}

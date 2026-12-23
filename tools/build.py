@@ -18,7 +18,7 @@ def wr(p, s):
 
 logo = rd(S + '/logo.svg')
 logo = re.sub(r'<metadata>.*?</metadata>', '', logo, flags=re.S).replace(' xmlns:c2pa="http://c2pa.org/manifest"', '')
-html = rd(S + '/head.html').replace('%LOGO%', logo) + ''.join(rd(f'{S}/game{i}.js') for i in range(1, 6))
+html = rd(S + '/head.html').replace('%LOGO%', logo) + ''.join(rd(f'{S}/{f}.js') for f in ('game1', 'game2', 'game3', 'chats', 'game4', 'game5'))
 
 # vérification syntaxe du bloc JS unique
 i = html.index('<script>\n{') + 8; j = html.rindex('</script>')
