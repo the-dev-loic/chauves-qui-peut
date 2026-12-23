@@ -17,6 +17,7 @@ Pour un nouveau fil Claude : lire ce fichier en entier avant de toucher au code.
 - Pose libre des tours dans la cour (pas sur chemins/murs) ; 4 socles bonus violets. Niveaux illimités. Vente = 40 or + 70 % des améliorations.
 - Souris : touche 1-6 ou clic carte = viser, clic = poser, clic droit/Échap = annuler. Téléphone : aperçu déplacé au doigt, bouton Valider obligatoire. Départ face au pont-levis. Paysage supporté. Glisser vers le haut = vue de haut, pincer = zoom.
 - Touches : N vague, E améliorer, R vendre, T spécialisation ciel/sol, B carte au hasard (100 or), V vitesse ×1/×2/×3, P pause, M musique, Échap = menu (Wiki, Tuto, Musique, Quitter).
+- Contrôles inversés (menu de partie, INV dans game4, `cqp-inv`) : caméra gauche/droite, caméra haut/bas, déplacements ; éteints par défaut.
 - Mode deck rendu plus dur (vie 1,15×1,17^v, +30 % de chauves, Grand Crâne toutes les 4 vagues). Mode difficile (pas en duel).
 - XP des tours : rang +4 % dégâts, mutation au rang 10. Paliers visuels aux niveaux 4/7/10 (socle+fanions, or+braseros, couronne de cristal) et le chat devient de plus en plus gothique.
 - Familles de chats avec une couleur de carte chacune (Magie, Armes, Ombre, Pierre et givre, Chats de salon, Soutien, Ciel) ; affinités : même famille +10 %, copains +25 %, famille rivale −15 %, chat détesté −30 % (rayon 5 m).
@@ -40,4 +41,4 @@ Test fumée : `node tools/smoke.js` (sert la racine, charge le jeu, pose une tou
 ## Réseau
 `?room=coop` (hôte autoritaire : snap, towers [id,type,padRef,lv,mut,rank,spec], act to:'host') et `?room=duel` (chacun simule son château).
 
-Sur le portfolio (`/jeux/chauves-qui-peut/`, constante PORTF), `serveur/` ne sert pas : comptes, salon et relais viennent de `/jeux/_lib/en-ligne.js` (voir `docs/en-ligne.md` du dépôt portofolio). `connectPartie`/`lancerPartie` (game3) traduisent la partie commune en messages `onNet`. Tout nouveau type de message doit être ajouté à DE_HOTE, DE_TOUS ou DE_DUEL et contrôlé dans `messageOk`, sinon il est ignoré en ligne. Pour livrer : build, puis copier `public/index.html` dans `public/jeux/chauves-qui-peut/` du portfolio.
+Sur le portfolio (`/jeux/chauves-qui-peut/`, constante PORTF), `serveur/` ne sert pas : comptes, salon et relais viennent de `/jeux/_lib/en-ligne.js` (voir `docs/en-ligne.md` du dépôt portofolio). `connectPartie`/`lancerPartie` (game3) traduisent la partie commune en messages `onNet`. Tout nouveau type de message doit être ajouté à DE_HOTE, DE_TOUS ou DE_DUEL et contrôlé dans `messageOk`, sinon il est ignoré en ligne. Pour livrer : build, puis copier `public/index.html` dans `public/jeux/chauves-qui-peut/` du portfolio, en gardant ses deux scripts ajoutés dans `<head>` (`/jeux/_lib/clavier.js` et `fluide.js`).
