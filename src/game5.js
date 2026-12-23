@@ -262,8 +262,9 @@ function begin(){
   $('title').style.display='none';running=true;updateNet();musStart();
   if(OPT.hard&&host()&&!duel()&&S.wave===0){S.lives=10;toast('Mode difficile : 10 perruques, et à zéro c\'est perdu.')}
   if(!hand.length){draw=shuffle((OPT.deck?START_DECK:DECK).slice());for(let i=0;i<HAND;i++)drawCard();
-    // première main : toujours au moins une tour
-    if(!hand.some(k=>TOWERS[k])){const j=draw.findIndex(k=>TOWERS[k]);if(j>=0){draw.push(hand[0]);hand[0]=draw.splice(j,1)[0]}}}
+    // première main : toujours au moins une tour qu'on peut payer tout de suite
+    const payable=k=>TOWERS[k]&&CARDS[k].cost<=energy;
+    if(!hand.some(payable)){const j=draw.findIndex(payable);if(j>=0){draw.push(hand[0]);hand[0]=draw.splice(j,1)[0]}}}
   yaw=0;renderHand();shownE=-1;// on commence face au pont-levis
   if(duel())return;
   let seen=false;try{seen=localStorage.getItem('cqp-tuto')==='1'}catch{}

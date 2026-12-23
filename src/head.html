@@ -184,6 +184,17 @@ body.phone #pauseOv{font-size:54px}
 @media (pointer:coarse){#joy{display:block}.kb{display:none}#upbtn,#sellbtn,#specbtn{display:inline-block}}
 #specbtn{background:#c9f0ff}
 @media (max-width:600px){#mini{width:80px;height:128px}#tutoBtn{top:calc(max(10px,env(safe-area-inset-top)) + 140px)}#menuBtn{top:calc(max(10px,env(safe-area-inset-top)) + 188px)}#wikiBtn{top:calc(max(10px,env(safe-area-inset-top)) + 236px)}#musBtn{top:calc(max(10px,env(safe-area-inset-top)) + 284px)}#pauseBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#speedBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#stats{font-size:13px}#prompt{bottom:190px}#sends{bottom:250px;width:150px}#sends button{font-size:13px}}
+/* main : nom, prix et image ; le texte complet s'ouvre au survol ou quand la carte est choisie */
+#hand .card .im{flex:1 1 0;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+#hand .card svg.im{padding:6px;fill:none;stroke:#15101f;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#hand .card .top{font-size:clamp(13px,3vw,16px);padding-right:4px;overflow-wrap:anywhere}
+#hand .card .fam{font-size:12px;padding:0 6px 5px;text-align:center}#hand .card .fam i{display:none}
+#hand .card .k{position:absolute;left:6px;bottom:4px;margin:0;padding:0;font-size:14px;font-weight:900}
+#hand .card .d{display:none;position:absolute;left:50%;bottom:calc(100% + 16px);width:210px;margin-left:-105px;padding:9px 12px;font-size:16px;line-height:1.3;text-align:center;background:#fff;color:#15101f;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);z-index:3;pointer-events:none;overflow:visible;-webkit-line-clamp:unset}
+#hand .card:hover .d,#hand .card:focus-visible .d,#hand .card.sel .d,#hand .card.aim .d{display:block}
+#hand:hover .card:not(:hover) .d{display:none}
+body.phone #hand .card .top{font-size:13px;letter-spacing:0}body.phone #hand .card svg.im{padding:2px}body.phone #hand .card.aim,body.phone #hand .card.sel{transform:none;top:-12px}body.phone #hand .card .fam{font-size:11px;padding:0 3px 3px}
+body.phone #hand .card .d{font-size:15px;position:fixed;left:130px;right:8px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 190px);width:auto;margin:0}
 </style>
 <div id="hud">
   <div id="stats" class="panel">
