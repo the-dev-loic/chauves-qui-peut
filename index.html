@@ -42,6 +42,8 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #invite{display:none;margin-top:8px;padding:4px 10px;font-size:12px;width:max-content;max-width:60vw;background:var(--cy)}
 #invite{pointer-events:auto!important}.ip{user-select:text;-webkit-user-select:text;cursor:text}.cpy{font-size:13px!important;padding:1px 8px!important;min-height:24px!important;margin-left:4px;box-shadow:2px 2px 0 var(--ink)!important;vertical-align:middle}
 #opp{display:none;margin-top:8px;padding:6px 10px;font-size:13px;width:max-content;max-width:62vw;background:#ffd0e0;transform:rotate(1deg)}
+#vue{display:none;margin-top:8px;pointer-events:none;color:#fff;font:400 20px Bangers,Impact,sans-serif;text-shadow:2px 2px 0 var(--ink)}#vueBtn{display:block;color:var(--ink);text-shadow:none;margin-top:4px;font-size:15px;min-height:38px;padding:4px 12px;pointer-events:auto}
+body.regarde #vue{display:block}body.regarde :is(#bottom,#wave,#buyBtn,#sends,#prompt,#pauseBtn,#speedBtn,#invite){display:none!important}#endWait:empty{display:none}
 #opp b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:17px}
 #mini{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:118px;height:190px;background:#2d4a3e;border-radius:12px}
 #toast{position:absolute;top:84px;left:50%;transform:translateX(-50%) rotate(-1deg);padding:8px 16px;font-size:16px;text-align:center;max-width:min(90vw,520px);opacity:0;transition:opacity .25s;background:var(--yl)}
@@ -53,15 +55,19 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #bottom{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 #energy{width:min(440px,80vw);height:18px;border-radius:9px;border:3px solid var(--ink);background:#fff;position:relative;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
 #energy i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--cy) 0 calc(10% - 3px),var(--ink) calc(10% - 3px) 10%)}
-#energy span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:12px;font-weight:900;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff}
+#energy span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:12px;font-weight:900;color:var(--ink);text-shadow:1px 1px 0 #fff,-1px 1px 0 #fff,1px -1px 0 #fff,-1px -1px 0 #fff,0 0 4px #fff,0 0 4px #fff}
 #hand{display:flex;gap:8px;pointer-events:auto}
 .card{width:clamp(62px,17.5vw,112px);height:clamp(100px,26vw,152px);padding:0;border-radius:12px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;text-align:left;transition:transform .12s;position:relative;overflow:visible}
 .card .top{background:var(--c);border-bottom:3px solid var(--ink);border-radius:8px 8px 0 0;padding:6px 7px 5px;font-family:Bangers,Impact,sans-serif;font-size:clamp(12px,2.8vw,16px);line-height:1;letter-spacing:.03em}
 .card .d{padding:5px 6px;font-size:clamp(9px,2.2vw,12px);line-height:1.2}
 .card .fam{display:block;padding:2px 6px 0;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#15101f;opacity:.6}
+.card .fam i{font-style:normal}body.phone #hand .fam i{display:none}
 body.phone .card .fam{font-size:8px;padding:1px 4px 0}
+.card .fam em{font-style:normal;color:#4a26d9}.card .fam{opacity:.8!important}
+#buyBtn.off{filter:grayscale(.85) brightness(.9)}
+#prompt small{display:block;font-size:12px;opacity:.7}
 .card .k{margin-top:auto;padding:0 7px 5px;font-size:11px;opacity:.55}
-.card .cost{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:var(--cy);border:3px solid var(--ink);display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:17px}
+.card .cost{z-index:1;position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:var(--cy);border:3px solid var(--ink);display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:17px}
 .card:hover,.card.sel{transform:translateY(-9px) rotate(-2deg)}
 .card.off{filter:grayscale(.85) brightness(.85)}
 #wave{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:auto}
@@ -154,7 +160,7 @@ body.phone #prompt{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);lef
 body.phone #prompt.nb #upbtn,body.phone #prompt.nb #sellbtn,body.phone #prompt.nb #specbtn{display:none}
 body.phone #prompt #upbtn,body.phone #prompt #sellbtn,body.phone #prompt #specbtn{font-size:14px;min-height:34px;padding:2px 8px;margin:4px 3px 0}
 body.phone #sends{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 176px);width:140px;right:8px}
-body.phone #tuto{left:8px;right:auto;top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 290px);width:min(300px,calc(100vw - 80px));padding:8px 10px;transform:none}
+body.phone #tuto{left:8px;right:auto;bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 158px);width:min(300px,calc(100vw - 80px));padding:8px 10px;transform:none}
 body.phone #tuto::before{display:none}
 body.phone #tuto p{font-size:13.5px;margin:2px 0 6px}
 body.phone #tuto .who{font-size:16px}
@@ -188,6 +194,7 @@ body.phone #pauseOv{font-size:54px}
   </div>
   <div id="invite" class="panel"></div>
   <div id="opp" class="panel"></div>
+  <div id="vue"><b id="vueT"></b><button class="btn" id="vueBtn" type="button"></button></div>
   <canvas id="mini" class="panel" width="118" height="190"></canvas>
   <button id="tutoBtn" class="btn">Tuto</button>
   <button id="menuBtn" class="btn">Menu</button>
@@ -204,7 +211,7 @@ body.phone #pauseOv{font-size:54px}
     <div id="energy"><i id="enBar"></i><span id="enTxt">Énergie 0 / 10</span></div>
     <div id="hand"></div>
   </div>
-  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">Carte · 100 or</button>
+  <button id="buyBtn" class="btn" title="Acheter une carte au hasard (B)">+1 carte · 100 or</button>
   <div id="gmenu"><div class="box panel"><h2>Menu</h2><div id="gmenuL"><button id="gmResume" class="btn">Reprendre</button><fieldset id="ctlInv"><legend>Contrôles inversés</legend><label><input type="checkbox" data-k="camx">Caméra gauche / droite</label><label><input type="checkbox" data-k="camy">Caméra haut / bas</label><label><input type="checkbox" data-k="move">Déplacements du chat</label></fieldset></div></div></div>
   <div id="placeBar"><button id="placeOk" class="btn">Valider</button><button id="placeNo" class="btn">Annuler</button></div>
   <button id="wave" class="btn">Lancer la vague ▸</button>
@@ -285,10 +292,18 @@ body.phone #pauseOv{font-size:54px}
 }
 #title .box,#end .box{max-width:600px;text-align:center;padding:22px 22px 18px;transform:rotate(-1deg)}
 #title .logo{width:96px;height:96px;margin:-62px auto 4px;display:block;transform:rotate(-6deg);filter:drop-shadow(4px 4px 0 #15101f)}
-#title h1,#end h1{font-size:clamp(46px,10vw,76px);line-height:.95;margin:0 0 8px;color:var(--pk);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+#title h1,#end h1{font-size:clamp(42px,10vw,76px);line-height:.95;margin:0 0 8px;color:var(--pk);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
 #title p,#end p{margin:8px 0}
-#title .ctl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;text-align:left;margin:12px auto;max-width:440px;font-size:14px}
-#title .ctl b{color:var(--vi)}
+.how{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;padding:0;text-align:left;font-size:13px;line-height:1.3}
+.how li{counter-increment:n;padding:8px 10px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.how b{display:block;font:400 18px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin-bottom:3px}.how b::before{content:counter(n) ". ";color:var(--pk)}
+@media (max-width:560px){.how{grid-template-columns:1fr;gap:6px}}
+#title .go.main .btn{font-size:32px;padding:10px 38px}#title .go.main #goLoad{background:#7bd35a}
+#title .go.duo .btn{font-size:21px;line-height:1.15}#title .duo small{display:block;font:700 12px Nunito,system-ui,sans-serif;letter-spacing:0}
+#title .go.plus .btn{font-size:17px;padding:4px 14px;min-height:40px;background:#fff!important}
+.cmds{margin:10px auto 0;font-size:14px}.cmds summary{cursor:pointer;font-weight:900;padding:8px}
+.cmds .ctl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;text-align:left;margin:6px auto;max-width:440px}.cmds .ctl b{color:var(--vi)}
+#gmenu .cmds{margin:0;border:3px solid var(--ink);border-radius:12px;background:#fff}#gmenu .cmds .ctl{padding:0 12px 8px;font-size:13px}
 #title .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 #title .go .btn{font-size:22px;padding:8px 20px}
 #title .go #goTuto{background:var(--cy)}
@@ -318,29 +333,39 @@ body.phone #pauseOv{font-size:54px}
   <circle cx="40" cy="34.5" r="1.1" fill="#fff"/>
   <ellipse cx="32" cy="42" rx="2.6" ry="2" fill="#ff4f8b" stroke="#15101f" stroke-width="1.5"/>
 </svg>
-  <h1>Chauves qui peut !</h1>
-  <p>La nuit tombe sur le château des chats. Les chauves passent le pont-levis pour piquer les perruques du donjon, puis se faufilent par trois chemins tortueux. Pose des tours chats sur les socles et des pièges sur les chemins.</p>
+  <h1>Chauves qui peut&nbsp;!</h1>
+  <p>Des chauves veulent voler les perruques du château. Arrête-les avant le donjon !</p>
+  <ol class="how">
+    <li><b>Choisis une carte</b>Les cartes « Tour » font apparaître un chat qui tire tout seul.</li>
+    <li><b>Pose-la près d'un chemin</b>Les chauves passent toujours par là.</li>
+    <li><b>Lance la vague</b>Chaque chauve battu donne de l'or pour améliorer tes tours.</li>
+  </ol>
+  <div class="go main"><button class="btn" id="goLoad" style="display:none">Continuer</button><button class="btn" id="go">Jouer</button></div>
+  <div class="go duo"><button class="btn" id="goCoop">Coop<small>Ensemble, jusqu'à 4</small></button><button class="btn" id="goDuel">1 contre 1<small>Envoie tes chauves chez l'autre</small></button></div>
+  <p id="modeInfo"></p>
+  <div class="go plus"><button class="btn" id="goTuto">Tutoriel</button><button class="btn" id="goStory">Histoire</button></div>
+  <details class="cmds" id="cmds"><summary>Toutes les commandes</summary>
   <div class="ctl">
     <b>Bouger</b><span>ZQSD / WASD · joystick</span>
     <b>Caméra</b><span>glisser la souris ou l'écran · ← →</span>
-    <b>Cartes</b><span>1 à 5 ou clic</span>
+    <b>Cartes</b><span>1 à 6 ou clic · B : en acheter une</span>
     <b>Améliorer</b><span>E près d'une tour</span>
     <b>Vendre</b><span>R près d'une tour</span>
     <b>Vague</b><span>N · bouton</span>
     <b>Sauter / courir</b><span>Espace / Maj</span>
+    <b>Ciel / sol</b><span>T près d'une tour</span>
+    <b>Zoom</b><span>molette · pincer</span>
+    <b>Vitesse</b><span>V</span>
     <b>Musique / pause</b><span>M / P</span>
+    <b>Menu</b><span>Échap</span>
   </div>
-  <p style="font-size:13px;opacity:.75"><b>Solo</b> et <b>Coop</b> (jusqu'à 4) : pas de game over, on recoud les perruques. <b>1 contre 1</b> : chacun son château, achète des chauves avec ton or pour les envoyer chez l'autre. Le premier sans perruques perd.</p>
-  <div class="go"><button class="btn" id="goStory" style="background:#fff">Histoire</button><button class="btn" id="goTuto">Tutoriel</button><button class="btn" id="goLoad" style="display:none;background:#7bd35a">Continuer</button><button class="btn" id="go">Solo</button><button class="btn" id="goCoop">Coop</button><button class="btn" id="goDuel">1 contre 1</button></div>
-  <p id="modeInfo"></p>
+  </details>
   <p id="lan"></p>
 </div></div>
 <div id="setup"><div class="box panel">
-  <h1>Options de partie</h1><p id="setupMode" style="font-size:14px"></p>
-  <label class="opt"><input type="checkbox" id="oDeck"><b>Deck à construire</b><span>Tu commences avec seulement 3 cartes. Toutes les 3 vagues : 3 cartes et 2 améliorations sont proposées. Garde 2 cartes, ou 1 amélioration qui change un peu le jeu. Plus dur : chauves plus nombreux et plus solides à chaque vague, Grand Crâne toutes les 4 vagues.</span></label>
-  <label class="opt off"><input type="checkbox" disabled><b>Vagues automatiques</b><span>Bientôt</span></label>
-  <label class="opt" id="oHardL"><input type="checkbox" id="oHard"><b>Mode difficile</b><span>Les chauves gagnent 22 % de vie à chaque vague, arrivent 60 % plus nombreux et plus vite. Avions de chauves dès la vague 2, Grand Crâne toutes les 3 vagues. Seulement 10 perruques, et à zéro c'est perdu.</span></label>
-  <label class="opt off"><input type="checkbox" disabled><b>Chauves géants</b><span>Bientôt</span></label>
+  <h1>Options de partie</h1><p id="setupMode" style="font-size:14px"></p><p style="font-size:14px">Pour une partie normale, ne coche rien.</p>
+  <label class="opt"><input type="checkbox" id="oDeck"><b>Deck à construire</b><span>Tu commences avec 3 cartes et tu en gagnes toutes les 3 vagues : à toi de choisir lesquelles. Un peu plus dur.</span></label>
+  <label class="opt" id="oHardL"><input type="checkbox" id="oHard"><b>Mode difficile</b><span>Chauves plus nombreux, plus rapides et plus solides. Seulement 10 perruques : à zéro, c'est perdu.</span></label>
   <div class="go"><button class="btn" id="setupBack" style="background:#fff">Retour</button><button class="btn" id="setupGo">Lancer la partie ▸</button></div>
 </div></div>
 <div id="pauseOv">PAUSE<span style="display:block;font:16px system-ui;-webkit-text-stroke:0;text-shadow:none;color:#fff;text-align:center">P ou clic pour reprendre</span></div>
@@ -350,7 +375,7 @@ body.phone #pauseOv{font-size:54px}
   <div class="row"><span class="who">Madame Ronronne raconte… <span class="dots" id="sDots"></span></span><span><button class="btn" id="sSkip" style="background:#fff">Passer ▸▸</button> <button class="btn" id="sNext">Suivant ▸</button></span></div></div></div>
 <div id="quit"><div class="box panel"><h2 class="ttl" style="font-size:34px;margin:0 0 6px">Retour au menu ?</h2><p id="quitP">La partie en cours sera perdue.</p>
   <div class="go"><button class="btn" id="quitNo" style="background:#fff">Continuer</button><button class="btn" id="quitYes">Revenir au menu</button></div></div></div>
-<div id="end"><div class="box panel"><h1 id="endT"></h1><p id="endP"></p><button class="btn" id="endBtn">Retour au menu</button></div></div>
+<div id="end"><div class="box panel"><h1 id="endT"></h1><p id="endP"></p><p id="endWait"></p><button class="btn" id="endNext" type="button" style="display:none"></button> <button class="btn" id="endBtn">Retour au menu</button></div></div>
 
 <script src="vendor/three.min.js"></script>
 <script>
@@ -1016,7 +1041,7 @@ arrow.visible=false;scene.add(arrow);
 
 /* ---------- Réseau : coop (hôte unique) ou duel (chacun son château) ---------- */
 const NET={ws:null,id:0,slot:0,isHost:true,online:false,peers:[],mode:'solo'};
-const D={side:0,ready:false,oppReady:false,oppClear:true,timer:30,over:false,opp:{l:50,w:0,n:0,inc:0},statT:0};
+const D={vue:'',stats:{},tours:{},perdant:'',side:0,ready:false,oppReady:false,oppClear:true,timer:30,over:false,opp:{l:50,w:0,n:0,inc:0},statT:0};
 // sur le portfolio : comptes, salon et relais communs du site (window.EnLigne), au lieu de serveur/
 const PORTF=location.pathname.startsWith('/jeux/chauves-qui-peut/');
 const CAN_NET=PORTF||/^https?:$/.test(location.protocol)&&!/claude|github\.io/.test(location.host);
@@ -1047,13 +1072,15 @@ const MODE_NET={coop:'Coop',duel:'1 contre 1'};
 let partie=null,partieOuvre=false,netPause=false;
 const noms=new Map(); // pseudo -> numéro (1 à 4 : couleur du chat), donné par l'hôte
 const PERTE=new Set(['pos','snap','dstat']); // envoyés sans cesse : une perte est sans effet
-function envoyerPartie(m){const o={volatil:PERTE.has(m.t)};if(m.to==='host')o.a=partie.hote;try{partie.envoyer(m,o)}catch(e){console.warn(e)}}
+const regarde=()=>!!partie&&partie.spectateur; // on regarde un duel sans y jouer
+const public_=()=>partie&&!partie.spectateur&&duel()?partie.attente:[]; // ceux qui regardent mon duel
+function envoyerPartie(m){if(regarde())return;const o={volatil:PERTE.has(m.t)};if(m.to==='host')o.a=partie.hote;try{partie.envoyer(m,o)}catch(e){console.warn(e)}}
 // tout vient d'autres joueurs : on ne garde que les messages permis à leur auteur et bien formés
-const DE_HOTE=new Set(['snap','towers','toast','fx','pause','speed','gameover']),DE_TOUS=new Set(['pos','act','buy']),DE_DUEL=new Set(['dready','dclear','dwave','dsend','dstat','dlost','pause']);
+const DE_HOTE=new Set(['snap','towers','toast','fx','pause','speed','gameover']),DE_TOUS=new Set(['pos','act','buy']),DE_DUEL=new Set(['dready','dclear','dwave','dsend','dstat','dlost','pause']),DE_VUE=new Set(['pos','snap','towers']);
 const num=(...v)=>v.every(Number.isFinite),cle=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
 const padOk=p=>Array.isArray(p)?p.length===2&&num(...p):Number.isInteger(p)&&p>=0&&p<PADS.length;
 function messageOk(m,deHote){
-  if(duel()){if(!DE_DUEL.has(m.t))return false}
+  if(duel()){if(!DE_DUEL.has(m.t)&&!(regarde()&&DE_VUE.has(m.t)))return false}
   else if(!(DE_TOUS.has(m.t)||deHote&&DE_HOTE.has(m.t)))return false;
   switch(m.t){
     case 'pos':return num(m.x,m.z,m.r)&&Math.abs(m.x)<200&&Math.abs(m.z)<200;
@@ -1080,7 +1107,7 @@ async function connectPartie(room){
   if(partieOuvre||partie)return;partieOuvre=true;$('modeInfo').textContent='';
   let p=null;
   try{const E=await enLigne,d=room==='duel';
-    p=await E.ouvrir({jeu:'chauves-qui-peut',nom:'Chauves qui peut',mode:MODE_NET[room],min:d?2:1,max:d?2:4,libre:!d,options:()=>({hard:OPT.hard})})}
+    p=await E.ouvrir({jeu:'chauves-qui-peut',nom:'Chauves qui peut',mode:MODE_NET[room],min:d?2:1,max:d?2:4,libre:!d,public:d?6:0,options:()=>({hard:OPT.hard})})}
   catch{$('modeInfo').textContent='Le jeu en ligne ne répond pas. Recharge la page.'}
   partieOuvre=false;if(location.search)history.replaceState(null,'',location.pathname);
   if(p)lancerPartie(p);
@@ -1091,28 +1118,35 @@ function lancerPartie(p){
   const entrer=()=>{NET.id=noms.get(p.moi);onNet({t:'welcome',id:NET.id,host:p.jeSuisHote,room:NET.mode})};
   // l'hôte donne le plus petit numéro libre à chaque arrivant et envoie la table à tous
   const numeroter=()=>{for(const j of p.joueurs)if(!noms.has(j)){const pris=new Set(noms.values());let n=1;while(pris.has(n))n++;noms.set(j,n)}p.envoyer({t:'ids',l:[...noms]});if(!NET.id)entrer()};
-  if(!p.enCours){p.joueurs.forEach((j,i)=>noms.set(j,i+1));entrer();pairs()}
-  if(d){D.nom=p.joueurs.find(j=>j!==p.moi)||'Adversaire';onNet({t:'duelgo',side:p.joueurs.indexOf(p.moi)})}
-  else{const inv=$('invite'),b=document.createElement('button');b.className='btn cpy';b.type='button';b.textContent='Copier le lien';
+  let passe=0; // messages de la manche déjà joués avant notre arrivée
+  const manche=()=>{noms.clear();p.joueurs.forEach((j,i)=>noms.set(j,i+1));passe=p.passe||0;
+    if(regarde()){regarder();return}
+    entrer();pairs();D.nom=p.joueurs.find(j=>j!==p.moi)||'Adversaire';onNet({t:'duelgo',side:p.joueurs.indexOf(p.moi)});
+    if(p.enCours)endDuel(false,'Tu as quitté cette manche. Tu peux jouer la suivante.');else montrer()};
+  if(d)manche();else if(!p.enCours){p.joueurs.forEach((j,i)=>noms.set(j,i+1));entrer();pairs()}
+  {const inv=$('invite'),b=document.createElement('button');b.className='btn cpy';b.type='button';b.textContent='Copier le lien';
     b.addEventListener('click',e=>{e.stopPropagation();copyTxt(`${location.origin}${location.pathname}?salon=${p.code}`,b)});
     inv.replaceChildren(`Inviter : code ${p.code} `,b);inv.style.display='block'}
-  p.sur('arrivee',()=>{if(!d&&p.jeSuisHote){numeroter();pairs();if(TS>1)send({t:'speed',v:TS});if(paused)send({t:'pause',on:1})}})
-   .sur('depart',j=>{noms.delete(j);if(!d)toast(`${j} a quitté la partie.`);else pauseNet(false,false);pairs()})
-   .sur('hote',()=>{if(d||!p.jeSuisHote)return;if(NET.id&&!NET.isHost)onNet({t:'promote'});numeroter();pauseNet(false,true);if(paused)setPause(false);pairs()})
+  let vus='';
+  p.sur('relance',()=>{if(!d)return;viderChateau();manche()})
+   .sur('public',l=>{if(!d)return;majFin();const v=l.join();if(v!==vus){for(const j of l)if(!vus.split(',').includes(j))toast(`${j} regarde le duel.`);vus=v;montrer()}})
+   .sur('arrivee',()=>{if(d)majFin();if(!d&&p.jeSuisHote){numeroter();pairs();if(TS>1)send({t:'speed',v:TS});if(paused)send({t:'pause',on:1})}})
+   .sur('depart',j=>{noms.delete(j);if(!d)toast(`${j} a quitté la partie.`);else pauseNet(false,false);if(d&&regarde()&&!D.over)endDuel(false,`${j} a quitté la partie.`);pairs();majFin()})
+   .sur('hote',()=>{if(d)majFin();if(d||!p.jeSuisHote)return;if(NET.id&&!NET.isHost)onNet({t:'promote'});numeroter();pauseNet(false,true);if(paused)setPause(false);pairs()})
    .sur('absent',j=>{if(d)pauseNet(true,false);if(d||j===p.hote)toast(`${j} a perdu la connexion : on l'attend une minute.`)})
    .sur('retour',()=>{if(d)pauseNet(false,false)})
    .sur('coupure',()=>{if(host())pauseNet(true,false)})
    .sur('reprise',()=>{if(host())pauseNet(false,false)})
-   .sur('fin',why=>{partie=null;NET.online=false;NET.peers=[];$('invite').style.display='none';for(const id of[...others.keys()])dropOther(id);
-     if(d){if(!D.over)endDuel(false,why);return}
+   .sur('fin',why=>{const vu=regarde();partie=null;NET.online=false;NET.peers=[];$('invite').style.display='none';for(const id of[...others.keys()])dropOther(id);
+     if(d){if(!D.over)endDuel(false,why);if(vu)$('endT').textContent='Partie terminée';majFin();return}
      if(D.over)return;if(!host())becomeHost();netPause=false;setPause(false,false);updateNet();toast(`${why} Tu continues en solo.`)})
-   .sur('message',(m,de)=>{
+   .sur('message',(m,de,volatil)=>{const rejeu=d&&!volatil&&passe>0;if(rejeu)passe--;
      if(!m||typeof m!=='object'||typeof m.t!=='string')return;
      if(m.t==='ids'){if(d||de!==p.hote||p.jeSuisHote||!Array.isArray(m.l))return;
        noms.clear();for(const x of m.l)if(Array.isArray(x)&&typeof x[0]==='string'&&Number.isInteger(x[1])&&x[1]>0)noms.set(x[0],x[1]);
        if(!NET.id&&noms.has(p.moi))entrer();pairs();return}
      const from=noms.get(de);if(!from||!NET.id||!messageOk(m,de===p.hote))return;
-     m.from=from;m.nom=de;onNet(m)});
+     m.from=from;m.nom=de;m.rejeu=rejeu;onNet(m)});
 }
 function onNet(m){
   switch(m.t){
@@ -1122,15 +1156,16 @@ function onNet(m){
       updateNet();break;
     case 'full':$('modeInfo').textContent=m.room==='duel'?'Un duel est déjà en cours sur ce PC.':'La partie coop est pleine (4 joueurs).';NET.mode='solo';break;
     case 'peers':NET.peers=m.ids;
-      if(duel()){if(running&&!D.over&&m.ids.length<2)endDuel(true,'Ton adversaire a quitté la partie.');break}
+      if(duel()){if(!regarde()&&running&&!D.over&&m.ids.length<2)endDuel(true,'Ton adversaire a quitté la partie.');break}
       for(const id of[...others.keys()])if(!m.ids.includes(id))dropOther(id);if(host())sendTowers();updateNet();break;
     case 'promote':becomeHost();toast('L\'hôte est parti : vous prenez le relais.');break;
-    case 'pos':{if(duel())break;let o=others.get(m.from);
-      if(!o){const sl=(m.from-1)%4;o={g:makeCat(PCOL[sl],PACC[sl],PEYE[sl]),tx:m.x,tz:m.z,tr:m.r};at(o.g,m.x,0,m.z);scene.add(o.g);others.set(m.from,o);toast(m.nom?`${m.nom} rejoint la défense !`:'Un chat de plus rejoint la défense !')}
+    case 'pos':{if(duel()&&m.nom!==D.vue)break;let o=others.get(m.from);
+      if(!o){const sl=(m.from-1)%4;o={g:makeCat(PCOL[sl],PACC[sl],PEYE[sl]),tx:m.x,tz:m.z,tr:m.r};at(o.g,m.x,0,m.z);scene.add(o.g);others.set(m.from,o);if(!duel())toast(m.nom?`${m.nom} rejoint la défense !`:'Un chat de plus rejoint la défense !')}
       o.tx=m.x;o.tz=m.z;o.tr=m.r;break;}
     case 'act':if(host()&&!duel())doAct(m.a,m.k,m.p,m.id);break;
-    case 'snap':if(!host())applySnap(m);break;
-    case 'towers':if(!host()){for(const k of m.sn||[])seenK.add(k);if(Array.isArray(m.pk)){S.perks=m.pk.filter(k=>PERKS[k]);towers.forEach(perkTower)}syncTowers(m.l,m.tr||[])}break;
+    case 'snap':if(!host()&&(!duel()||m.nom===D.vue))applySnap(m);break;
+    case 'towers':if(duel()){D.tours[m.nom]=m;if(m.nom!==D.vue)break}
+      if(!host()){for(const k of m.sn||[])seenK.add(k);if(Array.isArray(m.pk)){S.perks=m.pk.filter(k=>PERKS[k]);towers.forEach(perkTower)}syncTowers(m.l,m.tr||[])}break;
     case 'toast':toast(m.s);break;
     case 'buy':if(host()&&!duel()&&S.gold>=BUY_COST)S.gold-=BUY_COST;break;
     case 'pause':if(NET.mode==='coop'&&host())break;setPause(!!m.on,false);break;
@@ -1142,9 +1177,9 @@ function onNet(m){
     case 'dready':D.oppReady=true;break;
     case 'dclear':D.oppClear=true;break;
     case 'dwave':if(duel()&&D.side===1)launchDuelWave(m.w);break;
-    case 'dsend':{const s=SENDS[m.k];if(!s||!running||D.over)break;for(let i=0;i<s.n;i++)spawnQueue.push({k:s.k,b:pickBranch()});toast(`L'adversaire t'envoie ${s.label} !`);break;}
-    case 'dstat':D.opp={l:m.l,w:m.w,n:m.n,inc:m.inc};renderOpp();break;
-    case 'dlost':if(!D.over)endDuel(true,'Ton adversaire n\'a plus une seule perruque.');break;
+    case 'dsend':{const s=SENDS[m.k];if(regarde()){if(!m.rejeu)toast(`${m.nom} envoie ${s.label} !`);break}if(!s||!running||D.over)break;for(let i=0;i<s.n;i++)spawnQueue.push({k:s.k,b:pickBranch()});toast(`L'adversaire t'envoie ${s.label} !`);break;}
+    case 'dstat':if(regarde())D.stats[m.nom]=m;D.opp={l:m.l,w:m.w,n:m.n,inc:m.inc};renderOpp();break;
+    case 'dlost':D.perdant=m.nom;if(!D.over)endDuel(true,'Ton adversaire n\'a plus une seule perruque.');break;
   }
 }
 function dropOther(id){const o=others.get(id);if(o){scene.remove(o.g);others.delete(id)}}
@@ -1158,7 +1193,7 @@ function becomeHost(){
   $('wave').disabled=waveActive;updateNet();
 }
 function announce(s){toast(s);if(host()&&!duel())send({t:'toast',s})}
-function sendTowers(){if(host()&&!duel())send({t:'towers',l:towers.map(t=>[t.id,t.type,padRef(t.pad),t.lv,t.mut||0,t.rank,t.spec||0]),tr:traps.map(t=>[t.id,t.kind,+t.x.toFixed(2),+t.z.toFixed(2)]),pk:S.perks,sn:[...seenK]})}
+function sendTowers(){const pub=public_();if(!host()||duel()&&!pub.length)return;const m={t:'towers',l:towers.map(t=>[t.id,t.type,padRef(t.pad),t.lv,t.mut||0,t.rank,t.spec||0]),tr:traps.map(t=>[t.id,t.kind,+t.x.toFixed(2),+t.z.toFixed(2)]),pk:S.perks,sn:[...seenK]};if(!duel())send(m);else for(const a of pub)try{partie.envoyer(m,{a})}catch(e){console.warn(e)}}
 function syncTowers(l,tr){
   const ids=new Set(l.map(t=>t[0]));for(const t of[...towers])if(!ids.has(t.id)){poof(t.x,t.z);removeTower(t)}
   for(const[id,type,pi,lv,mut,rk,sp]of l){let t=towers.find(t=>t.id===id);if(!t){const pd=padFrom(pi);if(pd&&!pd.used){t=placeTower(type,pd,lv,id);burst(pd.x,1,pd.z,C.yl,10)}}else if(t.lv>lv)t=relevel(t,lv);else while(t.lv<lv)upgrade(t,true);if(t){if(rk)t.rank=rk;if(mut&&!t.mut)applyMut(t,mut,true);if((sp||0)!==(t.spec||0))setSpec(t,sp||0)}}
@@ -1167,7 +1202,7 @@ function syncTowers(l,tr){
   for(const[id,k,x,z]of tr)if(!traps.some(t=>t.id===id))placeTrap(k,x,z,id);
 }
 function applySnap(m){
-  const wasWave=waveActive;S.wave=m.w;S.gold=m.g;S.lives=m.l;waveActive=!!m.wa;if(wasWave&&!waveActive)onWaveCleared();bridgeNet=!!m.br;$('wave').disabled=waveActive;
+  const wasWave=waveActive;S.wave=m.w;S.gold=m.g;S.lives=m.l;waveActive=!!m.wa;if(wasWave&&!waveActive&&!duel())onWaveCleared();bridgeNet=!!m.br;$('wave').disabled=waveActive;
   const seen=new Set();
   for(const[id,ki,x,z,hp,max,h,rem,st,u]of m.e){seen.add(id);let e=byId.get(id);if(!e){e=makeBaldie(KINDS[ki],{id,x,z});seenK.add(KINDS[ki])}e.under=!!u;e.g.visible=!u;e.tx=x;e.tz=z;if(hp<e.hp)e.flash=.12;e.hp=hp;e.max=max;e.hair.visible=!!h;e.slow=h?1:0;e.rem=rem;e.stuck=st?1:0}
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!seen.has(e.id)){const p=e.g.position;if(p.z>45)burst(p.x,1.7,p.z,C.red,10);else poof(p.x,p.z);removeEnemy(i)}}
@@ -1175,21 +1210,22 @@ function applySnap(m){
 let snapT=0,posT=0,bridgeNet=true;
 function netTick(dt){
   if(!NET.online)return;
-  if(duel()){if(running&&!D.over){D.statT-=dt;if(D.statT<=0){D.statT=.5;send({t:'dstat',l:S.lives,w:S.wave,n:enemies.length+spawnQueue.length,inc:S.income})}}return}
-  posT-=dt;if(posT<=0&&running){posT=.066;send({t:'pos',x:+hero.position.x.toFixed(2),z:+hero.position.z.toFixed(2),r:+hero.rotation.y.toFixed(2)})}
-  if(host()&&NET.peers.length>1){snapT-=dt;if(snapT<=0){snapT=.08;
-    send({t:'snap',w:S.wave,g:S.gold,l:S.lives,wa:waveActive?1:0,br:bridgeUp()?1:0,e:enemies.map(e=>[e.id,KINDS.indexOf(e.kind),+e.g.position.x.toFixed(2),+e.g.position.z.toFixed(2),Math.ceil(e.hp),Math.ceil(e.max),e.slow>0?1:0,Math.round(e.rem),e.stuck>0?1:0,e.under?1:0])})}}
+  if(duel()){if(running&&!D.over){D.statT-=dt;if(D.statT<=0){D.statT=.5;send({t:'dstat',l:S.lives,w:S.wave,n:enemies.length+spawnQueue.length,inc:S.income})}if(public_().length){sendPos(dt);sendSnap(dt)}}return}
+  sendPos(dt);if(host()&&NET.peers.length>1)sendSnap(dt);
 }
+function sendPos(dt){posT-=dt;if(posT<=0&&running){posT=.066;send({t:'pos',x:+hero.position.x.toFixed(2),z:+hero.position.z.toFixed(2),r:+hero.rotation.y.toFixed(2)})}}
+function sendSnap(dt){snapT-=dt;if(snapT<=0){snapT=.08;
+    send({t:'snap',w:S.wave,g:S.gold,l:S.lives,wa:waveActive?1:0,br:bridgeUp()?1:0,e:enemies.map(e=>[e.id,KINDS.indexOf(e.kind),+e.g.position.x.toFixed(2),+e.g.position.z.toFixed(2),Math.ceil(e.hp),Math.ceil(e.max),e.slow>0?1:0,Math.round(e.rem),e.stuck>0?1:0,e.under?1:0])})}}
 
 /* ---------- Duel 1 contre 1 ---------- */
 function startDuel(){
-  S={wave:0,gold:60,lives:50,income:0,towers:[],perks:[]};energy=6;D.over=false;D.ready=D.oppReady=false;D.oppClear=true;D.timer=30;
-  $('opp').style.display='block';$('invite').style.display='none';renderSends();renderOpp();
+  S={wave:0,gold:60,lives:50,income:0,towers:[],perks:[]};energy=6;D.over=false;D.perdant='';D.ready=D.oppReady=false;D.oppClear=true;D.timer=30;
+  $('opp').style.display='block';if(!partie)$('invite').style.display='none';renderSends();renderOpp();
   begin();toast('Duel ! Pose tes défenses : la 1re vague part dans 30 s, ou dès que vous êtes prêts tous les deux.');
 }
 function launchDuelWave(w){S.wave=w-1;D.ready=D.oppReady=false;D.oppClear=false;D.timer=25;startWave()}
 function duelTick(dt){
-  if(!duel()||!running||D.over)return;
+  if(!duel()||!running||D.over||regarde())return;
   const w=$('wave');
   if(waveActive){w.textContent='Vague en cours';w.disabled=true}
   else if(!D.oppClear){w.textContent='L\'adversaire finit sa vague…';w.disabled=true}
@@ -1205,11 +1241,39 @@ $('sends').addEventListener('click',e=>{const b=e.target.closest('button[data-i]
   if(!waveActive){toast('On envoie des chauves pendant une vague.');return}
   if(S.gold<s.cost){toast(`Il faut ${s.cost} or.`);return}
   S.gold-=s.cost;S.income+=s.inc;send({t:'dsend',k:+b.dataset.i});toast(`${s.label} envoyés ! Revenu +${s.inc} or par vague.`);renderOpp()});
-function renderOpp(){$('opp').innerHTML=`${esc(D.nom||'Adversaire')} : <b>${D.opp.l}</b> perruques · vague <b>${D.opp.w}</b> · <b>${D.opp.n}</b> chauves chez lui<br>Ton revenu : <b>+${S.income}</b> or par vague`}
+function renderOpp(){if(regarde()){$('opp').innerHTML=partie.joueurs.map(j=>{const s=D.stats[j];return`${esc(j)} : `+(s?`<b>${s.l}</b> perruques · vague <b>${s.w}</b> · <b>${s.n}</b> chauves chez lui`:'…')}).join('<br>');return}
+  $('opp').innerHTML=`${esc(D.nom||'Adversaire')} : <b>${D.opp.l}</b> perruques · vague <b>${D.opp.w}</b> · <b>${D.opp.n}</b> chauves chez lui<br>Ton revenu : <b>+${S.income}</b> or par vague`}
 function endDuel(win,why){
   D.over=true;running=false;$('sends').style.display='none';
   $('endT').textContent=win?'Victoire !':'Défaite…';$('endP').textContent=why;$('end').style.display='grid';
+  if(partie&&duel()){
+    if(regarde()){const g=D.perdant&&partie.joueurs.find(j=>j!==D.perdant);$('endT').textContent=g?`${g} gagne !`:'Manche terminée';if(g)$('endP').textContent=`${D.perdant} n'a plus une seule perruque.`}
+    else if(!win)D.perdant=partie.moi}
+  majFin();
 }
+/* ---------- Duel en ligne : regarder la manche, puis jouer la suivante ---------- */
+// fin de manche : l'hôte lance la suivante, le perdant laisse sa place à celui qui attend
+function majFin(){
+  const p=partie,b=$('endNext'),deux=!!p&&duel()&&D.over&&p.joueurs.length===2,suite=p&&p.attente.length?'Manche suivante':'Revanche';
+  b.style.display=deux&&p.jeSuisHote?'':'none';b.textContent=suite;
+  $('endWait').textContent=!deux?'':p.attente.length&&D.perdant?`${p.attente[0]===p.moi?'Tu prends':p.attente[0]+' prend'} ${D.perdant===p.moi?'ta place':'la place de '+D.perdant}.${p.jeSuisHote?'':` ${p.hote} lance la manche suivante.`}`:p.jeSuisHote?'':`${p.hote} peut lancer la manche suivante.`;
+}
+$('endNext').addEventListener('click',()=>{if(partie&&partie.jeSuisHote&&D.over)partie.relancer(partie.options,{sort:D.perdant||undefined})});
+// montre tout de suite mon château à ceux qui regardent (même en pause)
+function montrer(){if(!public_().length||!running||D.over)return;sendTowers();sendPos(9);sendSnap(9)}
+function viderVue(){while(enemies.length)removeEnemy(0);for(const t of[...towers])removeTower(t);while(traps.length)removeTrap(0);for(const s of shots.splice(0))scene.remove(s.m);for(const id of[...others.keys()])dropOther(id)}
+function viderChateau(){
+  viderVue();spawnQueue.length=0;waveActive=false;bridgeHold=0;unaim();picked=near=null;sel=-1;hand.length=0;draw=[];discard=[];pickQ.length=0;pickOpen=false;paused=netPause=menuPaused=false;running=false;seenK.clear();
+  for(const id of['pick','pauseOv','end','quit','gmenu','wiki'])$(id).style.display='none';$('pauseBtn').textContent='Pause';at(hero,HERO0[0],0,HERO0[1]);document.body.classList.remove('regarde')}
+function regarder(){
+  const p=partie;NET.id=3;NET.slot=2;NET.isHost=false;dressHero(2);S={wave:0,gold:0,lives:50,income:0,towers:[],perks:[]};
+  D.over=false;D.perdant='';D.stats={};D.tours={};D.vue=p.joueurs[0];
+  document.body.classList.add('regarde');$('opp').style.display='block';$('sends').style.display='none';begin();hand.length=0;renderHand();renderOpp();majVue();
+  if(p.joueurs.length<2)endDuel(false,'Il manque un joueur : la manche suivante va bientôt commencer.');
+}
+function majVue(){const a=partie&&partie.joueurs.find(j=>j!==D.vue);$('vueBtn').textContent=a?`Voir le château de ${a}`:'';$('vueT').textContent=`Château de ${D.vue}`;$('vue').style.display=a?'':'none'}
+$('vueBtn').addEventListener('click',()=>{const a=regarde()&&partie.joueurs.find(j=>j!==D.vue);if(!a)return;
+  viderVue();waveActive=false;S.perks=[];D.vue=a;const t=D.tours[a];if(t)onNet(t);majVue()});
 $('endBtn').addEventListener('click',()=>location.reload());
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1665,10 +1729,10 @@ function play(i,tg){
 }
 function renderHand(){
   const hint=tuto&&STEPS[tuto.i].card;
-  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${c.d}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
+  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${cardTxt(k)}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
 }
 function buyCard(){
-  if(!running)return;
+  if(!running||regarde())return;
   if(S.gold<BUY_COST){toast(`Il faut ${BUY_COST} or pour acheter une carte.`);return}
   if(host())S.gold-=BUY_COST;else send({t:'buy',to:'host'});
   gainCard(randCard(),`Carte achetée (${BUY_COST} or)`);
@@ -1709,8 +1773,9 @@ function startWave(){
   spawnT=1.6;$('wave').disabled=true;
 }
 const askWave=()=>{
-  if(!running||waveActive)return;
+  if(!running||waveActive||regarde())return;
   if(duel()){if(D.oppClear&&!D.ready){D.ready=true;send({t:'dready'});toast('Prêt ! On attend l\'adversaire.')}return}
+  if(!towers.length&&S.wave===0&&hand.some(k=>TOWERS[k]&&energy>=CARDS[k].cost)){toast('Pose d\'abord une tour : choisis une carte « Tour », puis un endroit près d\'un chemin.');return}
   act('wave');tutoEvt('wave');
 };
 $('wave').addEventListener('click',askWave);
@@ -1775,7 +1840,8 @@ const PUN={catapulte:'Chatapulte',gargouille:'Gargouchat',fantome:'Fantômiaou',
   metronome:'Métrominou',reacteur:'Chat-réacteur',montgolfichat:'Montgolfichat',vigie:'Vigiminet',mentor:'Vieux matou mentor',gardien:'Gardichat',erudit:'Érudichat',banque:'Banque à croquettes',canon:'Canon à croquettes'};
 for(const k in PUN){if(TOWERS[k])TOWERS[k].name=PUN[k];if(CARDS[k])CARDS[k].name=PUN[k]}
 for(const k in FAMOF)if(CARDS[k])CARDS[k].col=FAMCOL[FAMOF[k]];
-const famTag=k=>FAMOF[k]?`<span class="fam">${FAMN[FAMOF[k]]}</span>`:'';
+const famTag=k=>`<span class="fam"><em>${TOWERS[k]?'Tour':TRAPS[k]?'Piège':'Sort'}</em>${FAMOF[k]?`<i> · ${FAMN[FAMOF[k]]}</i>`:''}</span>`;
+const cardTxt=k=>CARDS[k].d.replace(/^Socle : ./,s=>s.slice(-1).toUpperCase());
 const RIVAL={magie:'armes',armes:'magie',ombre:'salon',salon:'ombre',pierre:'ombre'};
 const DUO=[['sorcier','chaudron'],['archer','corbeaux'],['ninja','bourreau'],['givre','gargouille'],['canon','fusee'],['griffe','siamois'],['vampire','squelette'],['citrouille','follet'],['sniper','vigie'],['reacteur','montgolfichat'],['corbeaux','reacteur']];
 const HATE=[['corbeaux','epouvantail','l\'épouvantail lui fait peur'],['follet','souffleur','le souffleur l\'éteint'],['siamois','mitrailleur','trop de bruit'],['vampire','citrouille','l\'odeur de citrouille'],['chef','mitrailleur','ça casse le rythme']];
@@ -1918,27 +1984,25 @@ function towerFire(t){
 }
 
 /* ---------- Tutoriel guidé ---------- */
-const K=TOUCH?{move:'le joystick en bas à gauche',cam:'glisse ton doigt sur l\'écran',card:'touche la carte, puis touche le terrain où la poser',up:'le bouton Améliorer',wave:'le bouton « Lancer la vague »'}
-               :{move:'ZQSD (ou WASD)',cam:'glisse avec la souris ou utilise ← →',card:'appuie sur sa touche (1 à 5) ou clique-la, puis clique sur le terrain où la poser',up:'la touche E',wave:'la touche N ou le bouton « Lancer la vague »'};
+const K=TOUCH?{move:'le joystick en bas à gauche',cam:'glisse ton doigt sur l\'écran',card:'touche la carte qui clignote, touche le bord d\'un chemin, puis Valider',up:'le bouton Améliorer',wave:'le bouton « Lancer la vague »'}
+               :{move:'ZQSD (ou WASD)',cam:'glisse avec la souris ou utilise ← →',card:'clique la carte qui clignote, puis clique au bord d\'un chemin',up:'la touche E',wave:'la touche N ou le bouton « Lancer la vague »'};
 const giveCard=(k,en)=>()=>{if(!hand.includes(k)){if(hand[0])discard.push(hand[0]);hand[0]=k}energy=Math.max(energy,en);renderHand()};
 const STEPS=[
-  {txt:()=>`Bienvenue au château des chats ! Des chauves veulent voler les perruques du donjon. Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
-  {txt:()=>`Bien. Pour tourner la caméra, ${K.cam}. Derrière toi : le pont-levis. Les chauves le traversent, puis prennent un des trois chemins.`,done:d=>d.turned>1.2},
-  {txt:()=>'Tu peux poser une tour presque partout dans la cour : pas sur les chemins ni dans les murs. Elle se pose là où tu la places. Les socles violets BONUS la rendent plus forte.',done:()=>!!buildSpot()},
-  {txt:()=>`Choisis la carte « Arbre à chat » : ${K.card}. L'aperçu et son cercle blanc montrent jusqu'où la tour tirera.`,card:'griffe',prep:giveCard('griffe',3),done:d=>d.tower},
-  {txt:()=>'Parfait ! Pose une deuxième tour ailleurs. Attention : l\'énergie ne se recharge que pendant les vagues, garde-en un peu.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
-  {txt:()=>`Les pièges se posent sur les chemins. Approche-toi d'un chemin et joue la « Toile d'araignée » : les chauves y restent collés.`,card:'toile',prep:giveCard('toile',2),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.trap},
-  {txt:()=>`Rien ne presse : quand tu es prêt, lance la vague avec ${K.wave}. Le pont-levis va descendre.`,wave:1,done:d=>d.wave||waveActive},
-  {txt:()=>'Les chats tirent tout seuls. Si un chauve passe, joue une « Pelote explosive » sur lui. Chaque chauve battu rapporte de l\'or.',card:'pelote',done:()=>!waveActive},
-  {txt:()=>`Avec l'or, améliore une tour : approche-toi d'elle et utilise ${K.up}. Elle tire plus fort, plus vite et plus loin.`,prep:()=>{S.gold=Math.max(S.gold,30)},target:()=>towers.reduce((b,t)=>!b||Math.hypot(t.x-hero.position.x,t.z-hero.position.z)<Math.hypot(b.x-hero.position.x,b.z-hero.position.z)?t:b,null),done:d=>d.up},
-  {txt:()=>'Tu sais tout ! En solo et en coop, si les perruques tombent à zéro, on en recoud. En 1 contre 1, achète des chauves avec ton or pour les envoyer chez l\'autre. Bonne défense !',end:1,done:()=>false}
+  {txt:()=>`Des chauves veulent voler nos perruques ! Pour bouger, utilise ${K.move}.`,done:d=>d.moved>4},
+  {txt:()=>`Pour regarder autour de toi, ${K.cam}.`,done:d=>d.turned>1.2},
+  {txt:()=>`Pose ta première tour : ${K.card}. Le cercle blanc montre jusqu'où elle tire.`,card:'griffe',prep:giveCard('griffe',3),target:()=>{const q=nearestPathPt(hero.position.x,hero.position.z);return q.d>4?q:null},done:d=>d.tower},
+  {txt:()=>'Encore une ! Chaque carte coûte de l\'énergie (le rond bleu). Elle ne remonte que pendant les vagues.',card:'gargouille',prep:giveCard('gargouille',4),done:d=>d.tower},
+  {txt:()=>`Tes tours sont prêtes. Lance la vague avec ${K.wave}.`,wave:1,done:d=>d.wave||waveActive},
+  {txt:()=>'Tes chats tirent tout seuls. Pour les aider, joue la « Pelote explosive » : elle frappe le chauve le plus avancé.',card:'pelote',prep:giveCard('pelote',3),done:()=>!waveActive},
+  {txt:()=>`Gagné ! Avec l'or, améliore une tour : approche-toi et utilise ${K.up}.`,prep:()=>{S.gold=Math.max(S.gold,30)},target:()=>towers.reduce((b,t)=>!b||Math.hypot(t.x-hero.position.x,t.z-hero.position.z)<Math.hypot(b.x-hero.position.x,b.z-hero.position.z)?t:b,null),done:d=>d.up},
+  {txt:()=>'Tu sais jouer ! Deux astuces : les pièges se posent sur les chemins, et les socles violets rendent une tour plus forte.',end:1,done:()=>false}
 ];
 let tuto=null;
 function tutoStart(){if(!running)begin();tuto={i:-1};tutoGo(0);$('tuto').style.display='block'}
 function tutoGo(i){
   if(i>=STEPS.length)return tutoEnd();
   const s=STEPS[i];tuto={i,d:{moved:0,turned:0},px:hero.position.x,pz:hero.position.z,yaw};
-  $('tStep').textContent=`${i+1} / ${STEPS.length}`;$('tTxt').textContent=s.txt();$('tNext').textContent=s.end?'Jouer !':'Passer';
+  $('tStep').textContent=`${i+1} / ${STEPS.length}`;$('tTxt').textContent=s.txt();$('tNext').textContent=s.end?'Jouer !':'Passer';$('tQuit').style.display=s.end?'none':'';
   s.prep?.();$('wave').classList.toggle('hint',!!s.wave);renderHand();
 }
 function tutoEnd(){tuto=null;$('tuto').style.display='none';arrow.visible=false;$('wave').classList.remove('hint');renderHand();try{localStorage.setItem('cqp-tuto','1')}catch{}}
@@ -2093,7 +2157,7 @@ function nextPick(){
   $('pickT').textContent=sp?'Amélioration spéciale !':'Récompense !';
   $('pickP').textContent=sp?`Vague ${S.wave} : toutes les 5 vagues, choisis 1 amélioration en plus.`:`Vague ${S.wave} repoussée. Garde 2 cartes pour ton deck, ou 1 amélioration (violette).`;
   $('pickL').innerHTML=opts.map((o,i)=>{
-    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${c.d}</span></button>`}
+    if(o.card){const c=CARDS[o.k];return`<button class="card r-${c.r}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(o.k)}<span class="d">${cardTxt(o.k)}</span></button>`}
     const pk=PERKS[o.k],g=pk.t==='*',col=g?'#c08cff':CARDS[pk.t].col,who=g?'Tout le château':TOWERS[pk.t]?TOWERS[pk.t].name:CARDS[pk.t].name;
     return`<button class="card perk" style="--c:${col}" data-i="${i}"><span class="cost">+</span><span class="top">${pk.name}</span><span class="d">${pk.d}</span><span class="k">${who}</span></button>`}).join('');pickNav();
   const ok=$('pickOk');ok.disabled=true;ok.textContent='Choisir';
@@ -2297,8 +2361,8 @@ function loop(now){
       e.bar.quaternion.copy(camera.quaternion);e.bar.quaternion.premultiply(_q.copy(e.g.quaternion).invert());
       e.flash-=dt;e.skin.emissiveIntensity=e.flash>0?.6:0;
     }
-    if(picked&&!towers.includes(picked))picked=null;
-    near=null;let nd=2.8;
+    if(picked&&!towers.includes(picked)||regarde())picked=null;
+    near=null;let nd=regarde()?0:2.8;
     for(const t of towers){
       if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;const bg=Math.round(t.bankG*power(t));S.gold+=bg;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${bg} or`,t.x,t.z)}}
       if(t.frozen>0){t.frozen-=dt;if(t.frozen<=0){t.g.remove(t.stone);poof(t.x,t.z)}}
@@ -2330,7 +2394,7 @@ function loop(now){
       if(len<.45){curT=s.src;shotHit(s);curT=null;scene.remove(s.m);shots.splice(i,1);continue}
       s.m.position.addScaledVector(d.normalize(),Math.min(len,22*dt));if(s.m.geometry.type==="ConeGeometry")s.m.quaternion.setFromUnitVectors(UPV,d);
     }
-    $('sWave').textContent=S.wave;$('sLives').textContent=S.lives;$('sGold').textContent=S.gold;
+    $('sWave').textContent=S.wave;$('sLives').textContent=S.lives;$('sGold').textContent=S.gold;$('buyBtn').classList.toggle('off',S.gold<BUY_COST);
     drawMini();
   }
   duelTick(dt);
@@ -2339,8 +2403,12 @@ function loop(now){
     let html='';
     const sv=near?` · ${TOUCH?'':'<kbd>R</kbd> '}vendre ${sellValue(near)} or`:'';
     if(aim!==null){const ak=hand[aim],ag=TOWERS[ak]&&aimTarget(),af=ag?affTxt(affinity(ak,ag.x,ag.z,null)):'';
-      html=`${TOUCH?'Touche':'Clique'} le terrain pour poser « ${CARDS[ak].name} »${ag?` · ici : ${af||'aucun ami ni rival'}`:''}${TOUCH?'':' · <kbd>clic droit</kbd> annule · même touche = devant le chat'}`}
-    else if(near)html=`${TOUCH?'':'<kbd>E</kbd> '}Améliorer ${TOWERS[near.type].name} → niv. ${near.lv+1} (${upCost(near)} or)${near.fx==='bank'?` · produit ${near.bankG} or / ${near.bankI} s`:PASSIVE.has(near.fx)?'':`${near.fx==='knock'?` · repousse de ${String(+knockDist(near).toFixed(1)).replace('.',',')} m`:''} · rang ${near.rank}${near.mut?' · '+MUTS[near.mut].name:` (${near.xp}/${xpNeed(near.rank)} xp)`}`}${(()=>{const a=affTxt(affinity(near.type,near.x,near.z,near));return a?' · affinités '+a:''})()}${specOpts(near).length?` · ${TOUCH?'':'<kbd>T</kbd> '}spécialité : ${near.spec?`${SPECN[near.spec]} « ${skinName(near.type,near.spec)} »`:'aucune'} (${SPEC_COST} or pour changer)`:''}${sv}`;
+      html=`${TOUCH?'Touche':'Clique'} le terrain pour poser « ${CARDS[ak].name} »${af?` · ici : ${af}`:''}${TOUCH?'':' · <kbd>clic droit</kbd> annule · même touche = devant le chat'}`}
+    else if(near&&!(tuto&&!STEPS[tuto.i].target))html=`${TOUCH?'':'<kbd>E</kbd> '}Améliorer ${TOWERS[near.type].name} → niv. ${near.lv+1} (${upCost(near)} or)${sv}<small>${near.fx==='bank'?` · produit ${near.bankG} or / ${near.bankI} s`:PASSIVE.has(near.fx)?'':`${near.fx==='knock'?` · repousse de ${String(+knockDist(near).toFixed(1)).replace('.',',')} m`:''} · rang ${near.rank}${near.mut?' · '+MUTS[near.mut].name:` (${near.xp}/${xpNeed(near.rank)} xp)`}`}${(()=>{const a=affTxt(affinity(near.type,near.x,near.z,near));return a?' · affinités '+a:''})()}${specOpts(near).length?` · ${TOUCH?'':'<kbd>T</kbd> '}spécialité : ${near.spec?`${SPECN[near.spec]} « ${skinName(near.type,near.spec)} »`:'aucune'} (${SPEC_COST} or pour changer)`:''}</small>`.replace('<small> · ','<small>').replace('<small></small>','');
+    else if(S.wave<3&&!tuto&&!waveActive&&!duel()&&!$('toast').classList.contains('on')){// conseil des premières vagues
+      const k=hand.some(k=>TOWERS[k]&&energy>=CARDS[k].cost);
+      if(!towers.length&&k)html=`Choisis une carte <b>Tour</b>, puis ${TOUCH?'touche':'clique'} près d'un chemin`;
+      else if(towers.length)html=`${k?'Pose d\'autres tours, ou lance':'Prêt ? Lance'} la vague${TOUCH?'':' avec <kbd>N</kbd>'}`}
     $('prompt').style.display=html?'block':'none';$('promptTxt').innerHTML=html;
     $('upbtn').style.visibility=near?'visible':'hidden';$('prompt').classList.toggle('nb',!near);
     $('sellbtn').style.visibility=near?'visible':'hidden';$('specbtn').style.visibility=near&&specOpts(near).length?'visible':'hidden';
@@ -2388,7 +2456,7 @@ const STORY=[
   {t:'Le Château des Chats',x:'Il était une fois, au sommet d\'une colline brumeuse, le Château des Chats. Dans son donjon dort un trésor unique au monde : la plus grande collection de perruques jamais tricotée par des pattes de chat.'},
   {t:'Le peuple des Chauves',x:'De l\'autre côté des douves vit le peuple des Chauves : moines, papys, culturistes, ninjas, bébés… et même un PDG. Ils n\'ont qu\'un rêve : remettre des cheveux sur leurs crânes tout lisses.'},
   {t:'Le Grand Crâne Lisse',x:'Leur chef, le Grand Crâne Lisse, a juré de piquer toutes nos perruques. Chaque nuit, ses troupes traversent le pont-levis et se faufilent par trois chemins. On raconte même qu\'ils ont construit des avions…'},
-  {t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours sur les socles (les violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
+  {t:'Les chats gothiques',x:'Heureusement, les chats gothiques veillent. Pose des tours près des chemins (les socles violets donnent un bonus), tends des toiles d\'araignée et des mares de potion sur les chemins, et remonte le pont-levis quand ça chauffe.'},
   {t:'À toi de jouer',x:'Je suis Madame Ronronne, gardienne du château. Ce soir, c\'est toi qui commandes la défense. Bonne chance… et garde tes poils !'}
 ];
 // La « vidéo » : une cinématique jouée en direct dans le château, plan par plan.
@@ -2442,15 +2510,13 @@ function cineTick(dt,now){
 $('sNext').addEventListener('click',()=>{if(++storyI>=STORY.length)storyEnd();else storyGo()});
 $('sSkip').addEventListener('click',storyEnd);
 $('goStory').addEventListener('click',()=>showStory(null));
-// la première fois, l'histoire passe avant les options de partie
-const firstStory=f=>{let seen=false;try{seen=localStorage.getItem('cqp-story')==='1'}catch{}seen?f():showStory(f)};
 
 /* ---------- Retour au menu ---------- */
 // copier le lien du réseau (presse-papiers, ou sélection à l'ancienne si le navigateur refuse)
 function copyTxt(s,b){const ok=()=>{const o=b.textContent;b.textContent='Copié !';setTimeout(()=>b.textContent=o,1500)};
   const old=()=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch{}t.remove()};
   if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(s).then(ok,old);else old()}
-function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
+function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=regarde()?'Tu arrêtes de regarder ce duel.':duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
 /* ---------- Menu de partie : reprendre, wiki, tuto, musique, quitter ---------- */
 let menuPaused=false;
 for(const id of['wikiBtn','tutoBtn','musBtn'])$('gmenuL').appendChild($(id));
@@ -2458,7 +2524,7 @@ for(const id of['wikiBtn','tutoBtn','musBtn'])$('gmenuL').appendChild($(id));
 for(const c of $('ctlInv').querySelectorAll('input')){c.checked=INV[c.dataset.k]===-1;
   c.addEventListener('change',()=>{INV[c.dataset.k]=c.checked?-1:1;try{localStorage.setItem('cqp-inv',JSON.stringify(INV))}catch{}if(c.matches(':hover'))c.blur()})}
 $('ctlInv').addEventListener('keydown',e=>{if(e.code==='Space')e.stopPropagation()});// sinon Espace fait sauter le chat au lieu de cocher
-$('gmenuL').insertBefore($('ctlInv'),$('gmQuit'));
+$('gmenuL').insertBefore($('ctlInv'),$('gmQuit'));{const c=$('cmds').cloneNode(true);c.removeAttribute('id');$('gmenuL').insertBefore(c,$('gmQuit'))}
 function menuOpen(){if(!running)return;$('gmenu').style.display='grid';menuPaused=!paused&&(NET.mode==='solo'||host())&&!duel();if(menuPaused)setPause(true);$('pauseOv').style.display='none'}
 function menuClose(){$('gmenu').style.display='none';if(menuPaused){menuPaused=false;setPause(false)}}
 $('menuBtn').addEventListener('click',menuOpen);$('gmResume').addEventListener('click',menuClose);
@@ -2466,7 +2532,7 @@ $('gmenu').addEventListener('click',e=>{if(e.target.id==='gmenu')menuClose()});
 for(const id of['wikiBtn','tutoBtn'])$(id).addEventListener('click',()=>menuClose(),true);
 /* ---------- Pause : solo, hôte en coop, et l'un ou l'autre en 1 contre 1 (pour les deux) ---------- */
 function setPause(on,local=true){
-  if(!running)return;
+  if(!running||local&&regarde())return;
   if(local&&NET.mode==='coop'&&NET.online&&!host()){toast('Seul l\'hôte peut mettre la partie en pause.');return}
   paused=on;$('pauseOv').style.display=on?'grid':'none';$('pauseBtn').textContent=on?'Reprendre':'Pause';
   if(local&&NET.online&&(duel()||NET.mode==='coop'))send({t:'pause',on:on?1:0});
@@ -2524,12 +2590,13 @@ function showSetup(m){pendingMode=m;$('setupMode').textContent='Mode : '+MODE_TX
 $('setupBack').addEventListener('click',()=>$('setup').style.display='none');
 $('setupGo').addEventListener('click',()=>{OPT.deck=$('oDeck').checked;OPT.hard=$('oHard').checked&&!$('oHard').disabled;try{localStorage.setItem('cqp-deck',OPT.deck?'1':'0');if(!$('oHard').disabled)localStorage.setItem('cqp-hard',OPT.hard?'1':'0')}catch{}$('setup').style.display='none';
   if(pendingMode==='solo'){NET.mode='solo';begin()}else if(pendingMode==='invite')connectPartie('coop');else if(pendingMode==='coop')runCoop();else runDuel()});
-$('go').addEventListener('click',()=>firstStory(()=>showSetup('solo')));
+// première partie : directement le jeu, avec le tutoriel ; les options viennent ensuite
+$('go').addEventListener('click',()=>{let vu=false;try{vu=localStorage.getItem('cqp-tuto')==='1'}catch{}if(vu)showSetup('solo');else{NET.mode='solo';begin()}});
 // bouton « Continuer » si une partie solo est sauvegardée
 {const d=readSave(),b=$('goLoad');if(d){b.style.display='';b.textContent=`Continuer · vague ${d.S.wave}${d.OPT.deck?' · deck':''}${d.OPT.hard?' · difficile':''}`}
  b.addEventListener('click',()=>{if(loadSave()){$('setup').style.display='none';begin();renderHand();toast(`Partie reprise : vague ${S.wave} terminée, prépare la suivante.`)}})}
-$('goCoop').addEventListener('click',()=>firstStory(()=>showSetup('coop')));
-$('goDuel').addEventListener('click',()=>firstStory(()=>showSetup('duel')));
+$('goCoop').addEventListener('click',()=>showSetup('coop'));
+$('goDuel').addEventListener('click',()=>showSetup('duel'));
 function runCoop(){if(PORTF)connectPartie('coop');else if(!connectNet('coop'))$('modeInfo').textContent='La coop marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
 function runDuel(){if(PORTF)connectPartie('duel');else if(!connectNet('duel'))$('modeInfo').textContent='Le 1 contre 1 marche quand le jeu est lancé avec lancer.bat (pas depuis l\'aperçu).';else $('modeInfo').textContent='Connexion…'}
 if(!CAN_NET){$('goCoop').disabled=$('goDuel').disabled=true;$('modeInfo').textContent='Coop et 1 contre 1 : seulement sur PC, avec JOUER.bat.'}
