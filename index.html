@@ -184,6 +184,17 @@ body.phone #pauseOv{font-size:54px}
 @media (pointer:coarse){#joy{display:block}.kb{display:none}#upbtn,#sellbtn,#specbtn{display:inline-block}}
 #specbtn{background:#c9f0ff}
 @media (max-width:600px){#mini{width:80px;height:128px}#tutoBtn{top:calc(max(10px,env(safe-area-inset-top)) + 140px)}#menuBtn{top:calc(max(10px,env(safe-area-inset-top)) + 188px)}#wikiBtn{top:calc(max(10px,env(safe-area-inset-top)) + 236px)}#musBtn{top:calc(max(10px,env(safe-area-inset-top)) + 284px)}#pauseBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#speedBtn{top:calc(max(10px,env(safe-area-inset-top)) + 328px)}#stats{font-size:13px}#prompt{bottom:190px}#sends{bottom:250px;width:150px}#sends button{font-size:13px}}
+/* main : nom, prix et image ; le texte complet s'ouvre au survol ou quand la carte est choisie */
+#hand .card .im{flex:1 1 0;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+#hand .card svg.im{padding:6px;fill:none;stroke:#15101f;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#hand .card .top{font-size:clamp(13px,3vw,16px);padding-right:4px;overflow-wrap:anywhere}
+#hand .card .fam{font-size:12px;padding:0 6px 5px;text-align:center}#hand .card .fam i{display:none}
+#hand .card .k{position:absolute;left:6px;bottom:4px;margin:0;padding:0;font-size:14px;font-weight:900}
+#hand .card .d{display:none;position:absolute;left:50%;bottom:calc(100% + 16px);width:210px;margin-left:-105px;padding:9px 12px;font-size:16px;line-height:1.3;text-align:center;background:#fff;color:#15101f;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);z-index:3;pointer-events:none;overflow:visible;-webkit-line-clamp:unset}
+#hand .card:hover .d,#hand .card:focus-visible .d,#hand .card.sel .d,#hand .card.aim .d{display:block}
+#hand:hover .card:not(:hover) .d{display:none}
+body.phone #hand .card .top{font-size:13px;letter-spacing:0}body.phone #hand .card svg.im{padding:2px}body.phone #hand .card.aim,body.phone #hand .card.sel{transform:none;top:-12px}body.phone #hand .card .fam{font-size:11px;padding:0 3px 3px}
+body.phone #hand .card .d{font-size:15px;position:fixed;left:130px;right:8px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 190px);width:auto;margin:0}
 </style>
 <div id="hud">
   <div id="stats" class="panel">
@@ -1965,9 +1976,34 @@ function play(i,tg){
   energy-=c.cost;discard.push(hand.splice(i,1)[0]);sel=-1;
   renderHand();save();
 }
+// Image d'une carte : la vraie tour, prise en photo une seule fois ; un dessin simple pour les pièges et les sorts.
+const DESSINS={
+  toile:'<path d="M32 6v52M8 18l48 28M56 18L8 46M32 18l13 7v14l-13 7-13-7V25z"/>',
+  potion:'<path d="M25 8h14M28 8v14L14 46q-3 10 8 10h20q11 0 8-10L36 22V8M19 40h26"/>',
+  pontlevis:'<path d="M10 56V14h44v42M20 56V32q12-14 24 0v24M10 14V8h8v6M46 14V8h8v6M20 44h24"/>',
+  pelote:'<circle cx="30" cy="36" r="19"/><path d="M14 27q16-3 32 16M16 48q8-19 26-25M42 20l8-12 6 8"/>',
+  lotion:'<path d="M20 26h24v30H20zM26 26v-9h12v9M32 17V9H20M27 37q5-6 10 0t-5 12q-6-3-5-12"/>',
+  ronron:'<path d="M32 55Q5 36 13 20q9-13 19 2 10-15 19-2 8 16-19 35zM22 32h5M37 32h5M29 39l3 2 3-2"/>'};
+const photos={};let studio=null;
+function photo(k){
+  if(photos[k])return photos[k];
+  const N=192;
+  if(!studio){const s=new THREE.Scene(),l=new THREE.DirectionalLight(0xffffff,.75);l.position.set(3,6,8);s.add(new THREE.AmbientLight(0xffffff,.6),l);
+    studio={s,cam:new THREE.PerspectiveCamera(28,1,.1,60),rt:new THREE.WebGLRenderTarget(N,N),px:new Uint8Array(N*N*4),cv:document.createElement('canvas')};studio.cv.width=studio.cv.height=N}
+  const{s,cam,rt,px,cv}=studio,m=towerModel(k,1).g;s.add(m);m.position.set(0,0,0);m.updateMatrixWorld(true);
+  const b=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible&&!o.material.isShaderMaterial&&o.geometry!==ringGeo&&o.geometry!==blobGeo)b.expandByObject(o)});
+  const c=b.getCenter(new THREE.Vector3()),t=b.getSize(new THREE.Vector3()),r=Math.max(t.y,Math.min(t.x,t.y*1.2),1.5)*.56;
+  cam.position.set(c.x+r*1.1,c.y+r*1.2,c.z+r*4);cam.lookAt(c);
+  const col=renderer.getClearColor(new THREE.Color()),al=renderer.getClearAlpha();
+  renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(s,cam);renderer.readRenderTargetPixels(rt,0,0,N,N,px);
+  renderer.setRenderTarget(null);renderer.setClearColor(col,al);s.remove(m);
+  const x=cv.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(px.subarray(y*N*4,(y+1)*N*4),(N-1-y)*N*4);x.putImageData(im,0,0);
+  return photos[k]=cv.toDataURL();
+}
+const cardImg=k=>TOWERS[k]?`<img class="im" alt="" draggable="false" src="${photo(k)}">`:`<svg class="im" viewBox="0 0 64 64" aria-hidden="true">${DESSINS[k]||''}</svg>`;
 function renderHand(){
   const hint=tuto&&STEPS[tuto.i].card;
-  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${cardTxt(k)}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
+  $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${cardImg(k)}${famTag(k)}<span class="d">${cardTxt(k)}</span><span class="k kb">${i+1}</span></button>`}).join('');
 }
 function buyCard(){
   if(!running||regarde())return;
@@ -2675,8 +2711,9 @@ function begin(){
   $('title').style.display='none';running=true;updateNet();musStart();
   if(OPT.hard&&host()&&!duel()&&S.wave===0){S.lives=10;toast('Mode difficile : 10 perruques, et à zéro c\'est perdu.')}
   if(!hand.length){draw=shuffle((OPT.deck?START_DECK:DECK).slice());for(let i=0;i<HAND;i++)drawCard();
-    // première main : toujours au moins une tour
-    if(!hand.some(k=>TOWERS[k])){const j=draw.findIndex(k=>TOWERS[k]);if(j>=0){draw.push(hand[0]);hand[0]=draw.splice(j,1)[0]}}}
+    // première main : toujours au moins une tour qu'on peut payer tout de suite
+    const payable=k=>TOWERS[k]&&CARDS[k].cost<=energy;
+    if(!hand.some(payable)){const j=draw.findIndex(payable);if(j>=0){draw.push(hand[0]);hand[0]=draw.splice(j,1)[0]}}}
   yaw=0;renderHand();shownE=-1;// on commence face au pont-levis
   if(duel())return;
   let seen=false;try{seen=localStorage.getItem('cqp-tuto')==='1'}catch{}
