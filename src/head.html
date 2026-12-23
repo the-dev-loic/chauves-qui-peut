@@ -42,6 +42,8 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #invite{display:none;margin-top:8px;padding:4px 10px;font-size:12px;width:max-content;max-width:60vw;background:var(--cy)}
 #invite{pointer-events:auto!important}.ip{user-select:text;-webkit-user-select:text;cursor:text}.cpy{font-size:13px!important;padding:1px 8px!important;min-height:24px!important;margin-left:4px;box-shadow:2px 2px 0 var(--ink)!important;vertical-align:middle}
 #opp{display:none;margin-top:8px;padding:6px 10px;font-size:13px;width:max-content;max-width:62vw;background:#ffd0e0;transform:rotate(1deg)}
+#vue{display:none;margin-top:8px;pointer-events:none;color:#fff;font:400 20px Bangers,Impact,sans-serif;text-shadow:2px 2px 0 var(--ink)}#vueBtn{display:block;color:var(--ink);text-shadow:none;margin-top:4px;font-size:15px;min-height:38px;padding:4px 12px;pointer-events:auto}
+body.regarde #vue{display:block}body.regarde :is(#bottom,#wave,#buyBtn,#sends,#prompt,#pauseBtn,#speedBtn,#invite){display:none!important}#endWait:empty{display:none}
 #opp b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:17px}
 #mini{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:118px;height:190px;background:#2d4a3e;border-radius:12px}
 #toast{position:absolute;top:84px;left:50%;transform:translateX(-50%) rotate(-1deg);padding:8px 16px;font-size:16px;text-align:center;max-width:min(90vw,520px);opacity:0;transition:opacity .25s;background:var(--yl)}
@@ -192,6 +194,7 @@ body.phone #pauseOv{font-size:54px}
   </div>
   <div id="invite" class="panel"></div>
   <div id="opp" class="panel"></div>
+  <div id="vue"><b id="vueT"></b><button class="btn" id="vueBtn" type="button"></button></div>
   <canvas id="mini" class="panel" width="118" height="190"></canvas>
   <button id="tutoBtn" class="btn">Tuto</button>
   <button id="menuBtn" class="btn">Menu</button>
@@ -353,6 +356,6 @@ body.phone #pauseOv{font-size:54px}
   <div class="row"><span class="who">Madame Ronronne raconte… <span class="dots" id="sDots"></span></span><span><button class="btn" id="sSkip" style="background:#fff">Passer ▸▸</button> <button class="btn" id="sNext">Suivant ▸</button></span></div></div></div>
 <div id="quit"><div class="box panel"><h2 class="ttl" style="font-size:34px;margin:0 0 6px">Retour au menu ?</h2><p id="quitP">La partie en cours sera perdue.</p>
   <div class="go"><button class="btn" id="quitNo" style="background:#fff">Continuer</button><button class="btn" id="quitYes">Revenir au menu</button></div></div></div>
-<div id="end"><div class="box panel"><h1 id="endT"></h1><p id="endP"></p><button class="btn" id="endBtn">Retour au menu</button></div></div>
+<div id="end"><div class="box panel"><h1 id="endT"></h1><p id="endP"></p><p id="endWait"></p><button class="btn" id="endNext" type="button" style="display:none"></button> <button class="btn" id="endBtn">Retour au menu</button></div></div>
 
 <script src="vendor/three.min.js"></script>

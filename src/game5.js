@@ -186,8 +186,8 @@ function loop(now){
       e.bar.quaternion.copy(camera.quaternion);e.bar.quaternion.premultiply(_q.copy(e.g.quaternion).invert());
       e.flash-=dt;e.skin.emissiveIntensity=e.flash>0?.6:0;
     }
-    if(picked&&!towers.includes(picked))picked=null;
-    near=null;let nd=2.8;
+    if(picked&&!towers.includes(picked)||regarde())picked=null;
+    near=null;let nd=regarde()?0:2.8;
     for(const t of towers){
       if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;const bg=Math.round(t.bankG*power(t));S.gold+=bg;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${bg} or`,t.x,t.z)}}
       if(t.frozen>0){t.frozen-=dt;if(t.frozen<=0){t.g.remove(t.stone);poof(t.x,t.z)}}
@@ -341,7 +341,7 @@ $('goStory').addEventListener('click',()=>showStory(null));
 function copyTxt(s,b){const ok=()=>{const o=b.textContent;b.textContent='Copié !';setTimeout(()=>b.textContent=o,1500)};
   const old=()=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch{}t.remove()};
   if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(s).then(ok,old);else old()}
-function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
+function askQuit(){if(!running&&!D.over)return;$('quitP').textContent=regarde()?'Tu arrêtes de regarder ce duel.':duel()?'Tu abandonnes le duel : ton adversaire gagne.':NET.mode==='coop'?'Tu quittes la partie coop (les autres continuent).':'Ta partie est sauvegardée à la fin de chaque vague : tu pourras la continuer depuis l\'écran titre.';$('quit').style.display='grid'}
 /* ---------- Menu de partie : reprendre, wiki, tuto, musique, quitter ---------- */
 let menuPaused=false;
 for(const id of['wikiBtn','tutoBtn','musBtn'])$('gmenuL').appendChild($(id));
@@ -357,7 +357,7 @@ $('gmenu').addEventListener('click',e=>{if(e.target.id==='gmenu')menuClose()});
 for(const id of['wikiBtn','tutoBtn'])$(id).addEventListener('click',()=>menuClose(),true);
 /* ---------- Pause : solo, hôte en coop, et l'un ou l'autre en 1 contre 1 (pour les deux) ---------- */
 function setPause(on,local=true){
-  if(!running)return;
+  if(!running||local&&regarde())return;
   if(local&&NET.mode==='coop'&&NET.online&&!host()){toast('Seul l\'hôte peut mettre la partie en pause.');return}
   paused=on;$('pauseOv').style.display=on?'grid':'none';$('pauseBtn').textContent=on?'Reprendre':'Pause';
   if(local&&NET.online&&(duel()||NET.mode==='coop'))send({t:'pause',on:on?1:0});

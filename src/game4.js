@@ -73,7 +73,7 @@ function renderHand(){
   $('hand').innerHTML=hand.map((k,i)=>{const c=CARDS[k];return`<button class="card r-${c.r}${i===sel?' sel':''}${i===aim?' aim':''}${energy<c.cost?' off':''}${hint===k?' hint':''}" style="--c:${c.col}" data-i="${i}"><span class="cost">${c.cost}</span><span class="top">${c.name}</span>${famTag(k)}<span class="d">${cardTxt(k)}</span><span class="k kb">touche ${i+1}</span></button>`}).join('');
 }
 function buyCard(){
-  if(!running)return;
+  if(!running||regarde())return;
   if(S.gold<BUY_COST){toast(`Il faut ${BUY_COST} or pour acheter une carte.`);return}
   if(host())S.gold-=BUY_COST;else send({t:'buy',to:'host'});
   gainCard(randCard(),`Carte achetée (${BUY_COST} or)`);
@@ -114,7 +114,7 @@ function startWave(){
   spawnT=1.6;$('wave').disabled=true;
 }
 const askWave=()=>{
-  if(!running||waveActive)return;
+  if(!running||waveActive||regarde())return;
   if(duel()){if(D.oppClear&&!D.ready){D.ready=true;send({t:'dready'});toast('Prêt ! On attend l\'adversaire.')}return}
   if(!towers.length&&S.wave===0&&hand.some(k=>TOWERS[k]&&energy>=CARDS[k].cost)){toast('Pose d\'abord une tour : choisis une carte « Tour », puis un endroit près d\'un chemin.');return}
   act('wave');tutoEvt('wave');
