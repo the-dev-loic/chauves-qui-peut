@@ -153,7 +153,7 @@ function gainXp(t,e){
 function mutVis(t){
   if(t.mutG)t.g.remove(t.mutG);const M=MUTS[t.mut],g=new THREE.Group();
   const r=toon(G(THREE.TorusGeometry,1.05,.09,8,28),M.col,.03);r.rotation.x=Math.PI/2;r.position.y=.12;g.add(r);
-  const top=TOWERS[t.type].top+1.5;for(let i=0;i<3;i++){const s=flat(G(THREE.OctahedronGeometry,.17),M.col);s.position.set(Math.sin(i*2.09)*.6,top,Math.cos(i*2.09)*.6);g.add(s)}
+  const top=visTop(t)+1.5;for(let i=0;i<3;i++){const s=flat(G(THREE.OctahedronGeometry,.17),M.col);s.position.set(Math.sin(i*2.09)*.6,top,Math.cos(i*2.09)*.6);g.add(s)}
   g.userData.spinMut=1;t.mutG=g;t.g.add(g);
 }
 function applyMut(t,k,quiet){
@@ -303,14 +303,14 @@ function towerFire(t){
   for(const e of enemies){if(!canHit(t,e))continue;const d=Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z);if(d<=t.range&&(!best||e.rem<best.rem))best=e}
   if(!best)return false;
   const T=TOWERS[t.type],bp=best.g.position;
-  t.cat.lookAt(bp.x,t.catY,bp.z);
+  faceTo(t,bp.x,bp.z);
   if(t.fx)return towerFire2(t,best,inRange(t));
   const from=new THREE.Vector3(t.x,T.top,t.z);
   if(t.type==='siamois'){const tg=has('percant')?inRange(t).slice(0,2):[best];for(const e of tg){const to=e.head.getWorldPosition(new THREE.Vector3());beam(from,to);hit(e,t.dmg);burst(to.x,to.y,to.z,C.wh,4)}}
   else if(t.type==='griffe'){const l=inRange(t),tg=has('double')?[l[0],l[1]||l[0]]:[best];tg.forEach((e,i)=>{const m=toon(ballGeo,has('colle')?0x7bd35a:0xb08a6a,.035);m.position.copy(from);m.position.x+=i*.4;scene.add(m);shots.push({src:curT,m,e,dmg:t.dmg,sticky:has('colle')})})}
   else if(t.type==='catapulte'){
-    t.g.rotation.y=Math.atan2(bp.x-t.x,bp.z-t.z);t.cat.lookAt(bp.x,t.catY,bp.z);t.anim=.5;
-    const m=toon(yarnGeo,C.pk,.04);m.position.copy(from);scene.add(m);
+    t.anim=.3;
+    const m=fuse(miniBald(new THREE.Group(),1.15),'mini-chauve');m.position.copy(from);scene.add(m);
     shots.push({src:curT,m,lob:1,from:from.clone(),to:new THREE.Vector3(bp.x,.4,bp.z),k:0,T:.75,dmg:t.dmg,r:T.splash+(t.lv-1)*.4,fire:has('feu')});
   }
   else if(t.type==='gargouille'){

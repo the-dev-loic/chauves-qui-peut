@@ -191,20 +191,14 @@ function loop(now){
     for(const t of towers){
       if(t.fx==='bank'&&host()&&waveActive){t.bankC-=dt;if(t.bankC<=0){t.bankC=t.bankI;const bg=Math.round(t.bankG*power(t));S.gold+=bg;burst(t.x,3,t.z,C.yl,8);floatTxt(`+${bg} or`,t.x,t.z)}}
       if(t.frozen>0){t.frozen-=dt;if(t.frozen<=0){t.g.remove(t.stone);poof(t.x,t.z)}}
-      else if(t.purr>0){t.purr-=dt;t.cat.rotation.z=t.purr>0?Math.sin(now*.02)*.12:0;if(Math.random()<dt*3)burst(t.x,2.6,t.z,C.pk,1)}
+      else if(t.purr>0){t.purr-=dt;if(Math.random()<dt*3)burst(t.x,2.6,t.z,C.pk,1)}
       else{t.cd-=dt;if(t.cd<=0){const b0=t.dmg,r0=t.range,A=aura(t),F=affinity(t.type,t.x,t.z,t);t.dmg*=(1+A.dmg)*(1+F.m)*(t.spec==='air'?1.5:t.spec==='ground'?1.35:1);t.range*=1+A.range;curT=t;const fired=towerFire(t);curT=null;if(fired)t.cd=t.rate/(1+A.rate);t.dmg=b0;t.range=r0}}
-      if(t.prop&&t.fx==='wisp')t.prop.children.forEach((w,i)=>{w.position.y=.6+i*.25+Math.sin(now*.004+i*2)*.2});
-      if(t.prop&&(t.fx==='buff'||t.fx==='stun')&&t.anim>0)t.prop.rotation.z=Math.sin(t.anim*30)*.25;
-      if(t.prop&&t.prop.userData.fan)t.prop.userData.fan.rotation.z+=dt*(t.anim>0?22:2.5);
       if(t.fx==='crow')crowTick(t,dt,now);
-      if(t.spec==='air'){const u=t.cat.userData;t.cat.position.y=t.catY+.5+Math.sin(now*.003+t.x)*.14;// il plane au-dessus de sa tour
-        if(u.wings)for(const w of u.wings)w.rotation.z=w.userData.s*Math.sin(now*.009+t.x)*(w.userData.k||.4);if(u.rotor)u.rotor.rotation.y+=dt*22}
-      t.cat.userData.tail.rotation.z=Math.sin(now*.003+t.x)*.5;
-      if(t.mutG){t.mutG.rotation.y+=dt*1.5}if(t.crown){t.crown.rotation.y+=dt*1.2;t.crown.position.y=TOWERS[t.type].top+1.6+Math.sin(now*.003)*.15}
+      if(t.mutG){t.mutG.rotation.y+=dt*1.5}if(t.crown){t.crown.rotation.y+=dt*1.2;t.crown.position.y=visTop(t)+1.6+Math.sin(now*.003)*.15}
       if(t.vis)for(const g of t.vis)if(g.userData.spin){g.rotation.y+=dt*1.2;g.position.y=Math.sin(now*.003+t.z)*.12}
-      if(t.type==='fantome')t.cat.position.y=t.catY+.25+Math.sin(now*.003+t.x)*.25;
-      if(t.anim>0){t.anim-=dt;if(t.arm)t.arm.rotation.x=-Math.sin(Math.max(0,t.anim)/.5*Math.PI)*1.6;if(t.type==='gargouille')t.cat.scale.setScalar(.72*(1+Math.max(0,t.anim)*.6))}
+      if(t.anim>0)t.anim-=dt;
       const d=Math.hypot(t.x-hero.position.x,t.z-hero.position.z);if(d<nd){nd=d;near=t}}
+    animTowers(dt,now);
     if(picked)near=picked;
     for(const t of towers){
       t.ring.material.opacity=t===near?.7:t.type==='fantome'?.45:.3;
@@ -326,9 +320,10 @@ function cineTick(dt,now){
     const P=PATHS[a.b];if(cine.bridgeDown===false&&a.d>BRIDGE_D-.2)a.d=BRIDGE_D-.2;
     const q=pathAt(P,a.d);a.g.position.set(q.x+q.dz*a.lat,Math.abs(Math.sin(a.t*6))*.14,q.z-q.dx*a.lat);a.g.rotation.y=Math.atan2(q.dx,q.dz);
   }
+  animTowers(dt,now);
   // plan 4 : les tours tirent pour de faux
   if(cine.towers.length){cine.fire-=dt;if(cine.fire<=0){cine.fire=.45;const t=cine.towers[Math.random()*cine.towers.length|0],tg=cine.actors[Math.random()*cine.actors.length|0];
-    if(tg){const to=tg.head.getWorldPosition(new THREE.Vector3());t.cat.lookAt(to.x,t.catY,to.z);beam(new THREE.Vector3(t.x,TOWERS[t.type].top,t.z),to);burst(to.x,to.y,to.z,C.yl,5)}}}
+    if(tg){const to=tg.head.getWorldPosition(new THREE.Vector3());faceTo(t,to.x,to.z);beam(new THREE.Vector3(t.x,TOWERS[t.type].top,t.z),to);burst(to.x,to.y,to.z,C.yl,5)}}}
   if(cine.ronronne){cine.ronronne.position.y=Math.abs(Math.sin(now*.006))*.2;cine.ronronne.userData.tail.rotation.z=Math.sin(now*.005)*.6}
   if(k>=1&&storyI<STORY.length-1&&cine.t>SHOT_T+1.5){storyI++;storyGo()}
 }
@@ -560,7 +555,7 @@ function musVol(){if(MUS.master)MUS.master.gain.setTargetAtTime(MUS.on?MUS.vol:0
 function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('cqp-music',MUS.on?'1':'0')}catch{}if(MUS.on)musStart();else musVol()}
 $('musBtn').addEventListener('click',musToggle);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&running)musToggle()});
-window.__cqp={net:m=>send(m),SKINS,arm,unaim,loop,seenK,knockDist,save,loadSave,spawnQueue:()=>spawnQueue,setAim:(x,z)=>{mouse.set(x,z)},makeBaldie,specialize,setSpec,canHit,renderHand,affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
+window.__cqp={ACT,animTower,net:m=>send(m),SKINS,arm,unaim,loop,seenK,knockDist,save,loadSave,spawnQueue:()=>spawnQueue,setAim:(x,z)=>{mouse.set(x,z)},makeBaldie,specialize,setSpec,canHit,renderHand,affinity,aura,bossPower,relevel,menuOpen,menuClose,placeTower,freePad,get paused(){return paused},onWaveCleared,gainXp,applyMut,get pickOpen(){return pickOpen},MUS,musPlan,TRACKS,scene,canBuild,buildSpot,upgrade,TOWERS,S:()=>S,enemies,towers,traps,PADS,PATHS,hero,doAct,begin,startWave,get waveActive(){return waveActive},get energy(){return energy},set energy(v){energy=v},hand,play,camera,setYaw:v=>yaw=v,setCam:v=>camDist=v,setTS:v=>TS=v,renderer,makeBaldie};
 }
 </script>
 </body>

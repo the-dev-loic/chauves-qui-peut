@@ -4,7 +4,7 @@ Pour un nouveau fil Claude : lire ce fichier en entier avant de toucher au code.
 
 ## Démarrer
 - Le jeu assemblé est `index.html` (racine, servi par GitHub Pages : https://the-dev-loic.github.io/chauves-qui-peut/). Ne pas l'éditer à la main.
-- Les sources sont dans `src/` : `head.html` (HTML + CSS, placeholder `%LOGO%`), `game1.js` à `game5.js` (UN seul bloc JS : game1 commence par `<script>\n{`, game5 finit par `}\n</script></body></html>`), `logo.svg`. `three.min.js` (r147) est dans `vendor/`.
+- Les sources sont dans `src/` : `head.html` (HTML + CSS, placeholder `%LOGO%`), `game1.js` à `game5.js` et `chats.js`, assemblé entre game3 et game4 (UN seul bloc JS : game1 commence par `<script>\n{`, game5 finit par `}\n</script></body></html>`), `logo.svg`. `three.min.js` (r147) est dans `vendor/`.
 - `python3 tools/build.py` (depuis n'importe où) assemble `index.html`, `sw.js`, `favicon.svg`, `manifest.webmanifest` à la racine (GitHub Pages, PWA) et `public/index.html` + `public/vendor/three.min.js` (version PC, ignorée par git). Il vérifie la syntaxe JS avec `node --check`.
 - `python3 tools/zip.py [dest]` régénère le zip du jeu seul (défaut `/mnt/project-files/jeux/chauves-qui-peut.zip`) ; `JOUER.bat` et `LISEZ-MOI.txt` du zip sont dans `tools/zip/`.
 - `sh tools/deploy.sh "message"` = build + test fumée + zip + commit + push de la branche courante (GitHub Pages se met à jour après fusion sur main).
@@ -33,11 +33,14 @@ Pour un nouveau fil Claude : lire ce fichier en entier avant de toucher au code.
 - game1 : scène, matériaux toon (toon/flat/G/at/cyl/sph/box), château, chemins (BRANCHES, PATHS, nearestPathPt), ciel. 
 - game2 : socles bonus (PADS), pose libre (canBuild/buildSpot/freePad/padRef/padFrom), décor, makeCat (accessoires gothiques gcape/gcrown/tophat/skull/lantern/fangs).
 - game3 : héros, réseau (send/onmessage, NET, syncTowers/sendTowers), canHit (spécialisation), ENEMIES/KINDS (ordre = index réseau : ajouter à la fin), TOWERS + TOWERS2 (fx/p/only), CARDS, RARITY, DECK, PERKS/PVIS, placeTower/genericTower/dressCat, upgrade/tierVis/gothCat/relevel/sell, makeBaldie (volants via E.fly + flyH)/makePlane.
+- chats.js (v2.0) : chats des tours. `t.rig` (tourne vers la cible, `faceTo`) contient le chat ET ses objets (`t.act.P`), dans le même repère : ne jamais refixer un objet sur `t.g` ni tourner `t.cat` seul, c'était la cause des chats décalés. `ACT[type]` = une occupation par tour : `b` construit (S fixe, N mobile), `f` anime ; `o.R(main,x,y,z)` pose une patte sur un point. Toute nouvelle tour doit avoir son entrée dans ACT. `fuse(groupe, clé, àGarder)` fusionne les pièces fixes (géométrie en mémoire par clé : la clé doit contenir tout ce qui change l'allure). `animTowers` saute les tours hors champ et espace les lointaines. `visTop` = hauteur des étoiles et couronnes.
 - game4 : effets, hit/shotHit (airSplash)/towerFire, visée (aim/arm/aimTarget/aimG), doAct (tower/trap/up/sell/spec…), startWave (POOL, mini-boss), tuto, clavier/souris, deck et récompenses, XP/mutations, save/loadSave, PASSIVE, FAM/FAMCOL/PUN/DUO/HATE/affinity/aura/power/guarded, specialize/setSpec.
 - game5 : dropParas, bossPower, petrify, moveEnemy, boucle (tirs avec aura+affinité+spé), begin, cinématique, menu (menuOpen), pause, vitesse, wiki (onglets dont Affinités), musique, copyTxt (lien réseau), window.__cqp (hook de test).
 
 ## Tests
 Test fumée : `node tools/smoke.js` (sert la racine, charge le jeu, pose une tour via `window.__cqp`, échoue sur toute erreur de page). S'en servir de modèle : Playwright + Chromium avec `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`, `serviceWorkers:'block'`. localStorage `cqp-tuto=1`, `cqp-story=1` pour sauter tuto/histoire ; cliquer `#go`, `#oDeck`, `#setupGo`. Utiliser `window.__cqp` (placeTower, freePad, canBuild, makeBaldie, bossPower, specialize, affinity, aura…) plutôt que jouer de vraies vagues (swiftshader est lent). Anciens scripts d'essai dans `tools/` (air.js, t32.js, tiers.js : chemins `~/cqp` à adapter).
+
+`node tools/chats.js` : vérifie pour toutes les tours, paliers et tenues que chaque patte touche son objet, que le chat bouge et se tourne avec ses objets.
 
 ## Réseau
 `?room=coop` (hôte autoritaire : snap, towers [id,type,padRef,lv,mut,rank,spec], act to:'host') et `?room=duel` (chacun simule son château).
